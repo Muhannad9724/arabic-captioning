@@ -2,8 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B prompt selection is finished: the final prompt is P4, with the 4B model. Approaches A and C have not started.
-No final test-set results exist yet.
+**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approaches A and C have not started.
 
 ## 1. Setup
 
@@ -61,6 +60,20 @@ These photos played no part in writing the prompts, so they are the fairer compa
 | P3 | 0.481 | 0.127 | 0.439 | 0.555 | 0.773 | 7.1 | 36/900 | 0 |
 | P4 | 0.490 | 0.128 | 0.441 | 0.556 | 0.775 | 6.9 | 31/900 | 0 |
 | Human | 0.629 | 0.227 | 0.543 | 1.115 | 0.817 | 6.8 | 0/900 | 0 |
+
+### Final Approach B result (1,000 test photos)
+
+Prompt P4 with the 4B model, run once after the prompt and model were chosen on dev.
+
+| | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | No Arabic at all |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Approach B | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | 1 |
+| Human | 0.629 | 0.477 | 0.350 | 0.249 | 0.546 | 1.133 | 0.819 | 6.6 | 0/1000 | 0 |
+
+- Approach B reaches about half the human CIDEr and half the human BLEU-4.
+- The scores are close to those on the 900 dev photos (CIDEr 0.556), so choosing the prompt on dev did not give an
+  over-optimistic picture.
+- 4% of captions still contain non-Arabic letters, for example "板" (board) and "ترampoline".
 
 ## 3. Findings
 
@@ -174,7 +187,6 @@ On the 900 photos, its best CIDEr (0.556, P4) is about half the human score (1.1
 
 ## 5. Next steps
 
-1. Run P4 with the 4B model once on the 1,000 test photos: the final Approach B result.
-2. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
-3. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
-4. Rate captions from A, B and C by hand, without knowing which approach wrote each one.
+1. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
+2. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+3. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

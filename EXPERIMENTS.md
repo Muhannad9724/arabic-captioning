@@ -42,3 +42,11 @@ BERTScore differences: P4-P2 +0.0066 (+0.0031 to +0.0105), P3-P2 +0.0047 (+0.001
 | 2026-12-17 | 4B | P2 | 0.478 | 0.122 | 0.432 | 0.546 | 0.769 | 7.0 | 35/900 | Tied with P3 and P4 on CIDEr. |
 | 2026-12-17 | 4B | P3 | 0.481 | 0.127 | 0.439 | 0.555 | 0.773 | 7.1 | 36/900 | Tied; the example brings no measurable gain. |
 | 2026-12-17 | 4B | P4 | 0.490 | 0.128 | 0.441 | 0.556 | 0.775 | 6.9 | 31/900 | Highest on every score, but by tiny margins; its lead on the first 100 photos did not hold. |
+
+## Final test results (1,000 test photos)
+
+Human level: BLEU-4 0.249, CIDEr 1.133, BERTScore 0.819.
+
+| Date | Approach | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | B (zero-shot Arabic) | 4B | P4 | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | Final Approach B result; about half the human CIDEr. |

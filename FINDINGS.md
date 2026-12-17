@@ -283,6 +283,14 @@ lead is clear. NLLB is slightly better on BERTScore, but the gap is tiny.
 - P4 was written after seeing the 2B results on these same photos. That is why we compared P2-P4 again on the other 900.
 - The bootstrap keeps CIDEr's word weights fixed, so its ranges are approximate.
 - CIDEr depends on the set of photos scored. Do not compare these values with the test-set human score (1.133).
+- **The Arabic references are partly translated from English, which may favour Approach A.**
+  - The older Arabic Flickr8k (3 captions per photo) was made by machine-translating the English captions (ElJundi et al., 2020).
+    Flickr8k-Rev (Alsayed et al., 2023) extended it to 5 captions per photo and had native speakers validate them.
+  - Our own check on 2,000 Rev captions (train, dev and unused photos): 18% are identical to a machine-translated caption of the same
+    photo after normalization, and 33% are at least 80% similar. For a different photo, none are that similar.
+  - We have not measured how much this helps Approach A. The manual check does not depend on the references, so it helps here.
+  - Sources: https://www.scitepress.org/Papers/2020/88812/88812.pdf and
+    https://www.sciencedirect.com/science/article/pii/S131915782300304X (seen only in search results; read both papers before citing).
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
 

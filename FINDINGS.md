@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the training script works in a 20-photo trial (see 3.10); no real training runs yet.
+**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the 25% run is finished and scored on dev (see 3.11); the 50% and 100% runs are in progress.
 
 ## 1. Setup
 
@@ -81,8 +81,8 @@ Each setup was chosen on dev and run once. A = prompt E3 + OPUS-MT. B = prompt P
 
 | | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|---|---|---|---|
-| A: English, then translate | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
-| B: Arabic directly | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
+| A: Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| B: Zero-shot Arabic (direct) | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
 
 | Difference A - B | Value | 95% range | Clear? |
 |---|---|---|---|
@@ -301,6 +301,28 @@ These are photos the model was trained on, so this only shows that training work
 
 **Memory:** 8 captions at once ran out of memory on the 24 GB GPU. With 4 at once, scores computed only for the caption,
 and PyTorch's `expandable_segments` setting, a worst-case test (largest photos, longest captions) used 18.8 GB.
+
+### 3.11 Approach C with 25% of the data: fine-tuning roughly doubles CIDEr (dev)
+
+All rows use the same 1,000 dev photos. A version is the model saved after that many passes through its 1,500 training photos.
+
+| Method | Setup | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
+| B: Zero-shot Arabic (direct) | P4 | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 |
+| C: LoRA fine-tuning (25% of data) | P4, version 1 | 0.700 | 0.319 | 0.582 | 1.161 | 0.840 | 5.5 | 1/1000 |
+| C: LoRA fine-tuning (25% of data) | P4, version 2 | 0.709 | 0.336 | 0.594 | 1.220 | 0.842 | 5.6 | 1/1000 |
+| C: LoRA fine-tuning (25% of data) | P4, version 3 | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 |
+| Human (1 caption against the other 4) | - | 0.628 | 0.225 | 0.542 | 1.100 | 0.817 | 6.7 | 0/1000 |
+
+- **Version 3 is kept:** it has the highest dev CIDEr. It is tied with version 2 (difference 0.002, 95% range -0.034 to +0.037)
+  and clearly better than version 1 (+0.061, 95% range +0.012 to +0.109).
+- **Fine-tuning clearly beats translation:** C version 2 minus A = +0.605 CIDEr (95% range +0.540 to +0.673).
+- **Language switching almost disappears:** 4 captions in 1,000, against 32 for zero-shot Arabic.
+- **C scores above the human row, but this does not mean it writes better than people.** It is scored against 5 captions instead of 4,
+  and it has learned the typical wording of this dataset, which these metrics reward.
+- **The captions are shorter (5.6 words, humans 6.7) and sometimes less specific.** For photo 1388970365 (three dogs in a field),
+  A and B both say "ثلاثة كلاب" (three dogs), while all versions of C only say "كلاب" (dogs).
 
 ## 4. Limits to mention in the report
 

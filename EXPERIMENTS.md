@@ -49,8 +49,8 @@ Human level: BLEU-4 0.249, CIDEr 1.133, BERTScore 0.819.
 
 | Date | Approach | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-17 | B (zero-shot Arabic) | 4B | P4 | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | Final Approach B result; about half the human CIDEr. |
-| 2026-12-17 | A (English, then OPUS-MT) | 4B | E3 | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 | Final Approach A result; higher CIDEr than B but not clearly, lower BERTScore. |
+| 2026-12-17 | B: Zero-shot Arabic (direct) | 4B | P4 | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | Final Approach B result; about half the human CIDEr. |
+| 2026-12-17 | A: Translate (English caption, then OPUS-MT) | 4B | E3 | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 | Final Approach A result; higher CIDEr than B but not clearly, lower BERTScore. |
 
 ## Approach A: English caption, then translation (dev split only)
 
@@ -87,3 +87,14 @@ CIDEr differences (95% bootstrap range): OPUS-NLLB +0.073 (+0.040 to +0.110), OP
 2026-12-17: `train_lora.py --trial --epochs 10`, Qwen/Qwen3-VL-4B-Instruct, prompt P4, 20 train photos (100 captions), rank 16, lr 1e-4.
 Loss 2.658 to 0.517; on the same 20 photos, CIDEr went from 0.934 to 2.549. 1.54 s per update.
 Note: training works. This is not a result on new photos.
+
+## Approach C: LoRA fine-tuning (1,000 dev photos)
+
+`run_approach_c.sh`: Qwen/Qwen3-VL-4B-Instruct, prompt P4, rank 16, lr 1e-4, 8 captions per update, 3 epochs.
+Human level on these photos: BLEU-4 0.225, CIDEr 1.100, BERTScore 0.817.
+
+| Date | Method | Version (epoch) | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | C: LoRA fine-tuning (25% of data) | 1 | 0.700 | 0.319 | 0.582 | 1.161 | 0.840 | 5.5 | 1/1000 | Already about double the CIDEr of A and B. |
+| 2026-12-17 | C: LoRA fine-tuning (25% of data) | 2 | 0.709 | 0.336 | 0.594 | 1.220 | 0.842 | 5.6 | 1/1000 | Tied with version 3. |
+| 2026-12-17 | C: LoRA fine-tuning (25% of data) | 3 | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 | Best dev CIDEr: the version we keep. Training took 72 minutes. |

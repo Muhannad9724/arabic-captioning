@@ -34,6 +34,8 @@ P3 +0.200 (+0.090 to +0.311), P4 +0.285 (+0.165 to +0.414).
 Qwen/Qwen3-VL-4B-Instruct on the other 900 dev photos (`--skip 100`), same settings as above.
 Human level on these photos: BLEU-4 0.227, CIDEr 1.115, BERTScore 0.817.
 CIDEr differences (95% bootstrap range): P2-P3 -0.009 (-0.031 to +0.013), P2-P4 -0.010 (-0.033 to +0.013), P3-P4 -0.001 (-0.016 to +0.014).
+BERTScore differences: P4-P2 +0.0066 (+0.0031 to +0.0105), P3-P2 +0.0047 (+0.0013 to +0.0084), P4-P3 +0.0020 (-0.0006 to +0.0044).
+**Final prompt for Approach B: P4.**
 
 | Date | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
 |---|---|---|---|---|---|---|---|---|---|---|

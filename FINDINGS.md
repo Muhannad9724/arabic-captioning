@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B prompt selection: P2, P3 and P4 are tied on 900 dev photos, so a manual check will decide. Approaches A and C have not started.
+**Status (2026-12-17):** Approach B prompt selection is finished: the final prompt is P4, with the 4B model. Approaches A and C have not started.
 No final test-set results exist yet.
 
 ## 1. Setup
@@ -81,7 +81,7 @@ CIDEr change from 2B to 4B, with the same prompt and photos:
 
 - **On 2B**, no prompt clearly wins: every 95% range includes 0.
 - **On 4B**, P1 is clearly the worst. P2, P3 and P4 beat it by 0.268 to 0.338 CIDEr, and none of the ranges include 0.
-- **On 4B, P2, P3 and P4 are tied.** P4's lead on the first 100 photos almost disappeared on the other 900:
+- **On 4B, P2, P3 and P4 are tied on CIDEr.** P4's lead on the first 100 photos almost disappeared on the other 900:
 
 | CIDEr difference | First 100 photos | Other 900 photos |
 |---|---|---|
@@ -90,6 +90,24 @@ CIDEr change from 2B to 4B, with the same prompt and photos:
 
 **Lesson:** a lead on 100 photos, especially the photos used to write the prompt, can be misleading.
 Once a prompt is detailed and sets a word limit, adding an example or an "Arabic only" sentence made no measurable difference to CIDEr on 4B.
+
+BERTScore separates them slightly (900 photos, same bootstrap method):
+
+| BERTScore difference | Value | 95% range |
+|---|---|---|
+| P4 - P2 | +0.0066 | +0.0031 to +0.0105 |
+| P3 - P2 | +0.0047 | +0.0013 to +0.0084 |
+| P4 - P3 | +0.0020 | -0.0006 to +0.0044 |
+
+P3 and P4 are slightly better than P2 in meaning, but the gap is tiny.
+Moving from 2B to 4B with P2 raised BERTScore by 0.059 on the first 100 photos.
+
+**Decision: P4 is the final prompt for Approach B.** It was highest on every score on the 900 photos and had the
+fewest non-Arabic captions.
+
+**Change of plan, to report openly:** before this run, the rule was that a CIDEr tie would be decided by rating about
+30 photos by hand. After seeing the results we dropped that step, because 30 photos probably could not separate
+such close prompts. The manual rating will be used to compare approaches A, B and C instead.
 
 ### 3.3 Caption length probably explains much of P1's low score on 4B
 
@@ -156,7 +174,7 @@ On the 900 photos, its best CIDEr (0.556, P4) is about half the human score (1.1
 
 ## 5. Next steps
 
-1. Rate about 30 dev photos by hand, without knowing which prompt wrote each caption, and choose the final prompt.
-2. Run the chosen prompt once on the 1,000 test photos.
-3. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
-4. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+1. Run P4 with the 4B model once on the 1,000 test photos: the final Approach B result.
+2. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
+3. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+4. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

@@ -98,3 +98,6 @@ Human level on these photos: BLEU-4 0.225, CIDEr 1.100, BERTScore 0.817.
 | 2026-12-17 | C: LoRA fine-tuning (25% of data) | 1 | 0.700 | 0.319 | 0.582 | 1.161 | 0.840 | 5.5 | 1/1000 | Already about double the CIDEr of A and B. |
 | 2026-12-17 | C: LoRA fine-tuning (25% of data) | 2 | 0.709 | 0.336 | 0.594 | 1.220 | 0.842 | 5.6 | 1/1000 | Tied with version 3. |
 | 2026-12-17 | C: LoRA fine-tuning (25% of data) | 3 | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 | Best dev CIDEr: the version we keep. Training took 72 minutes. |
+| 2026-12-17 | C: LoRA fine-tuning (50% of data) | 1 | 0.702 | 0.330 | 0.585 | 1.174 | 0.840 | 5.5 | 0/1000 | Below the best 25% version. |
+| 2026-12-17 | C: LoRA fine-tuning (50% of data) | 2 | 0.719 | 0.352 | 0.604 | 1.254 | 0.848 | 5.5 | 2/1000 | Higher CIDEr than 25%, but not clearly. |
+| 2026-12-17 | C: LoRA fine-tuning (50% of data) | 3 | 0.726 | 0.362 | 0.608 | 1.292 | 0.848 | 5.6 | 1/1000 | Best dev CIDEr: the version we keep. Clearly better than 25% (+0.070). |

@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the 25% run is finished and scored on dev (see 3.11); the 50% and 100% runs are in progress.
+**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the 25% and 50% runs are finished and scored on dev (see 3.11 and 3.12); the 100% run is in progress.
 
 ## 1. Setup
 
@@ -323,6 +323,28 @@ All rows use the same 1,000 dev photos. A version is the model saved after that 
   and it has learned the typical wording of this dataset, which these metrics reward.
 - **The captions are shorter (5.6 words, humans 6.7) and sometimes less specific.** For photo 1388970365 (three dogs in a field),
   A and B both say "ثلاثة كلاب" (three dogs), while all versions of C only say "كلاب" (dogs).
+
+### 3.12 Approach C with 50% of the data: a small but clear gain over 25% (dev)
+
+Same 1,000 dev photos. Trained on 3,000 photos, which include the 1,500 photos of the 25% run.
+
+| Method | Setup | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|
+| C: LoRA fine-tuning (25% of data) | P4, version 3 (best) | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 |
+| C: LoRA fine-tuning (50% of data) | P4, version 1 | 0.702 | 0.330 | 0.585 | 1.174 | 0.840 | 5.5 | 0/1000 |
+| C: LoRA fine-tuning (50% of data) | P4, version 2 | 0.719 | 0.352 | 0.604 | 1.254 | 0.848 | 5.5 | 2/1000 |
+| C: LoRA fine-tuning (50% of data) | P4, version 3 (best) | 0.726 | 0.362 | 0.608 | 1.292 | 0.848 | 5.6 | 1/1000 |
+
+| Best 50% version - best 25% version | Value | 95% range |
+|---|---|---|
+| CIDEr | +0.070 | +0.022 to +0.114 |
+| BERTScore | +0.0048 | +0.0003 to +0.0088 |
+
+- **Doubling the data helps, but far less than starting to fine-tune.** Going from no training (zero-shot) to 25% added 0.668 CIDEr;
+  going from 25% to 50% added 0.070.
+- **More data also means more updates.** With 3 passes each, the 50% run makes twice as many updates as the 25% run,
+  so the gain comes from both together.
+- **The best version is the last one in both runs.** A fourth pass might help a little more; we keep 3 for all runs so they stay comparable.
 
 ## 4. Limits to mention in the report
 

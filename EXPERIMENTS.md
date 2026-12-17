@@ -68,3 +68,15 @@ For comparison, Approach B (P4) on the same photos: CIDEr 0.628, BERTScore 0.770
 | 2026-12-17 | E3 | OPUS-MT | 0.443 | 0.106 | 0.402 | 0.622 | 0.758 | 7.0 | 1/100 | E2 with "fewer than 8 words"; tied with Approach B on these photos. |
 | 2026-12-17 | E3 | NLLB 1.3B | 0.395 | 0.083 | 0.360 | 0.516 | 0.758 | 7.1 | 0/100 | Better than E2; same BERTScore as OPUS-MT. |
 | 2026-12-17 | E3 | Qwen 4B | 0.444 | 0.089 | 0.388 | 0.528 | 0.741 | 7.3 | 2/100 | Better than E2; lowest BERTScore of the E3 runs. |
+
+### Confirmation on the other 900 dev photos
+
+Same settings, `--skip 100`. Approach B (P4) on the same photos: CIDEr 0.556, BERTScore 0.775.
+CIDEr differences (95% bootstrap range): OPUS-NLLB +0.073 (+0.040 to +0.110), OPUS-Qwen +0.133 (+0.092 to +0.176), OPUS-B +0.066 (+0.016 to +0.115).
+**Final setup for Approach A: E3 + OPUS-MT.**
+
+| Date | Prompt | Translator | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | E3 | OPUS-MT | 0.476 | 0.129 | 0.423 | 0.622 | 0.761 | 7.0 | 8/900 | Best CIDEr, clear lead; beats Approach B on CIDEr but not on BERTScore. |
+| 2026-12-17 | E3 | NLLB 1.3B | 0.433 | 0.104 | 0.387 | 0.548 | 0.765 | 7.0 | 1/900 | Slightly better BERTScore than OPUS-MT. |
+| 2026-12-17 | E3 | Qwen 4B | 0.446 | 0.098 | 0.400 | 0.489 | 0.733 | 7.2 | 62/900 | Clearly the weakest translator; many language switches. |

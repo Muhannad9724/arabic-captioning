@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approach A is in progress (first dev results in 3.7 and 3.8). Approach C has not started.
+**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approach A is chosen on dev (prompt E3 + OPUS-MT, see 3.9) but not yet run on test. Approach C has not started.
 
 ## 1. Setup
 
@@ -224,11 +224,38 @@ E3 is E2 with one change: "fewer than 8 words" instead of 12. Same 100 dev photo
 - **The word limit alone raised CIDEr with every translator.** Caption length strongly affects these scores,
   so approaches should be compared at similar lengths.
 - **At equal length (about 7 words), Approach A with OPUS-MT is tied with Approach B on these photos**
-  (B - A = +0.006 CIDEr, 95% range -0.164 to +0.179). The range is wide, so this needs the other 900 photos.
-- **Translators are not clearly separated:** OPUS-MT leads NLLB by 0.106 CIDEr (-0.014 to +0.228), with equal BERTScore.
+  (B - A = +0.006 CIDEr, 95% range -0.164 to +0.179). The range is wide, so we repeated it on the other 900 photos (3.9).
+- **Translators are not clearly separated on these 100 photos:** OPUS-MT leads NLLB by 0.106 CIDEr (-0.014 to +0.228), with equal BERTScore.
 - **Shorter captions lose some detail.** 45 of the 100 English captions still have 8 words or more.
 - **Flaw in E2 and E3:** we called E2 the English version of P4, but its example sentence has 13 words, more than its own
   12-word limit. The Arabic example in P4 has only 8 words. This may have made the English captions longer.
+
+### 3.9 Approach A on the other 900 dev photos: OPUS-MT is the best translator
+
+Prompt E3, not changed after the first 100 photos.
+
+| System | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | No Arabic at all |
+|---|---|---|---|---|---|---|---|---|
+| E3 + OPUS-MT | 0.476 | 0.129 | 0.423 | 0.622 | 0.761 | 7.0 | 8/900 | 0 |
+| E3 + NLLB 1.3B | 0.433 | 0.104 | 0.387 | 0.548 | 0.765 | 7.0 | 1/900 | 0 |
+| E3 + Qwen3-VL-4B | 0.446 | 0.098 | 0.400 | 0.489 | 0.733 | 7.2 | 62/900 | 7 |
+| *Approach B, P4* | 0.490 | 0.128 | 0.441 | 0.556 | 0.775 | 6.9 | 31/900 | 0 |
+
+| Difference | CIDEr (95% range) | BERTScore (95% range) |
+|---|---|---|
+| OPUS-MT - NLLB | +0.073 (+0.040 to +0.110) | -0.0043 (-0.0080 to -0.0008) |
+| OPUS-MT - Qwen | +0.133 (+0.092 to +0.176) | +0.0282 (+0.0220 to +0.0349) |
+| OPUS-MT - Approach B | +0.066 (+0.016 to +0.115) | -0.0143 (-0.0200 to -0.0085) |
+
+**Decision: Approach A uses E3 + OPUS-MT.** The rule was set before any Approach A results: the highest CIDEr wins if its
+lead is clear. NLLB is slightly better on BERTScore, but the gap is tiny.
+
+- **The metrics disagree about A and B.** A is better on CIDEr. B is better on BERTScore, and also higher on BLEU-1 and ROUGE-L.
+  BLEU-4 is equal. Neither approach is simply "better", so the manual check is important.
+- **Qwen is the weakest translator of its own captions.** It switches language in 62 captions and sometimes repeats a phrase until the limit.
+  It scores below Approach B, where the same model writes Arabic directly. So going through English helps only with a dedicated translator.
+- **Translation mistakes remain in Approach A.** "الأطفال مزلجة في حقل ثلجي" ("children sled in a snowy field") uses the noun
+  "a sled" where a verb is needed.
 
 ## 4. Limits to mention in the report
 
@@ -241,6 +268,6 @@ E3 is E2 with one change: "fewer than 8 words" instead of 12. Same 100 dev photo
 
 ## 5. Next steps
 
-1. Approach A: choose the best translator for E3 on the other 900 dev photos, then run it once on test.
+1. Run Approach A (E3 + OPUS-MT) once on the 1,000 test photos.
 2. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
 3. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

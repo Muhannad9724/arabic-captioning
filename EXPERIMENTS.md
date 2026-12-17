@@ -1,0 +1,17 @@
+# Experiments
+
+One line per experiment. Scores use the Rev references.
+"Non-Arabic" = captions containing any non-Arabic letter. BERTScore = AraBERT v02, layer 9, F1 (captions with no Arabic score 0).
+
+## Approach B: zero-shot prompt selection (dev split only)
+
+Settings for all rows: Qwen/Qwen3-VL-2B-Instruct, first 100 dev photos sorted by name, batch size 8, greedy decoding, max 60 new tokens.
+Human level on the same photos (caption 0 against the other 4): BLEU-4 0.195, CIDEr 1.019, BERTScore 0.815.
+CIDEr differences between P1-P4 are not reliable: every 95% bootstrap range includes 0.
+
+| Date | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | P1 | 0.390 | 0.092 | 0.339 | 0.374 | 0.673 | 7.7 | 15/100 | Short basic prompt; 7 captions have no Arabic at all. |
+| 2026-12-17 | P2 | 0.391 | 0.072 | 0.329 | 0.348 | 0.705 | 7.2 | 17/100 | More detailed instructions; most captions with non-Arabic letters. |
+| 2026-12-17 | P3 | 0.408 | 0.083 | 0.331 | 0.370 | 0.709 | 6.5 | 12/100 | P2 + example; sometimes copies the example (bicycle in the street for a boxing match). |
+| 2026-12-17 | P4 | 0.392 | 0.070 | 0.336 | 0.343 | 0.725 | 6.8 | 13/100 | P3 + "Arabic words only"; did not stop the language switching. |

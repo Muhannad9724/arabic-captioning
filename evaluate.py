@@ -89,6 +89,8 @@ def main():
     parser.add_argument("--pred", help="CSV of predictions with columns image, caption")
     parser.add_argument("--ref", default="rev", choices=["rev", "mt"])
     parser.add_argument("--split", default="test", choices=["train", "dev", "test"])
+    parser.add_argument("--limit", type=int, default=None,
+                        help="only score the first N photos of the split (sorted by name)")
     args = parser.parse_args()
 
     if args.sanity:
@@ -96,6 +98,8 @@ def main():
         return
     preds = pd.read_csv(args.pred).set_index("image")["caption"].to_dict()
     refs = load_references(args.ref, args.split)
+    if args.limit:
+        refs = {img: refs[img] for img in sorted(refs)[:args.limit]}
     print_scores(f"Scores of {args.pred} against '{args.ref}' references ({args.split})",
                  compute_scores(preds, refs))
 

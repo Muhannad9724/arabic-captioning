@@ -50,6 +50,7 @@ Human level: BLEU-4 0.249, CIDEr 1.133, BERTScore 0.819.
 | Date | Approach | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17 | B (zero-shot Arabic) | 4B | P4 | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | Final Approach B result; about half the human CIDEr. |
+| 2026-12-17 | A (English, then OPUS-MT) | 4B | E3 | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 | Final Approach A result; higher CIDEr than B but not clearly, lower BERTScore. |
 
 ## Approach A: English caption, then translation (dev split only)
 

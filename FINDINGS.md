@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approach A is chosen on dev (prompt E3 + OPUS-MT, see 3.9) but not yet run on test. Approach C has not started.
+**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C has not started.
 
 ## 1. Setup
 
@@ -74,6 +74,26 @@ Prompt P4 with the 4B model, run once after the prompt and model were chosen on 
 - The scores are close to those on the 900 dev photos (CIDEr 0.556), so choosing the prompt on dev did not give an
   over-optimistic picture.
 - 4% of captions still contain non-Arabic letters, for example "板" (board) and "ترampoline".
+
+### A and B on test (1,000 test photos)
+
+Each setup was chosen on dev and run once. A = prompt E3 + OPUS-MT. B = prompt P4. Both use the 4B model.
+
+| | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|
+| A: English, then translate | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| B: Arabic directly | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
+
+| Difference A - B | Value | 95% range | Clear? |
+|---|---|---|---|
+| CIDEr | +0.042 | -0.004 to +0.090 | No (A wins 97% of re-picks) |
+| BERTScore | -0.0146 | -0.0201 to -0.0090 | Yes, B is better |
+
+- **There is no overall winner.** A is higher on CIDEr, but not clearly. B is clearly better on BERTScore, and higher on BLEU-1 and ROUGE-L.
+- The pattern matches the 900 dev photos, where A's CIDEr lead was a little larger (+0.066) and clear.
+- **Typical mistakes of A come from translation:** "Golden retriever holds toy in grass" became "المسترد الذهبي يحمل لعبة في العشب"
+  (the breed name translated word by word), and "Two boxers fight in a ring" became "اثنين من الملاكمين القتال في الحلبة" (a noun instead of a verb).
+- **Typical mistakes of B come from writing Arabic directly:** non-Arabic words (4% of captions, against 1% for A) and wrong details.
 
 ## 3. Findings
 
@@ -268,6 +288,5 @@ lead is clear. NLLB is slightly better on BERTScore, but the gap is tiny.
 
 ## 5. Next steps
 
-1. Run Approach A (E3 + OPUS-MT) once on the 1,000 test photos.
-2. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
-3. Rate captions from A, B and C by hand, without knowing which approach wrote each one.
+1. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+2. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

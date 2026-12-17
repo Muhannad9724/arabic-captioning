@@ -2,13 +2,13 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B prompt selection is in progress. Approaches A and C have not started.
+**Status (2026-12-17):** Approach B prompt selection: P2, P3 and P4 are tied on 900 dev photos, so a manual check will decide. Approaches A and C have not started.
 No final test-set results exist yet.
 
 ## 1. Setup
 
 - **Task:** one short Arabic caption per photo, zero-shot (no training on our data).
-- **Photos:** first 100 dev photos, sorted by name. No test photos were used to compare prompts or models.
+- **Photos:** first 100 dev photos, sorted by name, to develop the prompts; the other 900 dev photos to choose between them. No test photos were used to compare prompts or models.
 - **References:** 5 human captions per photo (Flickr8k-Rev).
 - **Models:** Qwen3-VL-2B-Instruct and Qwen3-VL-4B-Instruct.
 - **Generation:** greedy decoding, at most 60 new tokens, batch size 8, bfloat16.
@@ -51,6 +51,17 @@ The exact Arabic text is in `PROMPTS` in `caption_batch.py`.
 | 4B | P4 | 0.479 | 0.137 | 0.422 | 0.628 | 0.770 | 7.0 | 1 | 0 |
 | Human | - | 0.614 | 0.195 | 0.528 | 1.019 | 0.815 | 6.4 | 0 | 0 |
 
+### Confirmation on the other 900 dev photos (4B)
+
+These photos played no part in writing the prompts, so they are the fairer comparison.
+
+| Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | No Arabic at all |
+|---|---|---|---|---|---|---|---|---|
+| P2 | 0.478 | 0.122 | 0.432 | 0.546 | 0.769 | 7.0 | 35/900 | 1 |
+| P3 | 0.481 | 0.127 | 0.439 | 0.555 | 0.773 | 7.1 | 36/900 | 0 |
+| P4 | 0.490 | 0.128 | 0.441 | 0.556 | 0.775 | 6.9 | 31/900 | 0 |
+| Human | 0.629 | 0.227 | 0.543 | 1.115 | 0.817 | 6.8 | 0/900 | 0 |
+
 ## 3. Findings
 
 ### 3.1 The larger model is clearly better, if the prompt is detailed
@@ -70,9 +81,15 @@ CIDEr change from 2B to 4B, with the same prompt and photos:
 
 - **On 2B**, no prompt clearly wins: every 95% range includes 0.
 - **On 4B**, P1 is clearly the worst. P2, P3 and P4 beat it by 0.268 to 0.338 CIDEr, and none of the ranges include 0.
-- **On 4B, P4 scores highest but is not a proven winner:**
-  - P4 - P2 = +0.070 (95% range -0.001 to +0.148)
-  - P4 - P3 = +0.058 (95% range -0.022 to +0.129)
+- **On 4B, P2, P3 and P4 are tied.** P4's lead on the first 100 photos almost disappeared on the other 900:
+
+| CIDEr difference | First 100 photos | Other 900 photos |
+|---|---|---|
+| P4 - P2 | +0.070 (-0.001 to +0.148) | +0.010 (-0.013 to +0.033) |
+| P4 - P3 | +0.058 (-0.022 to +0.129) | +0.001 (-0.014 to +0.016) |
+
+**Lesson:** a lead on 100 photos, especially the photos used to write the prompt, can be misleading.
+Once a prompt is detailed and sets a word limit, adding an example or an "Arabic only" sentence made no measurable difference to CIDEr on 4B.
 
 ### 3.3 Caption length probably explains much of P1's low score on 4B
 
@@ -100,8 +117,9 @@ So the scores partly measure similarity to the short human style, not only corre
 - The same ideas cause trouble again and again (climbing, little girl, saxophone), which suggests gaps in Arabic vocabulary.
   This is our interpretation; we have not tested it.
 - An explicit "Arabic words only" instruction did not fix it: 12 captions with P3, 13 with P4.
-- With P2-P4, the 4B model does this in only 1 or 2 captions.
-- The count is slightly strict: one 4B P1 caption was counted only because it quotes "WCA", the text on a vest.
+- With P2-P4, the 4B model does this much less: 1-2% of the first 100 photos and 3-4% of the other 900.
+  Examples from the 900: ترampoline, "لadies", and 板 (board).
+- The count is slightly strict: it includes captions that quote text, such as "WCA" on a vest or a "Long Wharf" sign.
 
 ### 3.5 An example in the prompt can be copied
 
@@ -112,6 +130,7 @@ The example in P3 and P4 is a man in a red shirt riding a bicycle in the street.
 - **"Street" (شارع) on 2B:** 12 captions with P3 and 12 with P4, against 5 with P2.
   A human caption also mentions a street for only 3 (P3) and 4 (P4) of those photos.
 - **On 4B** this is much weaker: "street" appears in 4 captions with P3 and P4, against 2 with P2, with no exact copies.
+  On the other 900 photos there were also no exact copies, and "street" was similar for all three (P2 39, P3 41, P4 44).
 
 ### 3.6 Remaining weaknesses of 4B
 
@@ -124,12 +143,12 @@ These are what LoRA fine-tuning (Approach C) could improve. Examples are from P2
 | Wrong detail | طفلة خضراء تمشي على الرصيف. | Her clothes are green, not the girl |
 | Strange wording | كلب أسود يجري على الشاطئ بجانب ورق البحر. | "Sea paper" |
 
-Its best CIDEr (0.628, P4) is about 60% of the human score (1.019).
+On the 900 photos, its best CIDEr (0.556, P4) is about half the human score (1.115).
 
 ## 4. Limits to mention in the report
 
-- 100 photos is a small sample, and they are the first 100 by name, not a random sample.
-- P4 was written after seeing the 2B results on these same photos. The final choice should use other dev photos.
+- The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.
+- P4 was written after seeing the 2B results on these same photos. That is why we compared P2-P4 again on the other 900.
 - The bootstrap keeps CIDEr's word weights fixed, so its ranges are approximate.
 - CIDEr depends on the set of photos scored. Do not compare these values with the test-set human score (1.133).
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
@@ -137,8 +156,7 @@ Its best CIDEr (0.628, P4) is about 60% of the human score (1.019).
 
 ## 5. Next steps
 
-1. Compare P2, P3 and P4 on 4B with the other 900 dev photos, and choose the final prompt.
-2. Rate about 30 photos by hand, without knowing which prompt wrote each caption.
-3. Run the chosen prompt once on the 1,000 test photos.
-4. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
-5. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+1. Rate about 30 dev photos by hand, without knowing which prompt wrote each caption, and choose the final prompt.
+2. Run the chosen prompt once on the 1,000 test photos.
+3. Approach A: also choose its English prompt on dev, so the comparison with B is fair.
+4. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.

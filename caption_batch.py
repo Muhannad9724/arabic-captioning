@@ -31,6 +31,7 @@ parser.add_argument("--model", default="Qwen/Qwen3-VL-4B-Instruct")
 parser.add_argument("--prompt", default="P1", choices=list(PROMPTS), help="name of the prompt to use")
 parser.add_argument("--split", default="test")
 parser.add_argument("--limit", type=int, default=None, help="only caption the first N photos")
+parser.add_argument("--skip", type=int, default=0, help="ignore the first N photos (applied before --limit)")
 parser.add_argument("--batch-size", type=int, default=8)
 parser.add_argument("--out", default="results/zeroshot_qwen4b.csv")
 args = parser.parse_args()
@@ -38,6 +39,7 @@ args = parser.parse_args()
 # 1. The list of photos to caption (sorted, so the order is always the same)
 captions = pd.read_csv("data/processed/captions.csv")
 images = sorted(captions[captions["split"] == args.split]["image"].unique())
+images = images[args.skip:]
 if args.limit:
     images = images[:args.limit]
 

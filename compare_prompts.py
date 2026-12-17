@@ -36,11 +36,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("files", nargs="+", help="NAME=path.csv, one per prompt")
     parser.add_argument("--limit", type=int, default=None, help="first N dev photos (sorted by name)")
+    parser.add_argument("--skip", type=int, default=0, help="ignore the first N photos (applied before --limit)")
     parser.add_argument("--examples", type=int, default=5)
     args = parser.parse_args()
 
     refs = load_references("rev", "dev")
-    refs = {i: refs[i] for i in sorted(refs)[:args.limit]}
+    refs = {i: refs[i] for i in sorted(refs)[args.skip:][:args.limit]}
     images = sorted(refs)
 
     systems = {}
@@ -48,7 +49,7 @@ def main():
         name, path = item.split("=", 1)
         df = pd.read_csv(path, keep_default_na=False)   # an empty caption stays "", not NaN
         if sorted(df["image"]) != images:
-            raise SystemExit(f"{path}: photos do not match the first {len(images)} dev photos exactly.")
+            raise SystemExit(f"{path}: photos do not match the {len(images)} chosen dev photos exactly.")
         systems[name] = df.set_index("image")["caption"].to_dict()
 
     # Table. The human row scores caption #0 against the other four, so it has 4 references, not 5.

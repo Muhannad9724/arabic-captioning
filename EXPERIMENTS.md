@@ -28,3 +28,15 @@ P3 +0.200 (+0.090 to +0.311), P4 +0.285 (+0.165 to +0.414).
 | 2026-12-17 | 4B | P2 | 0.468 | 0.120 | 0.403 | 0.558 | 0.764 | 7.0 | 2/100 | Clearly better than 2B and language switching is rare; grammar mistakes remain. |
 | 2026-12-17 | 4B | P3 | 0.483 | 0.121 | 0.414 | 0.570 | 0.770 | 7.1 | 1/100 | About equal to P2; no word-for-word copies of the example found. |
 | 2026-12-17 | 4B | P4 | 0.479 | 0.137 | 0.422 | 0.628 | 0.770 | 7.0 | 1/100 | Highest CIDEr, but its lead over P2 and P3 could still be luck. |
+
+## Prompt confirmation (dev split only)
+
+Qwen/Qwen3-VL-4B-Instruct on the other 900 dev photos (`--skip 100`), same settings as above.
+Human level on these photos: BLEU-4 0.227, CIDEr 1.115, BERTScore 0.817.
+CIDEr differences (95% bootstrap range): P2-P3 -0.009 (-0.031 to +0.013), P2-P4 -0.010 (-0.033 to +0.013), P3-P4 -0.001 (-0.016 to +0.014).
+
+| Date | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | 4B | P2 | 0.478 | 0.122 | 0.432 | 0.546 | 0.769 | 7.0 | 35/900 | Tied with P3 and P4 on CIDEr. |
+| 2026-12-17 | 4B | P3 | 0.481 | 0.127 | 0.439 | 0.555 | 0.773 | 7.1 | 36/900 | Tied; the example brings no measurable gain. |
+| 2026-12-17 | 4B | P4 | 0.490 | 0.128 | 0.441 | 0.556 | 0.775 | 6.9 | 31/900 | Highest on every score, but by tiny margins; its lead on the first 100 photos did not hold. |

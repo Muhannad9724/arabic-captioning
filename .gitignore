@@ -1,0 +1,32 @@
+# --- Data: large, and can be downloaded / rebuilt with prepare_data.py ---
+data/raw/
+data/processed/
+
+# --- Model files: too large for Git (GitHub rejects files over 100 MB) ---
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.keras
+*.onnx
+*.gguf
+pytorch_model*.bin
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- Secrets (API keys, tokens) ---
+.env
+.env.*
+kaggle.json
+
+# --- Operating system ---
+.DS_Store
+__MACOSX/
+Thumbs.db

@@ -50,3 +50,18 @@ Human level: BLEU-4 0.249, CIDEr 1.133, BERTScore 0.819.
 | Date | Approach | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17 | B (zero-shot Arabic) | 4B | P4 | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 | Final Approach B result; about half the human CIDEr. |
+
+## Approach A: English caption, then translation (dev split only)
+
+Qwen/Qwen3-VL-4B-Instruct writes the English caption (first 100 dev photos, greedy). Prompts E1 and E2 are in `caption_batch.py`.
+Translators are in `translate.py`: OPUS-MT and NLLB use 4 beams, Qwen is greedy.
+For comparison, Approach B (P4) on the same photos: CIDEr 0.628, BERTScore 0.770.
+
+| Date | Prompt | Translator | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | E1 | OPUS-MT | 0.295 | 0.050 | 0.323 | 0.158 | 0.653 | 18.3 | 7/100 | Far too long. |
+| 2026-12-17 | E1 | NLLB 1.3B | 0.272 | 0.038 | 0.302 | 0.165 | 0.657 | 17.3 | 1/100 | Far too long. |
+| 2026-12-17 | E1 | Qwen 4B | 0.268 | 0.028 | 0.291 | 0.122 | 0.637 | 17.6 | 17/100 | Far too long; many language switches. |
+| 2026-12-17 | E2 | OPUS-MT | 0.368 | 0.077 | 0.359 | 0.423 | 0.709 | 9.4 | 1/100 | Tied with the other translators on CIDEr. |
+| 2026-12-17 | E2 | NLLB 1.3B | 0.359 | 0.070 | 0.341 | 0.436 | 0.717 | 9.4 | 0/100 | Highest CIDEr of the six, still clearly below Approach B. |
+| 2026-12-17 | E2 | Qwen 4B | 0.380 | 0.068 | 0.358 | 0.401 | 0.704 | 9.5 | 5/100 | No extra model, but some language switches. |

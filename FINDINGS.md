@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C has not started.
+**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the training script works in a 20-photo trial (see 3.10); no real training runs yet.
 
 ## 1. Setup
 
@@ -22,7 +22,7 @@ What we learned and the evidence for it. The log of every run is in [EXPERIMENTS
 | P3 | P2 + one example caption (a man in a red shirt riding a bicycle in the street) |
 | P4 | P3 + "use Arabic words only" |
 
-The exact Arabic text is in `PROMPTS` in `caption_batch.py`.
+The exact Arabic text is in `PROMPTS` in `prompts.py`.
 
 ### Metrics
 
@@ -277,6 +277,31 @@ lead is clear. NLLB is slightly better on BERTScore, but the gap is tiny.
 - **Translation mistakes remain in Approach A.** "الأطفال مزلجة في حقل ثلجي" ("children sled in a snowy field") uses the noun
   "a sled" where a verb is needed.
 
+### 3.10 Approach C: training setup and 20-photo trial
+
+| Setting | Value |
+|---|---|
+| Model and prompt | Qwen3-VL-4B-Instruct, prompt P4 (same as Approach B) |
+| Training data | Rev captions of train photos, all 5 per photo; 25% / 50% / 100% = 1,500 / 3,000 / 6,000 photos, each set inside the next |
+| LoRA | Rank 16, alpha 32, dropout 0.05, attention layers of the language part only; the vision part is frozen |
+| Trained numbers | 11.8 million of 4.45 billion (0.27%) |
+| Optimizer | AdamW, learning rate 1e-4, 5% warmup then cosine decay, weight decay 0.01 |
+| Update size | 8 captions (2 batches of 4), bfloat16 |
+| Leakage check | The script stops if any official dev or test photo is in the training data |
+
+**Trial: can the model learn 20 train photos (10 epochs)?** Yes.
+
+| On the same 20 photos | Before | After |
+|---|---|---|
+| Average training loss (first and last epoch) | 2.658 | 0.517 |
+| BLEU-4 | 0.226 | 0.760 |
+| CIDEr | 0.934 | 2.549 |
+
+These are photos the model was trained on, so this only shows that training works. It says nothing about new photos.
+
+**Memory:** 8 captions at once ran out of memory on the 24 GB GPU. With 4 at once, scores computed only for the caption,
+and PyTorch's `expandable_segments` setting, a worst-case test (largest photos, longest captions) used 18.8 GB.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.
@@ -296,5 +321,5 @@ lead is clear. NLLB is slightly better on BERTScore, but the gap is tiny.
 
 ## 5. Next steps
 
-1. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
+1. Approach C: train on 25%, 50% and 100% of the data, choose the best epoch on dev, then run each model once on test.
 2. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

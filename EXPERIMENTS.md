@@ -54,7 +54,7 @@ Human level: BLEU-4 0.249, CIDEr 1.133, BERTScore 0.819.
 
 ## Approach A: English caption, then translation (dev split only)
 
-Qwen/Qwen3-VL-4B-Instruct writes the English caption (first 100 dev photos, greedy). Prompts E1 and E2 are in `caption_batch.py`.
+Qwen/Qwen3-VL-4B-Instruct writes the English caption (first 100 dev photos, greedy). Prompts E1, E2 and E3 are in `prompts.py`.
 Translators are in `translate.py`: OPUS-MT and NLLB use 4 beams, Qwen is greedy.
 For comparison, Approach B (P4) on the same photos: CIDEr 0.628, BERTScore 0.770.
 
@@ -81,3 +81,9 @@ CIDEr differences (95% bootstrap range): OPUS-NLLB +0.073 (+0.040 to +0.110), OP
 | 2026-12-17 | E3 | OPUS-MT | 0.476 | 0.129 | 0.423 | 0.622 | 0.761 | 7.0 | 8/900 | Best CIDEr, clear lead; beats Approach B on CIDEr but not on BERTScore. |
 | 2026-12-17 | E3 | NLLB 1.3B | 0.433 | 0.104 | 0.387 | 0.548 | 0.765 | 7.0 | 1/900 | Slightly better BERTScore than OPUS-MT. |
 | 2026-12-17 | E3 | Qwen 4B | 0.446 | 0.098 | 0.400 | 0.489 | 0.733 | 7.2 | 62/900 | Clearly the weakest translator; many language switches. |
+
+## Approach C: LoRA trial (train photos only)
+
+2026-12-17: `train_lora.py --trial --epochs 10`, Qwen/Qwen3-VL-4B-Instruct, prompt P4, 20 train photos (100 captions), rank 16, lr 1e-4.
+Loss 2.658 to 0.517; on the same 20 photos, CIDEr went from 0.934 to 2.549. 1.54 s per update.
+Note: training works. This is not a result on new photos.

@@ -1,0 +1,27 @@
+# Arabic Image Captioning (master's deep learning course project)
+
+## Goal
+Compare three ways to get Arabic image captions from a pretrained vision-language model:
+A) caption in English, then translate; B) ask the model in Arabic directly (zero-shot);
+C) LoRA fine-tuning of Qwen3-VL-2B on 25%, 50% and 100% of training data.
+
+## Data (already prepared)
+- data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),
+  official Flickr8k split files (6000 train / 1000 dev / 1000 test).
+- data/processed/captions.csv: one row per caption (image, cap_idx, caption, source=rev|mt, split).
+- Always use the official split. Never let a test image into training.
+
+## Existing code (do not change without tests)
+- prepare_data.py: builds captions.csv, checks for leakage.
+- arabic_norm.py: Arabic normalization, used ONLY for scoring.
+- evaluate.py: BLEU-1..4, ROUGE-L, CIDEr. `python evaluate.py --sanity` must still pass after any change.
+- Human agreement on test (Rev refs): BLEU-4 0.249, CIDEr 1.133.
+
+## Compute
+- Laptop (Windows, conda env "arcap"): code, data prep, scoring. No GPU work.
+- AWS EC2 g6.xlarge (L4 24 GB) or g5.xlarge: all model inference and training.
+
+## How to work with me
+- I'm learning: go in small steps, explain what each change does and why, in simple language.
+- Show me the plan before big changes. One task at a time.
+- After each experiment, add a line to EXPERIMENTS.md (date, settings, scores, one-line note).

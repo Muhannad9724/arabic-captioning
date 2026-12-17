@@ -65,3 +65,6 @@ For comparison, Approach B (P4) on the same photos: CIDEr 0.628, BERTScore 0.770
 | 2026-12-17 | E2 | OPUS-MT | 0.368 | 0.077 | 0.359 | 0.423 | 0.709 | 9.4 | 1/100 | Tied with the other translators on CIDEr. |
 | 2026-12-17 | E2 | NLLB 1.3B | 0.359 | 0.070 | 0.341 | 0.436 | 0.717 | 9.4 | 0/100 | Highest CIDEr of the six, still clearly below Approach B. |
 | 2026-12-17 | E2 | Qwen 4B | 0.380 | 0.068 | 0.358 | 0.401 | 0.704 | 9.5 | 5/100 | No extra model, but some language switches. |
+| 2026-12-17 | E3 | OPUS-MT | 0.443 | 0.106 | 0.402 | 0.622 | 0.758 | 7.0 | 1/100 | E2 with "fewer than 8 words"; tied with Approach B on these photos. |
+| 2026-12-17 | E3 | NLLB 1.3B | 0.395 | 0.083 | 0.360 | 0.516 | 0.758 | 7.1 | 0/100 | Better than E2; same BERTScore as OPUS-MT. |
+| 2026-12-17 | E3 | Qwen 4B | 0.444 | 0.089 | 0.388 | 0.528 | 0.741 | 7.3 | 2/100 | Better than E2; lowest BERTScore of the E3 runs. |

@@ -35,6 +35,8 @@ PROMPTS["E2"] = (
     "in the image. Write only the sentence."
     "\nExample of the required style: A man in a red shirt is riding a bicycle in the street."
     "\nUse English words only.")
+# E3 = E2 with a shorter word limit, to test whether length causes Approach A's lower scores
+PROMPTS["E3"] = PROMPTS["E2"].replace("fewer than 12 words", "fewer than 8 words")
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--model", default="Qwen/Qwen3-VL-4B-Instruct")

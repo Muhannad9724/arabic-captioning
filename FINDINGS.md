@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approach A is in progress (first dev results in 3.7). Approach C has not started.
+**Status (2026-12-17):** Approach B is finished (prompt P4, 4B model): CIDEr 0.571 on the test set. Approach A is in progress (first dev results in 3.7 and 3.8). Approach C has not started.
 
 ## 1. Setup
 
@@ -176,7 +176,7 @@ These are what LoRA fine-tuning (Approach C) could improve. Examples are from P2
 
 On the 900 photos, its best CIDEr (0.556, P4) is about half the human score (1.115).
 
-### 3.7 Approach A, first results: translated captions score below Approach B
+### 3.7 Approach A, first results: longer translated captions score below Approach B
 
 First 100 dev photos. The 4B model writes an English caption, then a translator turns it into Arabic.
 E1 is a basic English prompt (like P1). E2 is the English version of P4.
@@ -193,7 +193,7 @@ E1 is a basic English prompt (like P1). E2 is the English version of P4.
 
 - **The prompt matters more than the translator.** E2 beats E1 clearly with every translator. With E2, the three translators are tied on CIDEr.
 - **All six combinations score clearly below Approach B** (CIDEr difference 0.192 to 0.507; no 95% range includes 0).
-- **Length is a possible cause, not yet tested.** E2 gives 9.4 Arabic words on average, against 7.0 for P4 and 6.4 for humans,
+- **Length is a possible cause (tested in 3.8).** E2 gives 9.4 Arabic words on average, against 7.0 for P4 and 6.4 for humans,
   although both prompts have the same 12-word limit.
 - **Lower scores do not prove worse captions.** For photo 1350811702 (a boy fishing), E2 with NLLB says he is fishing,
   while P4 wrongly says he is running. A manual check is needed to compare correctness.
@@ -203,6 +203,32 @@ E1 is a basic English prompt (like P1). E2 is the English version of P4.
 
 Settings: OPUS-MT = Helsinki-NLP/opus-mt-tc-big-en-ar (CC-BY 4.0), NLLB = facebook/nllb-200-distilled-1.3B
 (CC-BY-NC 4.0), both with beam search (4 beams). Qwen uses greedy decoding.
+
+### 3.8 A shorter English prompt closes most of the gap with Approach B
+
+E3 is E2 with one change: "fewer than 8 words" instead of 12. Same 100 dev photos.
+
+| Prompt | Translator | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|
+| E3 | OPUS-MT | 0.443 | 0.106 | 0.402 | 0.622 | 0.758 | 7.0 | 1 |
+| E3 | NLLB 1.3B | 0.395 | 0.083 | 0.360 | 0.516 | 0.758 | 7.1 | 0 |
+| E3 | Qwen3-VL-4B | 0.444 | 0.089 | 0.388 | 0.528 | 0.741 | 7.3 | 2 |
+| *Approach B, P4* | - | 0.479 | 0.137 | 0.422 | 0.628 | 0.770 | 7.0 | 1 |
+
+| CIDEr change from E2 to E3 | Value | 95% range |
+|---|---|---|
+| OPUS-MT | +0.199 | +0.089 to +0.326 |
+| NLLB 1.3B | +0.080 | +0.003 to +0.169 |
+| Qwen3-VL-4B | +0.128 | +0.060 to +0.206 |
+
+- **The word limit alone raised CIDEr with every translator.** Caption length strongly affects these scores,
+  so approaches should be compared at similar lengths.
+- **At equal length (about 7 words), Approach A with OPUS-MT is tied with Approach B on these photos**
+  (B - A = +0.006 CIDEr, 95% range -0.164 to +0.179). The range is wide, so this needs the other 900 photos.
+- **Translators are not clearly separated:** OPUS-MT leads NLLB by 0.106 CIDEr (-0.014 to +0.228), with equal BERTScore.
+- **Shorter captions lose some detail.** 45 of the 100 English captions still have 8 words or more.
+- **Flaw in E2 and E3:** we called E2 the English version of P4, but its example sentence has 13 words, more than its own
+  12-word limit. The Arabic example in P4 has only 8 words. This may have made the English captions longer.
 
 ## 4. Limits to mention in the report
 
@@ -215,6 +241,6 @@ Settings: OPUS-MT = Helsinki-NLP/opus-mt-tc-big-en-ar (CC-BY 4.0), NLLB = facebo
 
 ## 5. Next steps
 
-1. Approach A: test a shorter English prompt, choose the best combination on the other 900 dev photos, then run it once on test.
+1. Approach A: choose the best translator for E3 on the other 900 dev photos, then run it once on test.
 2. Approach C: check that LoRA training of 4B fits in GPU memory before the full runs.
 3. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

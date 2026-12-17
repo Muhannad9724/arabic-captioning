@@ -3,7 +3,9 @@
 ## Goal
 Compare three ways to get Arabic image captions from a pretrained vision-language model:
 A) caption in English, then translate; B) ask the model in Arabic directly (zero-shot);
-C) LoRA fine-tuning of Qwen3-VL-2B on 25%, 50% and 100% of training data.
+C) LoRA fine-tuning of Qwen3-VL-4B on 25%, 50% and 100% of training data.
+
+Main model for A, B and C: Qwen/Qwen3-VL-4B-Instruct (chosen 2026-12-17 on dev; 2B is kept only as a model-size comparison).
 
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),
@@ -24,4 +26,5 @@ C) LoRA fine-tuning of Qwen3-VL-2B on 25%, 50% and 100% of training data.
 ## How to work with me
 - I'm learning: go in small steps, explain what each change does and why, in simple language.
 - Show me the plan before big changes. One task at a time.
-- After each experiment, add a line to EXPERIMENTS.md (date, settings, scores, one-line note).
+- After each experiment, add a line to EXPERIMENTS.md (date, settings, scores, one-line note),
+  and add what we learned to FINDINGS.md (notes for the final report).

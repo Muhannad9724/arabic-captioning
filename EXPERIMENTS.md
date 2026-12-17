@@ -15,3 +15,16 @@ CIDEr differences between P1-P4 are not reliable: every 95% bootstrap range incl
 | 2026-12-17 | P2 | 0.391 | 0.072 | 0.329 | 0.348 | 0.705 | 7.2 | 17/100 | More detailed instructions; most captions with non-Arabic letters. |
 | 2026-12-17 | P3 | 0.408 | 0.083 | 0.331 | 0.370 | 0.709 | 6.5 | 12/100 | P2 + example; sometimes copies the example (bicycle in the street for a boxing match). |
 | 2026-12-17 | P4 | 0.392 | 0.070 | 0.336 | 0.343 | 0.725 | 6.8 | 13/100 | P3 + "Arabic words only"; did not stop the language switching. |
+
+## Model size check (dev split only)
+
+Same 100 dev photos and settings as above, but with Qwen/Qwen3-VL-4B-Instruct.
+CIDEr change from 2B to 4B (95% bootstrap range): P1 -0.083 (-0.152 to -0.011), P2 +0.210 (+0.103 to +0.314),
+P3 +0.200 (+0.090 to +0.311), P4 +0.285 (+0.165 to +0.414).
+
+| Date | Model | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | 4B | P1 | 0.325 | 0.071 | 0.330 | 0.291 | 0.666 | 12.9 | 5/100 | Worst prompt on 4B: captions are twice as long as human ones. |
+| 2026-12-17 | 4B | P2 | 0.468 | 0.120 | 0.403 | 0.558 | 0.764 | 7.0 | 2/100 | Clearly better than 2B and language switching is rare; grammar mistakes remain. |
+| 2026-12-17 | 4B | P3 | 0.483 | 0.121 | 0.414 | 0.570 | 0.770 | 7.1 | 1/100 | About equal to P2; no word-for-word copies of the example found. |
+| 2026-12-17 | 4B | P4 | 0.479 | 0.137 | 0.422 | 0.628 | 0.770 | 7.0 | 1/100 | Highest CIDEr, but its lead over P2 and P3 could still be luck. |

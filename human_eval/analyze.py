@@ -1,13 +1,16 @@
-"""Analyse the human-evaluation answers exported from the rating page.
+"""Analyse the human-evaluation answers copied from the rating page.
 
-Input: one or more CSV files copied from the page ("Copy all as CSV" for the owner, or
-"Copy my answers" from a rater), columns:
-  rater,photo_no,item_id,accurate,main_point,fluent,acceptable,best,saved_at
-The hidden key (results/eval_sample/key.csv) maps each item_id to its method.
+On each of 100 test photos, raters answered three questions by picking one of the three
+captions (shown in random order, method hidden) or "same":
+  accurate  - which caption matches the photo best?
+  arabic    - which caption has the best, most natural Arabic?
+  choice    - which caption would you pick for this photo?
+Input CSV columns (from "Copy all" or "Copy my answers"):
+  rater,photo_no,accurate,arabic,choice,saved_at     (answers are item ids like 017-2, or "same")
+The hidden key (results/eval_sample/key.csv) maps item ids to methods.
 
-Reports, per method: % "yes" for each question (with a 95% bootstrap interval over photos),
-and how often its caption was picked as best. Agreement between raters: Krippendorff's
-alpha (nominal) and raw % agreement for each question and for the best-caption choice.
+Reports, per question: how often each method was picked (and "same"), with a 95% bootstrap
+interval over photos; agreement between raters: Krippendorff's alpha (nominal) and % agreement.
 
 Usage: python human_eval/analyze.py answers.csv [more.csv ...] [--out results/human_eval_summary.csv]
 """
@@ -15,26 +18,26 @@ import argparse
 import numpy as np
 import pandas as pd
 
-QS = ["accurate", "main_point", "fluent", "acceptable"]
+QS = {"accurate": "Matches the photo best", "arabic": "Best Arabic", "choice": "Would pick for this photo"}
 NAMES = {"A": "A: Translate (English caption, then OPUS-MT)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
-         "C100": "C: LoRA fine-tuning (100% of data)"}
+         "C100": "C: LoRA fine-tuning (100% of data)",
+         "same": "About the same"}
 
 
 def kripp_alpha_nominal(units):
-    """units: list of lists, the values given by the raters for one unit (missing left out)."""
+    """units: one list per photo with the labels the raters gave (2+ raters needed)."""
     units = [u for u in units if len(u) >= 2]
     if not units:
         return float("nan")
-    cats = sorted({v for u in units for v in u}, key=str)
-    idx = {c: i for i, c in enumerate(cats)}
-    o = np.zeros((len(cats), len(cats)))  # coincidence matrix
+    cats = sorted({v for u in units for v in u})
+    ix = {c: i for i, c in enumerate(cats)}
+    o = np.zeros((len(cats), len(cats)))
     for u in units:
-        m = len(u)
         for i, a in enumerate(u):
             for j, b in enumerate(u):
                 if i != j:
-                    o[idx[a], idx[b]] += 1 / (m - 1)
+                    o[ix[a], ix[b]] += 1 / (len(u) - 1)
     n_c = o.sum(1); n = n_c.sum()
     d_o = (n - np.trace(o)) / n
     d_e = (n * n - (n_c ** 2).sum()) / (n * (n - 1))
@@ -42,8 +45,7 @@ def kripp_alpha_nominal(units):
 
 
 def pct_agree(units):
-    units = [u for u in units if len(u) >= 2]
-    pairs = [(a == b) for u in units for i, a in enumerate(u) for b in u[i + 1:]]
+    pairs = [a == b for u in units if len(u) >= 2 for i, a in enumerate(u) for b in u[i + 1:]]
     return float(np.mean(pairs)) if pairs else float("nan")
 
 
@@ -54,44 +56,44 @@ def main():
     ap.add_argument("--out", default="results/human_eval_summary.csv")
     a = ap.parse_args()
 
-    d = pd.concat([pd.read_csv(f, dtype={"item_id": str, "best": str}) for f in a.csv])
-    d = d.drop_duplicates(["rater", "item_id"], keep="last")
-    key = pd.read_csv(a.key, dtype=str).set_index("item_id")["method"]
-    d["method"] = d.item_id.map(key)
-    assert d.method.notna().all(), "unknown item_id in the answers"
-    d["best_method"] = d.best.map(lambda b: "tie" if b == "tie" else key.get(b, np.nan))
-    raters = sorted(d.rater.unique())
-    print(f"{len(raters)} raters: {', '.join(map(str, raters))}; "
-          f"photos rated by each: {d.groupby('rater').photo_no.nunique().to_dict()}")
+    d = pd.concat([pd.read_csv(f, dtype=str) for f in a.csv]).drop_duplicates(["rater", "photo_no"], keep="last")
+    key = pd.read_csv(a.key, dtype=str).set_index("item_id")["method"].to_dict()
+    key["same"] = "same"
+    for q in QS:
+        d[q] = d[q].map(lambda v: key.get(v) if isinstance(v, str) and v else np.nan)
+    print(f"Raters: {d.groupby('rater').photo_no.nunique().to_dict()} (photos answered)")
 
     rng = np.random.default_rng(0)
+    photos = d.photo_no.unique()
+    boots = [rng.choice(photos, len(photos)) for _ in range(1000)]
+    pos = {p: i for i, p in enumerate(photos)}
+    idx = [np.array([pos[p] for p in b]) for b in boots]
     rows = []
     for m in NAMES:
-        s = d[d.method == m]
         row = {"Method": NAMES[m]}
-        for q in QS:
-            per_photo = s.groupby("photo_no")[q].mean().dropna()
-            boots = [rng.choice(per_photo.values, len(per_photo)).mean() for _ in range(1000)]
-            row[f"{q} %yes"] = round(100 * per_photo.mean(), 1)
-            row[f"{q} 95% CI"] = f"{100*np.percentile(boots, 2.5):.1f}-{100*np.percentile(boots, 97.5):.1f}"
-        b = d.drop_duplicates(["rater", "photo_no"]).best_method
-        row["picked best %"] = round(100 * (b == m).mean(), 1)
+        for q, label in QS.items():
+            # per photo: how many answers picked m, and how many answers there were
+            g = d.dropna(subset=[q]).groupby("photo_no")[q]
+            hit = g.apply(lambda s: (s == m).sum()).reindex(photos, fill_value=0).values
+            tot = g.size().reindex(photos, fill_value=0).values
+            bs = [hit[i].sum() / max(tot[i].sum(), 1) for i in idx]
+            row[label] = f"{100*hit.sum()/max(tot.sum(),1):.0f}% ({100*np.percentile(bs, 2.5):.0f}-{100*np.percentile(bs, 97.5):.0f})"
         rows.append(row)
     res = pd.DataFrame(rows)
-    ties = d.drop_duplicates(["rater", "photo_no"]).best_method.eq("tie").mean()
     pd.set_option("display.width", 250)
+    print("\nHow often each method was picked (95% interval over photos):")
     print(res.to_string(index=False))
-    print(f"'All equal' chosen: {100*ties:.1f}%")
 
-    print("\nAgreement between raters (Krippendorff's alpha, nominal; % pairwise agreement):")
-    agree = []
-    for q in QS:
-        units = [g[q].dropna().tolist() for _, g in d.groupby("item_id")]
-        agree.append({"question": q, "alpha": round(kripp_alpha_nominal(units), 3), "% agree": round(100 * pct_agree(units), 1)})
-    units = [g.best.dropna().tolist() for _, g in d.drop_duplicates(["rater", "photo_no"]).groupby("photo_no")]
-    agree.append({"question": "best caption", "alpha": round(kripp_alpha_nominal(units), 3), "% agree": round(100 * pct_agree(units), 1)})
-    ag = pd.DataFrame(agree); print(ag.to_string(index=False))
-    res.to_csv(a.out, index=False); ag.to_csv(a.out.replace(".csv", "_agreement.csv"), index=False)
+    ag = []
+    for q, label in QS.items():
+        units = [g[q].dropna().tolist() for _, g in d.groupby("photo_no")]
+        ag.append({"question": label, "Krippendorff alpha": round(kripp_alpha_nominal(units), 3),
+                   "% pairwise agreement": round(100 * pct_agree(units), 1)})
+    ag = pd.DataFrame(ag)
+    print("\nAgreement between raters:")
+    print(ag.to_string(index=False))
+    res.to_csv(a.out, index=False)
+    ag.to_csv(a.out.replace(".csv", "_agreement.csv"), index=False)
     print(f"\nSaved {a.out} and {a.out.replace('.csv', '_agreement.csv')}")
 
 

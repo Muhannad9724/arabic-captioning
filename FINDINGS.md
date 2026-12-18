@@ -564,17 +564,17 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 ### 3.17 Human evaluation: setup (results pending)
 
 - **Same 100 test photos and the same blind captions as 3.16**, so the AI labels can be compared with people's judgements.
-- **Rating page:** a Claude artifact called "Arabic caption check". It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
-- **Questions:** the user asked for yes/no questions instead of a 1-5 scale, because they are easier to answer consistently. For each caption:
-  1. Accurate: everything it mentions is in the photo.
-  2. Main point: it names the main subject and the action.
-  3. Fluent: correct, natural Modern Standard Arabic.
-  4. Acceptable as it is.
-
-  Then for each photo: which caption is best, or "all equal".
+- **Rating page:** a Claude artifact, "Arabic caption check", with the photos inside the page. It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
+- **Three questions per photo.** The user asked for no scoring, and the same few questions for every photo. A first version with 4 yes/no questions for each caption (13 answers per photo) was too heavy. The rater answers each question by picking a caption number, or "about the same":
+  1. Which caption matches the photo best? (visual accuracy)
+  2. Which caption has the best, most natural Arabic? (fluency)
+  3. If you had to pick one caption for this photo, which one? (overall preference)
+- **Why choosing is easier than scoring:** comparing three captions side by side is quicker and more consistent than giving each caption a grade. All 100 photos take about 15 to 20 minutes. The cost is that we learn which method wins, not by how much.
 - **Storage:** each rater's answers are stored under their own account. Raters cannot see each other's answers; only the owner can read them all.
-- **Analysis** (`human_eval/analyze.py`): the percentage of "yes" for each question and method, with a 95% bootstrap interval, and how often each method's caption is picked as best. Agreement between raters is measured with Krippendorff's alpha (nominal) and the raw percentage of agreement.
-- Plan: about 3 native Arabic speakers, each rating all 100 photos (about 30 to 45 minutes each).
+- **Analysis** (`human_eval/analyze.py`):
+  - For each question, the share of answers that picked each method or "same", with a 95% bootstrap interval over photos.
+  - Agreement between raters: Krippendorff's alpha (nominal) and the raw percentage of pairwise agreement.
+- Plan: about 3 native Arabic speakers, each answering all 100 photos.
 
 ## 4. Limits to mention in the report
 

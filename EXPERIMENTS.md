@@ -166,3 +166,19 @@ Same protocol as Qwen: prompt chosen on the first 100 dev photos, then all 1,000
 | 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (first 100) | P4 | | | | 0.530 | | | | Chosen. Qwen-4B P4 on the same photos: 0.628. |
 | 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (1,000) | P4 | | | | 0.512 | | | | |
 | 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | test (1,000) | P4 | 0.424 | 0.105 | 0.424 | 0.486 | 0.743 | 10.2 | 6/1000 | Clearly below Qwen-4B B (CIDEr -0.085) and A; long captions, fluent Arabic. MT refs: CIDEr 0.452. |
+
+## Ablation: image resolution (no training, 1,000 dev photos)
+
+`scripts/run_resolution_ablation.sh`: prompt P4, greedy, 60 new tokens, batch 8; only the image size given to the model changes. C uses the existing 25% adapter (`checkpoints/lora25/epoch3`), trained at the default size. Tokens = image tokens for a 500x375 photo. Default rows are the existing files (`dev1000_P4_4B.csv`, `dev1000_C25_e3.csv`). Before the runs, the edited `caption_batch.py` reproduced 16/16 saved captions exactly without the new flags.
+
+| Date | Method | Image size (tokens) | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 | B: Zero-shot Arabic (direct) | low, max 50,176 px (48) | 0.475 | 0.125 | 0.422 | 0.523 | 0.772 | 6.8 | 21/1000 | Clearly below default (-0.030, -0.059 to -0.001). 2 min 53 s. |
+| 2026-12-18 | B: Zero-shot Arabic (direct) | mid, max 100,352 px (88) | 0.495 | 0.130 | 0.443 | 0.557 | 0.776 | 6.8 | 29/1000 | Tied with default (+0.003). 3 min 05 s. |
+| 2026-12-17 | B: Zero-shot Arabic (direct) | default, own size (192) | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 | Existing result. |
+| 2026-12-18 | B: Zero-shot Arabic (direct) | high, min 750,000 px, 2x enlarged (768) | 0.502 | 0.137 | 0.449 | 0.586 | 0.778 | 6.8 | 28/1000 | Clearly above default (+0.032, +0.009 to +0.056). 6 min 22 s. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | low (48) | 0.677 | 0.304 | 0.563 | 1.100 | 0.832 | 5.6 | 2/1000 | Clearly below default (-0.122, -0.175 to -0.075). 2 min 31 s. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | mid (88) | 0.701 | 0.328 | 0.593 | 1.193 | 0.840 | 5.7 | 2/1000 | Below default, not clearly (-0.029, -0.074 to +0.011). 2 min 46 s. |
+| 2026-12-17 | C: LoRA fine-tuning (25% of data) | default (192) | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 | Existing result (version 3). About 3 min 10 s. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | high, 2x enlarged (768) | 0.724 | 0.347 | 0.608 | 1.270 | 0.846 | 5.6 | 3/1000 | Clearly above default (+0.048, +0.007 to +0.089), with no retraining. 5 min 56 s. |
+

@@ -27,6 +27,10 @@ parser.add_argument("--limit", type=int, default=None, help="only caption the fi
 parser.add_argument("--skip", type=int, default=0, help="ignore the first N photos (applied before --limit)")
 parser.add_argument("--batch-size", type=int, default=8)
 parser.add_argument("--out", default="results/zeroshot_qwen4b.csv")
+# Image resolution (only for the resolution ablation). Left out = the processor's default:
+# each photo at its own size (a 500x375 Flickr8k photo becomes 192 image tokens).
+parser.add_argument("--max-pixels", type=int, default=None, help="shrink photos larger than this")
+parser.add_argument("--min-pixels", type=int, default=None, help="enlarge photos smaller than this")
 args = parser.parse_args()
 
 # 1. The list of photos to caption (sorted, so the order is always the same)
@@ -47,6 +51,10 @@ print(f"{len(images)} photos in total, {len(done)} already done, {len(todo)} to 
 # 3. Load the model once
 processor = AutoProcessor.from_pretrained(args.model)
 processor.tokenizer.padding_side = "left"   # needed when generating several answers at once
+if args.max_pixels:
+    processor.image_processor.size["longest_edge"] = args.max_pixels
+if args.min_pixels:
+    processor.image_processor.size["shortest_edge"] = args.min_pixels
 model = AutoModelForImageTextToText.from_pretrained(
     args.model, dtype=torch.bfloat16, device_map="cuda")
 if args.adapter:

@@ -1,0 +1,15 @@
+2026-12-18 15:26:14 START resolution ablation
+2026-12-18 15:27:36 check passed: default behaviour unchanged
+2026-12-18 15:27:36 B_low: start (--max-pixels 50176 )
+2026-12-18 15:30:37 B_low: done, Batches: 100%|██████████| 125/125 [02:53<00:00,  1.39s/it]
+2026-12-18 15:30:37 B_mid: start (--max-pixels 100352 )
+2026-12-18 15:33:50 B_mid: done, Batches: 100%|██████████| 125/125 [03:05<00:00,  1.49s/it]
+2026-12-18 15:33:50 B_high: start (--min-pixels 750000 )
+2026-12-18 15:40:20 B_high: done, Batches: 100%|██████████| 125/125 [06:22<00:00,  3.06s/it]
+2026-12-18 15:40:20 C25_low: start (--max-pixels 50176 --adapter checkpoints/lora25/epoch3)
+2026-12-18 15:43:00 C25_low: done, Batches: 100%|██████████| 125/125 [02:31<00:00,  1.21s/it]
+2026-12-18 15:43:00 C25_mid: start (--max-pixels 100352 --adapter checkpoints/lora25/epoch3)
+2026-12-18 15:45:54 C25_mid: done, Batches: 100%|██████████| 125/125 [02:46<00:00,  1.33s/it]
+2026-12-18 15:45:54 C25_high: start (--min-pixels 750000 --adapter checkpoints/lora25/epoch3)
+2026-12-18 15:51:58 C25_high: done, Batches: 100%|██████████| 125/125 [05:56<00:00,  2.85s/it]
+2026-12-18 15:51:58 ALL DONE

@@ -607,6 +607,20 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
 Files: `results/dev100_{P1,P2,P4}_AIN.csv`, `results/dev1000_P4_AIN.csv`, `results/test_B_P4_AIN.csv`, `results/ain_run.log`, `scripts/compare_test.py`.
 
+### 3.19 Ablation: image resolution (dev only, no training): more image tokens help, fewer hurt
+
+- **Setup.** Same model, prompt and decoding; only the image size given to Qwen changes. A 500x375 photo becomes 48 (low), 88 (mid), 192 (default, the photo's own size) or 768 image tokens (high: the photo enlarged 2x per side). Tested with B (no training) and with C 25% (adapter trained at the default size). 1,000 dev photos; paired bootstrap on CIDEr.
+- **Results (dev CIDEr, low / mid / default / high):**
+  - B: 0.523 / 0.557 / 0.554 / **0.586**
+  - C 25%: 1.100 / 1.193 / 1.222 / **1.270**
+- **Fewer tokens hurt.** Low is clearly below default for both (B -0.030, C -0.122). Mid is close to default (B +0.003; C -0.029, not clear).
+- **More tokens help, even with no new detail.** Enlarging the photo 2x adds no information, yet high is clearly above default: B +0.032 (+0.009 to +0.056), C +0.048 (+0.007 to +0.089). The model seems to see small things better when each object covers more tokens. Example (C): "كلب بني يعض لعبة" (a brown dog bites a toy) at default becomes "كلب يعض لعبة بيضاء" (a dog bites a white toy) at high; the human caption mentions both colours, so the gain is not uniform.
+- **The fine-tuned model is more sensitive** to resolution than the zero-shot one (low costs C four times as much CIDEr as B), even though it was trained only at the default size.
+- **Cost:** high takes about 1.9-2x the captioning time (6 min against about 3 min for 1,000 photos) and more GPU memory; low saves little time (2.5-2.9 min), because decoding, not the image, takes most of the time.
+- **Not done:** training at the high size, and the 50% / 100% adapters or test. The final test results keep the default size, as decided before test; this is a dev-only ablation. Training and testing at the high size is the natural next step.
+
+Files: `scripts/run_resolution_ablation.sh`, `results/dev1000_res_{B,C25}_{low,mid,high}.csv`, `results/dev1000_P4_4B.csv` (the existing B dev captions joined into one file), `results/ablation_resolution_{B,C25}.txt`, `results/ablation_resolution_run.log`.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

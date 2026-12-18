@@ -96,6 +96,8 @@ done
 Training settings (`train_lora.py`): LoRA rank 16, alpha 32, dropout 0.05 on q/k/v/o of the
 language model, learning rate 1e-4, batch 4 x 2 accumulation, 3 epochs. The 100% run takes about 4.8 h on an A10G (97 min per epoch, peak 20 GB GPU memory).
 Rank ablation (dev only): `bash scripts/run_rank_ablation.sh`, then `python scripts/ablation_score.py`.
+Image-resolution ablation (dev only, no training): `bash scripts/run_resolution_ablation.sh`
+(`caption_batch.py --max-pixels / --min-pixels`; left out = each photo at its own size).
 
 ## 6. Score
 

@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: the 25% and 50% runs are finished and scored on dev (see 3.11 and 3.12); the 100% run is in progress.
+**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: all three runs (25%, 50%, 100%) are trained and scored on dev (see 3.11 to 3.13); not yet run on test.
 
 ## 1. Setup
 
@@ -346,6 +346,34 @@ Same 1,000 dev photos. Trained on 3,000 photos, which include the 1,500 photos o
   so the gain comes from both together.
 - **The best version is the last one in both runs.** A fourth pass might help a little more; we keep 3 for all runs so they stay comparable.
 
+### 3.13 Approach C with 100% of the data: the best model, with smaller gains each time (dev)
+
+Same 1,000 dev photos. Trained on all 6,000 train photos (30,000 captions); training took 4 hours 50 minutes.
+
+| Method | Setup | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
+| B: Zero-shot Arabic (direct) | P4 | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 |
+| C: LoRA fine-tuning (25% of data) | version 3 | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 |
+| C: LoRA fine-tuning (50% of data) | version 3 | 0.726 | 0.362 | 0.608 | 1.292 | 0.848 | 5.6 | 1/1000 |
+| C: LoRA fine-tuning (100% of data) | version 1 | 0.724 | 0.361 | 0.602 | 1.264 | 0.846 | 5.5 | 1/1000 |
+| C: LoRA fine-tuning (100% of data) | version 2 | 0.748 | 0.386 | 0.617 | 1.346 | 0.851 | 5.5 | 1/1000 |
+| C: LoRA fine-tuning (100% of data) | version 3 (best) | 0.749 | 0.395 | 0.623 | 1.383 | 0.854 | 5.6 | 3/1000 |
+| Human (1 caption against the other 4) | - | 0.628 | 0.225 | 0.542 | 1.100 | 0.817 | 6.7 | 0/1000 |
+
+| CIDEr difference (best versions) | Value | 95% range |
+|---|---|---|
+| 100% - 50% | +0.091 | +0.040 to +0.139 |
+| 100% - 25% | +0.161 | +0.104 to +0.212 |
+| 100%: version 3 - version 2 | +0.037 | -0.004 to +0.078 |
+
+**Learning curve (best dev CIDEr):** no training 0.554, 25% 1.222, 50% 1.292, 100% 1.383.
+Each doubling of the data adds a clear but small gain (+0.070, then +0.091); the first 25% gives by far the most.
+
+- As with 25% and 50%, the last version scores highest, but here it is not clearly better than version 2.
+- The three models often write the same caption, and the shared mistakes remain. For photo 3710050559 the human caption is
+  "طفل يبكي في الحديقة" (a child crying in the garden); all three say "طفل يجلس على العشب" (a child sitting on the grass).
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.
@@ -365,5 +393,5 @@ Same 1,000 dev photos. Trained on 3,000 photos, which include the 1,500 photos o
 
 ## 5. Next steps
 
-1. Approach C: train on 25%, 50% and 100% of the data, choose the best epoch on dev, then run each model once on test.
+1. Approach C: run the best version of each model (version 3 of 25%, 50% and 100%) once on the 1,000 test photos.
 2. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

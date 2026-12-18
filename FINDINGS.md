@@ -508,6 +508,74 @@ What this shows:
 For the report: give the Rev scores as the main result (human-checked, 5 per photo) and this table as a robustness check.
 Files: `results/test_scores_rev_vs_mt.csv`, script `scripts/score_mt_refs.py`.
 
+### 3.16 Error analysis: what kind of mistakes each method makes (100 test photos, blind labels)
+
+**Setup.**
+- Sample: 100 random test photos (seed 0, `scripts/make_eval_sample.py`). Each photo has the final captions of A, B and C100, shuffled under neutral ids. The key is kept in a separate file.
+- Labels: one 0/1 label per caption for each of five error types, defined in `results/eval_sample/LABEL_GUIDE.md`. The labels are judged against the photo only, without references.
+- **The labellers are AI, not people.** Two labellers (Claude subagents) each looked at every photo independently. Neither saw the key, the references or the other's labels. A third (the judge, also blind) settled the 39 captions where they disagreed. The human check is the separate human evaluation (3.17).
+- Agreement before the judge:
+
+| Error type | % agree | Cohen's kappa |
+|---|---|---|
+| hallucination | 99.0 | 0.86 |
+| wrong action | 99.3 | 0.93 |
+| wrong attribute | 98.0 | 0.66 |
+| grammar | 90.3 | 0.73 |
+| dialect or foreign | 99.7 | 0.95 |
+
+- Most grammar disagreements came from one rule: whether a missing accusative ending ("يرتدي قميص أحمر" for "قميصًا أحمر") counts as an error. The guide says it does. So we report grammar two ways: strict, and lenient (not counting captions whose only problem is case endings).
+
+**Results** (share of captions with the error, 95% bootstrap interval over photos):
+
+| Method | Hallucinated object | Wrong action | Wrong attribute | Grammar (strict) | Grammar (lenient) | Dialect / foreign | Any visual error | Any error |
+|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | 1% (0-3) | 4% (1-8) | 3% (0-6) | 41% (31-51) | 38% (28-48) | 3% (0-7) | 8% (3-14) | 49% (40-59) |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 10% (5-16) | 8% (3-14) | 4% (1-8) | 21% (13-29) | 19% (11-27) | 6% (2-11) | 19% (11-27) | 36% (27-45) |
+| C: LoRA fine-tuning (100% of data) | 1% (0-3) | 3% (0-7) | 0% (0-0) | 15% (8-23) | 2% (0-5) | 2% (0-6) | 3% (0-7) | 18% (11-26) |
+
+Paired differences on the same photos (percentage points, 95% interval):
+
+| Comparison | Any visual error | Grammar (strict) | Grammar (lenient) | Any error |
+|---|---|---|---|---|
+| C100 minus A | -5 (-11 to 0) | -26 (-37 to -13) | -36 (-46 to -26) | -31 (-43 to -19) |
+| C100 minus B | -16 (-24 to -9) | -6 (-17 to +4) | -17 (-26 to -8) | -18 (-30 to -6) |
+| A minus B | -11 (-20 to -2) | +20 (+8 to +32) | +19 (+7 to +31) | +13 (+1 to +25) |
+
+**What we learned.**
+- **A and B fail in opposite ways.**
+  - A sees the photo well: only 8% of its captions have a visual error, because the English caption is accurate. But 41% have a grammar or wording error, introduced by translation. Typical cases are calques ("شخص في الأسود" for "person in black", "يقفز بعد لعبة" for "jumps after a toy"), wrong word senses ("يعمل" for "runs", "تسخير" for "harness") and leftover English ("wetsuit", "a").
+  - B writes better Arabic but sees worse: 19% of its captions have a visual error. It names objects that are not there ("قطعة طعام" for a stick, "حبل قفز" for a parachute) and gets actions wrong ("يسبحان" for paddling a canoe). It also mixes in scripts: Chinese ("ت下滑") and English ("Surfboard", "لadies").
+- **C100 has the fewest errors of every kind.** It has only 3% visual errors and 18% captions with any error, half of B and about a third of A.
+- **C100's grammar errors are almost all a habit copied from its training data.** 13 of its 15 grammar errors are only a missing accusative ending. The Rev training captions write "يرتدي قميص …" without the ending 930 times, and with it only 132 times. On the 1,000 test photos, C100 writes it without the ending 42 times and with it 3 times; A does so 31 vs 39 times, B 19 vs 36. Fine-tuning learned the references' style, including this slip.
+- The automatic checks on all 1,000 test captions agree with this:
+
+| Method | Captions with Latin letters | With other non-Arabic letters (e.g. Chinese) |
+|---|---|---|
+| A | 10 | 0 |
+| B | 17 | 23 |
+| C100 | 0 | 2 |
+
+  No method gave empty captions, and repeated words are rare (at most 2).
+- **For the report:** the error analysis explains the metric gap. A and B score about the same CIDEr for different reasons: A loses on wording, B on visual accuracy. C wins on both.
+
+Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, labels_final with the judge's notes), `results/error_analysis_labels.csv`, `results/error_analysis_auto.csv`, script `scripts/error_analysis.py`.
+
+### 3.17 Human evaluation: setup (results pending)
+
+- **Same 100 test photos and the same blind captions as 3.16**, so the AI labels can be compared with people's judgements.
+- **Rating page:** a Claude artifact called "Arabic caption check". It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
+- **Questions:** the user asked for yes/no questions instead of a 1-5 scale, because they are easier to answer consistently. For each caption:
+  1. Accurate: everything it mentions is in the photo.
+  2. Main point: it names the main subject and the action.
+  3. Fluent: correct, natural Modern Standard Arabic.
+  4. Acceptable as it is.
+
+  Then for each photo: which caption is best, or "all equal".
+- **Storage:** each rater's answers are stored under their own account. Raters cannot see each other's answers; only the owner can read them all.
+- **Analysis** (`human_eval/analyze.py`): the percentage of "yes" for each question and method, with a 95% bootstrap interval, and how often each method's caption is picked as best. Agreement between raters is measured with Krippendorff's alpha (nominal) and the raw percentage of agreement.
+- Plan: about 3 native Arabic speakers, each rating all 100 photos (about 30 to 45 minutes each).
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.
@@ -524,6 +592,7 @@ Files: `results/test_scores_rev_vs_mt.csv`, script `scripts/score_mt_refs.py`.
     https://www.sciencedirect.com/science/article/pii/S131915782300304X (seen only in search results; read both papers before citing).
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
+- **The error labels in 3.16 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. A native speaker should spot-check a sample, and the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic caption check</title>
+<meta name="claude:search" content="A rating form for checking Arabic photo captions. A rater looks at one photo at a time with three Arabic captions in random order and answers four yes or no questions about each caption, then picks the best one. Progress is saved and shown as a strip of numbered photos. A human evaluation sheet, like a survey or annotation tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b0f,#eef0f8);--soft:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2f5,#26304f);--mute:light-dark(#4a5170,#a3abc9);--blue:#1240e0;--blue2:light-dark(#1240e0,#7d9bff);--yes:light-dark(#0b7a43,#4fd18b);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+header{background:var(--blue);color:#fff}
+.bar{max-width:1240px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.bar h1{font-size:clamp(22px,3vw,30px);flex:1 1 auto}
+.prog{display:flex;gap:12px;align-items:center;font-size:15px}
+.meter{width:160px;height:10px;background:rgba(255,255,255,.3);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;width:0}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 16px}
+.note.warn{border-color:#e0a200}
+#start{max-width:760px}
+#start h2{font-size:clamp(28px,4vw,40px);margin:8px 0 12px}
+#start ol{padding-inline-start:20px}#start li{margin:4px 0}
+.qs{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}
+.qs li{background:var(--soft);border-radius:8px;padding:8px 12px}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;text-align:right}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--blue2);background:var(--bg);color:var(--blue2);font-weight:600}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+#rate{display:none;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.photo{position:sticky;top:12px}
+.photo img{width:100%;height:auto;border-radius:10px;display:block;background:var(--soft);aspect-ratio:4/3;object-fit:contain}
+.photo p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card.done{border-color:var(--blue2)}
+.card h2{font-size:15px;color:var(--mute);font-family:Inter,sans-serif}
+.cap{font-size:24px;line-height:1.6;margin:4px 0 10px;font-weight:600}
+.q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 0;border-top:1px solid var(--line)}
+.q .t{flex:1 1 220px}
+.q .t .ar{font-size:17px;display:block}
+.q .t small{color:var(--mute);font-size:13px;display:block}
+.yn{display:flex;gap:6px}
+.yn button{min-width:64px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.yn button[aria-pressed=true].y{background:var(--yes);border-color:var(--yes);color:var(--bg)}
+.yn button[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:var(--bg)}
+.best{background:var(--soft);border-radius:12px;padding:14px 16px}
+.best .yn{flex-wrap:wrap}.best .yn button{min-width:110px}
+.best button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.nav .gap{flex:1}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;margin-top:8px}
+#strip button{min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;padding:0}
+#strip button.part{background:var(--soft);border-color:var(--blue2)}
+#strip button.full{background:var(--blue);border-color:var(--blue);color:#fff}
+#strip button.cur{outline:3px solid #ffb000}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;margin:8px 0}td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:860px){#rate{grid-template-columns:minmax(0,1fr)}.photo{position:static}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Arabic caption check</h1>
+  <div class="prog"><span id="progtxt">Not started</span><span class="meter"><i id="meter"></i></span><span id="who"></span></div>
+</div></header>
+<main>
+  <p id="status" class="note" hidden></p>
+
+  <section id="start">
+    <h2>Three captions per photo. Four yes-or-no questions each.</h2>
+    <p>You will see 100 photos. Each photo has three Arabic captions, written by different computer systems and shown in random order. Judge each caption <b>only against the photo</b>.</p>
+    <ul class="qs">
+      <li><span class="ar">هل كل ما يذكره الوصف موجود فعلًا في الصورة؟</span> <small>Accurate: everything it mentions is really in the photo (people, animals, objects, colours, numbers, actions).</small></li>
+      <li><span class="ar">هل يذكر الوصف الشيء الرئيسي في الصورة وما يفعله؟</span> <small>Main point: it names the main subject and what is happening.</small></li>
+      <li><span class="ar">هل العربية سليمة وطبيعية؟ (فصحى، بلا أخطاء، بلا كلمات أجنبية)</span> <small>Fluent: correct, natural Modern Standard Arabic, no grammar mistakes, no dialect or English.</small></li>
+      <li><span class="ar">هل تقبل هذا الوصف للصورة كما هو؟</span> <small>Acceptable: you would accept it as the caption of this photo without changes.</small></li>
+    </ul>
+    <p>Then choose the best of the three captions (or "All equal"). Missing small details is fine; a vague word ("a person" for a man) is not a mistake. If unsure, choose what most people would say. It takes about 30 to 45 minutes; you can stop and come back, and your answers are kept.</p>
+    <p style="color:var(--mute);font-size:14px">Your answers are saved under your Claude account. Other raters cannot see them; the project owner can, with the time they were saved.</p>
+    <label class="f" for="code">Your rater code (given to you, e.g. R1)</label>
+    <input type="text" id="code" maxlength="20" autocomplete="off">
+    <p><button class="btn main" id="go">Start rating</button></p>
+  </section>
+
+  <section id="rate">
+    <div class="photo"><img id="img" alt="Photo to describe"><p id="pno"></p></div>
+    <div>
+      <div id="cards"></div>
+      <div class="best">
+        <div class="ar" style="font-size:18px">أي وصف هو الأفضل لهذه الصورة؟</div>
+        <small style="color:var(--mute)">Which caption is best for this photo?</small>
+        <div class="yn" id="best" style="margin-top:8px"></div>
+      </div>
+      <div class="nav">
+        <button class="btn" id="prev">Previous</button>
+        <button class="btn main" id="next">Next photo</button>
+        <span class="gap"></span>
+        <button class="btn" id="todo">First unfinished</button>
+      </div>
+      <div style="color:var(--mute);font-size:14px">All photos (blue = finished)</div>
+      <div id="strip"></div>
+    </div>
+  </section>
+
+  <details id="mine" hidden>
+    <summary>My answers as CSV (send these to the project owner if saving is not available)</summary>
+    <p><button class="btn" id="copymine">Copy my answers</button> <span id="copymsg"></span></p>
+    <textarea id="minecsv" readonly aria-label="My answers as CSV"></textarea>
+  </details>
+
+  <details id="owner" hidden>
+    <summary>Results from all raters (owner only)</summary>
+    <p><button class="btn" id="load">Load all answers</button> <button class="btn" id="copyall" disabled>Copy all as CSV</button> <span id="allmsg"></span></p>
+    <div id="alltab"></div>
+    <textarea id="allcsv" readonly aria-label="All answers as CSV"></textarea>
+  </details>
+</main>
+
+<script>
+{
+const QS = [
+  ["acc", "هل كل ما يذكره موجود في الصورة؟", "Accurate: everything it mentions is in the photo"],
+  ["main", "هل يذكر الشيء الرئيسي وما يفعله؟", "Main point: names the main subject and action"],
+  ["flu", "هل العربية سليمة وطبيعية؟", "Fluent: correct, natural Modern Standard Arabic"],
+  ["ok", "هل تقبله كما هو؟", "Acceptable as it is"],
+];
+const KEY = "arcap-human-eval-v1";
+const $ = id => document.getElementById(id);
+let photos = [], cur = 0, code = "", ans = {}, db = null, uid = null, shared = false;
+const writing = {}, timers = {};
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ code, cur, ans })); } catch {} };
+const say = (msg, warn) => { const s = $("status"); s.textContent = msg; s.hidden = !msg; s.classList.toggle("warn", !!warn); };
+
+const nDone = p => { const a = ans[p.p]; if (!a) return 0; let n = a.best ? 1 : 0; for (const c of p.caps) for (const [k] of QS) if (a.a?.[c.id]?.[k] != null) n++; return n; };
+const full = p => nDone(p) === p.caps.length * QS.length + 1;
+
+function progress() {
+  const f = photos.filter(full).length;
+  $("progtxt").textContent = `${f} of ${photos.length} photos done`;
+  $("meter").style.width = (photos.length ? 100 * f / photos.length : 0) + "%";
+  [...$("strip").children].forEach((b, i) => {
+    const p = photos[i], d = nDone(p);
+    b.className = (full(p) ? "full" : d ? "part" : "") + (i === cur ? " cur" : "");
+  });
+  $("minecsv").value = toCsv([[code, ans]]);
+}
+
+function show(i) {
+  cur = Math.max(0, Math.min(photos.length - 1, i));
+  const p = photos[cur], a = ans[p.p] || {};
+  $("img").src = p.img;
+  $("pno").textContent = `Photo ${cur + 1} of ${photos.length}`;
+  $("cards").innerHTML = p.caps.map((c, j) => `
+    <div class="card" data-c="${c.id}">
+      <h2>Caption ${j + 1}</h2>
+      <div class="cap ar"></div>
+      ${QS.map(([k, ar, en]) => `<div class="q"><div class="t"><span class="ar">${ar}</span><small>${en}</small></div>
+        <div class="yn" role="group" aria-label="${en}, caption ${j + 1}">
+          <button class="y" data-k="${k}" data-v="1" aria-pressed="false">نعم Yes</button>
+          <button class="n" data-k="${k}" data-v="0" aria-pressed="false">لا No</button>
+        </div></div>`).join("")}
+    </div>`).join("");
+  p.caps.forEach((c, j) => { $("cards").children[j].querySelector(".cap").textContent = c.t; });
+  $("best").innerHTML = p.caps.map((c, j) => `<button data-b="${c.id}" aria-pressed="false">Caption ${j + 1}</button>`).join("")
+    + `<button data-b="tie" aria-pressed="false">All equal متساوية</button>`;
+  paint(); $("prev").disabled = cur === 0;
+  $("next").textContent = cur === photos.length - 1 ? "Finish" : "Next photo";
+  progress(); keep(); window.claude?.hot?.snapshot?.(() => ({ cur }));
+}
+
+function paint() {
+  const p = photos[cur], a = ans[p.p] || {};
+  for (const card of $("cards").children) {
+    const v = a.a?.[card.dataset.c] || {};
+    card.querySelectorAll(".yn button").forEach(b => b.setAttribute("aria-pressed", String(v[b.dataset.k] === +b.dataset.v)));
+    card.classList.toggle("done", QS.every(([k]) => v[k] != null));
+  }
+  $("best").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(a.best === b.dataset.b)));
+}
+
+function setAns(fn) {
+  const p = photos[cur]; const a = structuredClone(ans[p.p] || { a: {} }); a.a ||= {};
+  fn(a); a.t = new Date().toISOString(); ans[p.p] = a;
+  paint(); progress(); keep(); queue(p.p);
+}
+
+function queue(pn) {  // one write per photo per pause; one write at a time per document
+  if (!shared) return;
+  clearTimeout(timers[pn]);
+  timers[pn] = setTimeout(async () => {
+    if (writing[pn]) { queue(pn); return; }
+    writing[pn] = true;
+    try { await db.doc(`ratings/${uid}/photos/${pn}`).set({ ...ans[pn], code }); say(""); }
+    catch (e) { failSave(e); }
+    finally { writing[pn] = false; }
+  }, 700);
+}
+
+function failSave(e) {
+  if (e?.code === "unavailable") { say("Could not save just now; it will retry on your next answer. Your answers are also kept in this browser.", true); return; }
+  shared = false; $("mine").hidden = false; $("mine").open = true;
+  say("Your answers cannot be saved to the shared sheet from this view. They are kept in this browser: when you finish, press Copy my answers below and send the text to the project owner.", true);
+}
+
+function toCsv(sets) {
+  const rows = [["rater", "photo_no", "item_id", "accurate", "main_point", "fluent", "acceptable", "best", "saved_at"]];
+  for (const [rc, A] of sets) for (const p of photos) {
+    const a = A[p.p]; if (!a) continue;
+    for (const c of p.caps) { const v = a.a?.[c.id] || {}; rows.push([rc, p.p, c.id, v.acc ?? "", v.main ?? "", v.flu ?? "", v.ok ?? "", a.best ?? "", a.t ?? ""]); }
+  }
+  return rows.map(r => r.map(x => /[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n");
+}
+
+async function copy(text, out) {
+  try { await navigator.clipboard.writeText(text); out.textContent = "Copied."; }
+  catch { out.textContent = "Copy was blocked: select the text box and copy it by hand."; }
+}
+
+async function begin() {
+  code = $("code").value.trim();
+  if (!code) { $("code").focus(); say("Please type your rater code first.", true); return; }
+  say(""); $("start").style.display = "none"; $("rate").style.display = "grid";
+  $("who").textContent = "Rater " + code;
+  if (shared) db.doc(`ratings/${uid}`).set({ code, t: new Date().toISOString() }).catch(failSave);
+  const first = photos.findIndex(p => !full(p));
+  show(cur || (first < 0 ? 0 : first));
+}
+
+async function connect() {
+  const [d, u] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+  if (u && (await u.isOwner?.())) $("owner").hidden = false;
+  const id = await u?.id?.();
+  if (!d || !id) { $("mine").hidden = false; say("Shared saving is not available in this view; your answers stay in this browser. When you finish, press Copy my answers below and send the text to the project owner.", true); return; }
+  db = d; uid = id;
+  const timer = setTimeout(() => say("Still loading your saved answers…", true), 10000);
+  try {
+    const snap = await db.collection(`ratings/${uid}/photos`).get();
+    clearTimeout(timer); say("");
+    const me = await db.doc(`ratings/${uid}`).get();
+    if (me.exists && !code) { code = me.data().code || ""; $("code").value = code; }
+    const remote = {}; snap.docs.forEach(s => { const v = s.data(); remote[s.id] = { a: v.a, best: v.best, t: v.t }; });
+    shared = true;
+    for (const p in ans) if (!remote[p] || (ans[p].t || "") > (remote[p].t || "")) queue(p);  // push newer local answers
+    for (const p in remote) if (!ans[p] || (remote[p].t || "") >= (ans[p].t || "")) ans[p] = remote[p];
+    if ($("rate").style.display === "grid") { paint(); progress(); } else progress();
+  } catch (e) { clearTimeout(timer); failSave(e); }
+}
+
+async function loadAll() {
+  $("allmsg").textContent = "Loading…";
+  try {
+    const raters = await db.collection("ratings").get(), sets = [], tab = [];
+    for (const r of raters.docs) {
+      const ps = await db.collection(`ratings/${r.id}/photos`).get(), A = {};
+      ps.docs.forEach(s => { A[s.id] = s.data(); });
+      const rc = r.data()?.code || ps.docs[0]?.data().code || r.id.slice(0, 6);
+      sets.push([rc, A]); tab.push([rc, photos.filter(p => { const a = A[p.p]; return a && a.best && p.caps.every(c => QS.every(([k]) => a.a?.[c.id]?.[k] != null)); }).length, ps.size]);
+    }
+    $("alltab").innerHTML = "<table><tr><th>Rater</th><th>Photos finished</th><th>Photos started</th></tr></table>";
+    const t = $("alltab").firstChild;
+    tab.forEach(row => { const tr = t.insertRow(); row.forEach(x => { tr.insertCell().textContent = x; }); });
+    $("allcsv").value = toCsv(sets); $("copyall").disabled = false;
+    $("allmsg").textContent = `${tab.length} rater(s).`;
+  } catch (e) { $("allmsg").textContent = "Could not load: " + (e?.message || e); }
+}
+
+$("cards").addEventListener("click", e => {
+  const b = e.target.closest(".yn button"); if (!b) return;
+  const c = b.closest(".card").dataset.c;
+  setAns(a => { a.a[c] = { ...(a.a[c] || {}), [b.dataset.k]: +b.dataset.v }; });
+});
+$("best").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setAns(a => { a.best = b.dataset.b; }); });
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => {
+  if (!full(photos[cur])) say("Some questions on this photo are not answered yet. You can come back to it later.", true); else say("");
+  if (cur === photos.length - 1) { const f = photos.findIndex(p => !full(p)); say(f < 0 ? "All 100 photos are done. Thank you!" : `Not finished yet: photo ${f + 1} still has open questions.`, f >= 0); if (f >= 0) show(f); return; }
+  show(cur + 1);
+};
+$("todo").onclick = () => { const f = photos.findIndex(p => !full(p)); show(f < 0 ? cur : f); };
+$("strip").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); });
+$("go").onclick = begin;
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") begin(); });
+$("copymine").onclick = () => copy($("minecsv").value, $("copymsg"));
+$("copyall").onclick = () => copy($("allcsv").value, $("allmsg"));
+$("load").onclick = () => db ? loadAll() : ($("allmsg").textContent = "The shared sheet is not available in this view.");
+addEventListener("keydown", e => {
+  if ($("rate").style.display !== "grid" || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1);
+});
+
+const saved = load(); code = saved.code || ""; ans = saved.ans || {}; cur = saved.cur || 0;
+$("code").value = code;
+fetch("items.json").then(r => r.json()).then(d => {
+  photos = d;
+  $("strip").innerHTML = photos.map((p, i) => `<button data-i="${i}" aria-label="Photo ${i + 1}">${i + 1}</button>`).join("");
+  const h = window.claude?.hot?.data; if (h?.cur != null) cur = h.cur;
+  progress();
+  connect();
+}).catch(() => say("Could not load the photos list. Please reload the page.", true));
+}
+</script>
+</body>
+</html>

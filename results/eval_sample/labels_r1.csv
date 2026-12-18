@@ -1,0 +1,301 @@
+item_id,hallucination,wrong_action,wrong_attribute,grammar,dialect_or_foreign,note
+001-1,0,0,0,0,0,
+001-2,0,0,0,0,0,
+001-3,0,0,0,0,0,
+002-1,0,0,0,0,0,
+002-2,0,0,0,1,0,'يقفز بعد' is a word-by-word calque of 'jumps after'
+002-3,0,0,0,0,0,
+003-1,1,0,1,1,0,flag is green and white not orange-green; 'hand of a queen' - no queen; nonsensical phrase
+003-2,0,0,0,0,0,
+003-3,0,0,0,0,0,
+004-1,0,0,0,0,0,
+004-2,0,0,0,0,0,
+004-3,0,0,0,1,0,'street crowded with sun rays' is broken wording
+005-1,0,0,0,0,0,
+005-2,0,0,0,0,0,
+005-3,0,0,0,0,0,
+006-1,0,0,0,0,0,
+006-2,0,0,0,0,0,
+006-3,0,0,0,0,0,
+007-1,0,0,0,0,0,
+007-2,0,0,0,0,0,
+007-3,0,0,0,0,0,
+008-1,0,0,0,0,1,'النطيطة' is colloquial word for trampoline
+008-2,0,0,0,1,0,'بحُرّة' meaningless and 'تُرتفع' wrong verb form
+008-3,0,0,0,0,0,
+009-1,0,0,1,0,0,"only one dog (pug), caption says dogs"
+009-2,1,0,0,0,0,mentions clay; no clay in photo
+009-3,0,0,0,0,0,
+010-1,0,0,0,0,0,
+010-2,0,0,0,0,0,
+010-3,0,0,0,1,0,'رجل في التمويه' literal calque of 'in camouflage'
+011-1,0,0,0,0,0,
+011-2,0,0,0,0,0,
+011-3,0,0,0,0,0,
+012-1,0,0,0,0,0,
+012-2,0,0,0,0,0,
+012-3,0,0,0,0,0,
+013-1,1,0,0,1,0,"says piece of food, dog catches a toy/stick; 'ليلقى' wrong word (meets) for catch"
+013-2,0,0,0,0,0,
+013-3,0,0,0,0,0,
+014-1,0,0,0,0,1,'فالسن' colloquial contraction of 'في السن'
+014-2,0,0,0,1,0,verbal noun 'ركوب' instead of verb; 'في الأسود' calque
+014-3,0,0,0,0,0,
+015-1,0,0,0,0,0,
+015-2,0,0,0,0,0,
+015-3,0,0,0,0,0,
+016-1,0,0,0,0,0,
+016-2,0,0,0,0,0,
+016-3,0,0,0,0,0,
+017-1,0,0,0,1,0,'الرصيف الطوب' wrong construct (definite article on first noun)
+017-2,0,0,0,0,0,
+017-3,0,0,0,0,0,
+018-1,0,0,0,0,0,
+018-2,0,0,0,0,0,
+018-3,0,0,0,0,0,
+019-1,0,0,0,0,0,
+019-2,0,0,0,1,0,'كلبين' wrong case for subject (should be كلبان)
+019-3,0,0,0,0,0,
+020-1,0,0,0,0,0,
+020-2,0,0,0,1,0,gender agreement: 'فتاتان يلعبان' should be تلعبان
+020-3,0,1,0,0,0,"girls wade/run in fountain water, not swimming"
+021-1,0,0,0,0,0,
+021-2,0,0,1,0,0,"the boy in black, not the one in blue, holds the yellow bag"
+021-3,0,0,0,0,0,
+022-1,0,0,0,0,0,
+022-2,0,0,0,0,0,
+022-3,0,0,0,0,0,
+023-1,0,0,0,0,0,
+023-2,0,0,0,0,0,
+023-3,0,0,0,0,0,
+024-1,0,1,0,1,0,"dog catches the disc, does not throw it; 'بني وبياض' wrong form (should be أبيض)"
+024-2,0,0,0,0,0,
+024-3,0,0,0,0,0,
+025-1,0,0,0,0,0,
+025-2,0,0,0,0,0,
+025-3,0,0,0,0,0,
+026-1,0,0,0,0,0,
+026-2,0,0,0,1,0,'كيس الكرات' wrong word for ball pit
+026-3,0,0,0,0,0,
+027-1,0,0,0,0,0,
+027-2,0,0,0,0,0,
+027-3,0,0,0,0,0,
+028-1,0,0,0,0,0,
+028-2,0,0,0,1,0,'في الحدود' (at the border) meaningless phrase
+028-3,0,0,0,1,0,'في أعلى الأحمر' calque of 'red top'; gender agreement يأخذ should be تأخذ
+029-1,0,1,0,0,0,"people paddle a canoe, not swimming"
+029-2,0,0,0,0,0,
+029-3,0,0,0,0,0,
+030-1,0,0,0,0,0,
+030-2,0,0,0,0,0,
+030-3,0,0,0,0,0,
+031-1,0,0,0,0,0,
+031-2,0,0,0,0,0,
+031-3,0,0,0,0,0,
+032-1,0,0,0,0,0,
+032-2,0,0,0,0,0,
+032-3,0,0,0,0,0,
+033-1,0,0,0,0,0,
+033-2,0,0,0,1,0,'في الأزرق' calque of 'in blue'
+033-3,0,0,0,0,0,
+034-1,0,0,0,1,0,subject is 'the skateboard' instead of skater; 'في الأسود' calque
+034-2,0,0,0,0,0,
+034-3,1,0,0,1,0,"says bicycle, he rides a skateboard; 'يركض على دراجة' (runs on a bike) wrong wording"
+035-1,0,1,0,0,0,"boy jumps off the small weir/waterfall, not from the bridge"
+035-2,0,0,0,0,0,
+035-3,0,0,0,0,0,
+036-1,0,0,0,0,0,
+036-2,0,0,0,0,0,
+036-3,0,0,0,0,0,
+037-1,0,0,0,0,0,
+037-2,0,0,0,0,0,
+037-3,0,0,0,0,0,
+038-1,0,0,0,1,0,redundant repeated wording 'yellow bike rider rides yellow bike'
+038-2,0,0,0,0,0,
+038-3,0,0,0,0,0,
+039-1,0,0,0,0,0,
+039-2,0,0,0,1,0,no verb (incomplete sentence); 'الدراجة الترابية' calque of dirt bike
+039-3,0,0,0,0,0,
+040-1,0,0,0,1,0,'اثنين' wrong case for subject (should be اثنان)
+040-2,0,0,0,0,0,
+040-3,1,0,0,1,0,says table; dogs are on a wooden deck; 'كلبين' wrong case for subject
+041-1,0,0,0,1,0,gender agreement ينزلق for فتاة; 'قميص الأرجواني' definiteness; 'الشريحة' (slice) mistranslation of slide
+041-2,0,0,0,1,1,contains Chinese characters '下滑' inside the verb
+041-3,0,0,0,0,0,
+042-1,0,1,0,1,0,"'يعاندان' (being stubborn) wrong, girls are posing/hugging; agreement يرتديان/يعاندان for فتاتان"
+042-2,0,0,0,0,0,
+042-3,0,0,0,0,0,
+043-1,0,0,0,1,0,"'المحكمة' means law court, mistranslation of sports court"
+043-2,0,0,0,0,0,
+043-3,0,0,0,0,0,
+044-1,0,0,0,0,0,
+044-2,0,0,0,0,0,
+044-3,0,0,0,1,0,agreement 'فتاتان يلعبان'; misspelled 'هوكاي'
+045-1,0,0,0,0,0,
+045-2,0,0,0,0,1,'تان' is an English word (tan) transliterated
+045-3,0,0,0,0,0,
+046-1,0,0,0,1,0,'يُستَعْدِلُ' is not a real verb
+046-2,0,0,0,1,0,"word-by-word translation, no subject/verb structure"
+046-3,0,0,0,0,0,
+047-1,0,0,0,0,0,
+047-2,0,0,0,0,0,
+047-3,0,0,0,0,0,
+048-1,0,0,0,1,1,contains English word 'wetsuit'; broken word-by-word sentence
+048-2,0,0,0,1,1,contains English word 'Surfboard'; 'يُطير' wrong verb form
+048-3,0,0,0,0,0,
+049-1,0,0,0,0,0,
+049-2,0,0,0,0,0,
+049-3,0,0,0,0,0,
+050-1,0,0,0,0,0,
+050-2,0,0,0,1,0,'مقاعد البدلاء' (substitutes' bench) mistranslation of bench
+050-3,0,0,1,0,0,bench is grey stone; the blue object is the trash bin
+051-1,0,0,0,1,0,'اثنين' wrong case; noun 'أداء' instead of verb
+051-2,0,0,0,0,0,
+051-3,0,0,0,0,0,
+052-1,0,0,0,0,0,
+052-2,0,0,0,0,0,
+052-3,0,0,0,0,0,
+053-1,0,0,0,0,0,
+053-2,0,0,0,0,0,
+053-3,0,0,0,0,0,
+054-1,0,0,0,1,1,Latin letters 'ladies' mixed into Arabic word
+054-2,0,0,0,1,0,'تلعبن' wrong verb form; object 'كرة' left incomplete
+054-3,0,0,0,0,0,
+055-1,0,0,0,0,0,
+055-2,0,0,0,0,0,
+055-3,0,0,0,0,0,
+056-1,0,0,0,0,0,
+056-2,0,0,0,0,0,
+056-3,0,0,0,1,1,contains English 'a' twice; 'أي شخص' (anyone) wrong
+057-1,0,0,0,0,0,
+057-2,0,0,0,0,0,
+057-3,0,0,1,0,0,"only one woman, caption says women"
+058-1,1,0,0,0,0,says football game; it is basketball
+058-2,0,0,0,0,0,
+058-3,0,0,0,1,0,'اثنين' wrong case for subject
+059-1,0,0,0,0,0,
+059-2,0,0,0,1,0,'تجر' (drags) wrong word for dribbling
+059-3,1,0,0,0,0,says football; she plays basketball
+060-1,0,0,0,0,0,
+060-2,0,0,0,0,0,
+060-3,0,0,0,0,0,
+061-1,0,0,0,0,0,
+061-2,0,0,0,1,0,"garbled: no verb, 'races yellow and black'"
+061-3,0,0,0,0,0,
+062-1,0,0,0,0,0,
+062-2,0,1,0,1,0,"'يعمل' (works) wrong action, dog runs; 'تسخير الأرجواني' calque and definiteness error"
+062-3,0,1,0,0,0,"dog is running toward camera, not standing"
+063-1,0,0,0,0,0,
+063-2,0,0,0,1,0,"garbled phrase, no verb"
+063-3,0,0,0,0,0,
+064-1,0,0,0,1,0,'مسكة' meaningless word for rail
+064-2,0,0,0,1,0,'يطحن السكك الحديدية' literal calque of 'grinds the rail'
+064-3,0,0,0,0,0,
+065-1,1,0,0,1,0,no rain; water is sprayed from a hose; agreement 'فتاتان يلعبان'
+065-2,0,0,0,0,0,
+065-3,0,0,0,0,0,
+066-1,0,0,0,1,0,'كريكتا' wrong form of cricket
+066-2,1,0,0,1,0,no ball visible; 'الخفافيش' (bats animals) calque for batting
+066-3,0,0,0,0,0,
+067-1,0,1,0,0,0,skier is falling and the other films; not playing
+067-2,0,0,1,0,0,"only one skier falling, caption says skiers"
+067-3,0,0,0,0,0,
+068-1,0,0,0,0,0,
+068-2,0,0,0,0,0,
+068-3,0,0,0,0,0,
+069-1,0,0,0,0,0,
+069-2,0,0,0,0,0,
+069-3,0,0,0,0,0,
+070-1,0,0,0,0,0,
+070-2,0,0,0,0,0,
+070-3,0,0,0,0,0,
+071-1,0,0,0,0,0,
+071-2,0,0,0,0,0,
+071-3,0,1,0,0,0,"boy does a handstand, not jumping on his head"
+072-1,0,0,0,0,0,
+072-2,0,0,0,0,0,
+072-3,0,0,0,0,0,
+073-1,0,0,0,0,0,
+073-2,0,0,0,0,0,
+073-3,0,0,0,0,0,
+074-1,1,1,0,0,0,"animals are bears not lions; they roar/fight, not bark"
+074-2,0,0,0,1,0,no verb ('القتال' noun); 'اثنين' and 'البني' agreement errors
+074-3,1,1,0,1,0,"'two orange legs' - no such thing, they are bears; 'يبدلان' wrong action; nonsensical sentence"
+075-1,0,0,0,0,0,
+075-2,0,0,0,0,0,
+075-3,0,0,0,1,0,'فتى أحمر' (red boy) calque of 'boy in red'
+076-1,0,0,1,0,0,jacket is black (only collar red)
+076-2,0,0,0,0,0,
+076-3,0,0,0,1,0,agreement 'معطفاً ... حمراء' should be أحمر
+077-1,0,0,0,0,0,
+077-2,0,0,0,1,0,'تيار' (current) calque for stream; missing case ending
+077-3,0,1,0,0,0,"girl hangs on a vine over the stream, not jumping into water"
+078-1,0,0,0,0,0,
+078-2,0,0,0,0,0,
+078-3,0,0,0,0,0,
+079-1,0,0,0,0,0,
+079-2,0,0,0,0,0,
+079-3,0,0,0,1,0,'القمة الخضراء' (green summit) calque of 'green top'
+080-1,0,0,0,0,0,
+080-2,0,0,0,1,0,'في الأزرق' calque of 'in blue'
+080-3,0,0,0,0,0,
+081-1,0,0,0,0,1,'موتور' colloquial/foreign word
+081-2,0,0,0,1,0,'الأوساخ' (filth) calque of 'dirt'
+081-3,0,0,0,0,0,
+082-1,0,0,0,0,0,
+082-2,0,0,0,1,0,'في الأصفر' calque; 'يلعب الغيتار' should be يعزف
+082-3,0,0,0,0,0,
+083-1,0,0,0,0,0,
+083-2,0,0,0,0,0,
+083-3,0,0,0,0,0,
+084-1,0,0,0,0,0,
+084-2,0,0,0,0,0,
+084-3,0,0,0,0,0,
+085-1,0,0,0,0,0,
+085-2,0,0,0,0,0,
+085-3,0,0,0,0,0,
+086-1,0,0,0,0,0,
+086-2,0,0,0,1,0,'قميص الأرجواني' definiteness mismatch
+086-3,0,0,0,0,0,
+087-1,0,0,0,1,1,Latin letters 'ran' inside verb ينظran
+087-2,0,0,0,0,0,
+087-3,0,0,0,0,0,
+088-1,0,0,0,0,0,
+088-2,0,0,0,0,0,
+088-3,0,0,0,1,0,'أزرقاً' wrong form (diptote); 'القذارة' (filth) calque of dirt
+089-1,0,0,0,0,0,
+089-2,0,0,0,0,0,
+089-3,0,0,0,0,0,
+090-1,0,0,0,0,0,
+090-2,0,0,0,0,0,
+090-3,0,0,0,0,0,
+091-1,0,0,0,1,0,'المسترد الذهبي' literal calque of 'golden retriever'
+091-2,0,0,0,0,0,
+091-3,0,0,0,0,0,
+092-1,0,0,0,0,0,
+092-2,0,0,0,0,0,
+092-3,0,0,0,0,0,
+093-1,0,1,0,0,0,"boy stands in front of the wall, not on it"
+093-2,0,0,0,0,0,
+093-3,0,0,0,0,0,
+094-1,1,0,0,1,1,'مصعد أموال' (money elevator) - no such thing (parking meter); 'مرّة' colloquial for woman; masculine يحمل/واقف
+094-2,0,0,0,0,0,
+094-3,0,0,0,0,0,
+095-1,0,0,0,1,0,'وزرة وردي' agreement; 'اللفة' wrong word for lap
+095-2,0,0,1,0,0,"baby sits on a woman, not a man"
+095-3,0,0,0,0,0,
+096-1,0,0,0,0,0,
+096-2,0,0,0,0,0,
+096-3,0,0,0,0,0,
+097-1,0,0,0,1,0,'باللون الأحمر' dangling - unclear what is red (man is shirtless)
+097-2,0,0,0,0,0,
+097-3,0,0,0,0,0,
+098-1,0,0,0,0,0,
+098-2,0,0,0,1,0,agreement 'كلب سمراء' should be أسمر
+098-3,0,0,0,0,0,
+099-1,0,0,0,0,0,
+099-2,0,1,0,0,0,only one boy jumps; the other crouches on the dock
+099-3,0,1,0,0,0,only one boy jumps; the other crouches on the dock
+100-1,0,0,0,1,0,'رجل أحمر' (red man) calque of 'man in red'
+100-2,0,0,0,0,0,
+100-3,0,0,0,0,0,

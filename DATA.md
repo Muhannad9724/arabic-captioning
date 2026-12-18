@@ -72,6 +72,8 @@ What we saw when reading:
 4. **MT is "machine-translated" in the brief's sense**; Rev is the closest we have to human-written references. We
    report both, and never mix them.
 
+- **Photos shown to human raters.** The human-evaluation page (FINDINGS 3.17) shows 100 test photos, resized to 640 px. Only invited raters can open it, and it is used only for this research evaluation. The photos are not on GitHub (`human_eval/site/img/` is git-ignored).
+
 ## 4. Citations
 
 - M. Hodosh, P. Young, J. Hockenmaier (2013). Framing Image Description as a Ranking Task: Data, Models and Evaluation

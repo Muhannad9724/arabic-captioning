@@ -1,0 +1,4 @@
+Method,captions,with Latin letters,with other non-Arabic letters,empty,repeated word,mean words
+"A: Translate (English caption, then OPUS-MT)",1000,10,0,0,1,7.0
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",1000,17,23,0,2,6.8
+C: LoRA fine-tuning (100% of data),1000,0,2,0,0,5.5

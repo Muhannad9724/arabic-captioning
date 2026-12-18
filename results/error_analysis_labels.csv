@@ -1,0 +1,4 @@
+Method,captions,hallucination,wrong_action,wrong_attribute,grammar,dialect_or_foreign,grammar_lenient,any_visual,any_error
+"A: Translate (English caption, then OPUS-MT)",100,1% (0-3),4% (1-8),3% (0-6),41% (31-51),3% (0-7),38% (28-48),8% (3-14),49% (40-59)
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",100,10% (5-16),8% (3-14),4% (1-8),21% (13-29),6% (2-11),19% (11-27),19% (11-27),36% (27-45)
+C: LoRA fine-tuning (100% of data),100,1% (0-3),3% (0-7),0% (0-0),15% (8-23),2% (0-6),2% (0-5),3% (0-7),18% (11-26)

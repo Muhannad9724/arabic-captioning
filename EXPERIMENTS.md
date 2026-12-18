@@ -144,3 +144,13 @@ Same test captions as above, scored against the older MT Arabic captions instead
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | 0.508 | 0.154 | 0.432 | 0.761 (1.248) | 0.774 | |
 | 2026-12-18 | C: LoRA fine-tuning (50% of data) | 0.522 | 0.161 | 0.436 | 0.777 (1.315) | 0.777 | |
 | 2026-12-18 | C: LoRA fine-tuning (100% of data) | 0.530 | 0.173 | 0.445 | 0.836 (1.398) | 0.780 | Still best; same ranking as Rev. |
+
+## Error analysis (100 random test photos, seed 0; blind AI labels: 2 labellers + judge)
+
+Labels per caption against the photo only (`results/eval_sample/LABEL_GUIDE.md`). Agreement before the judge: Cohen's kappa 0.66 to 0.95.
+
+| Date | Method | Hallucination | Wrong action | Wrong attribute | Grammar (strict / lenient) | Dialect or foreign | Any error | Note |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 | A: Translate (English caption, then OPUS-MT) | 1% | 4% | 3% | 41% / 38% | 3% | 49% | Sees well, translation breaks the Arabic. |
+| 2026-12-18 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 10% | 8% | 4% | 21% / 19% | 6% | 36% | Better Arabic, more visual mistakes. |
+| 2026-12-18 | C: LoRA fine-tuning (100% of data) | 1% | 3% | 0% | 15% / 2% | 2% | 18% | Fewest errors; grammar errors are missing case endings copied from Rev. |

@@ -31,3 +31,4 @@ kaggle.json
 __MACOSX/
 Thumbs.db
 data/images/
+human_eval/site/img/

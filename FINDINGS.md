@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** Approaches A and B are finished. On the test set, CIDEr is 0.613 for A and 0.571 for B, and no clear winner (see section 2, A and B on test). Approach C: all three runs (25%, 50%, 100%) are trained and scored on dev (see 3.11 to 3.13); not yet run on test.
+**Status (2026-12-17):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Still to do: manual rating.
 
 ## 1. Setup
 
@@ -74,6 +74,37 @@ Prompt P4 with the 4B model, run once after the prompt and model were chosen on 
 - The scores are close to those on the 900 dev photos (CIDEr 0.556), so choosing the prompt on dev did not give an
   over-optimistic picture.
 - 4% of captions still contain non-Arabic letters, for example "板" (board) and "ترampoline".
+
+### Final test results: all methods (1,000 test photos)
+
+Each method was set up on dev only and run once on test. All use Qwen3-VL-4B-Instruct.
+C models: version 3 (best on dev) of each run, prompt P4.
+
+| Method | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| B: Zero-shot Arabic (direct) | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
+| C: LoRA fine-tuning (25% of data) | 0.715 | 0.574 | 0.446 | 0.339 | 0.606 | 1.248 | 0.847 | 5.6 | 0/1000 |
+| C: LoRA fine-tuning (50% of data) | 0.735 | 0.596 | 0.467 | 0.358 | 0.619 | 1.315 | 0.853 | 5.5 | 0/1000 |
+| C: LoRA fine-tuning (100% of data) | 0.754 | 0.624 | 0.499 | 0.390 | 0.630 | 1.398 | 0.859 | 5.5 | 2/1000 |
+| Human (1 caption against the other 4) | 0.629 | 0.477 | 0.350 | 0.249 | 0.546 | 1.133 | 0.819 | 6.6 | 0/1000 |
+
+| Difference | CIDEr (95% range) | BERTScore (95% range) |
+|---|---|---|
+| C 25% - A | +0.635 (+0.566 to +0.705) | +0.085 (+0.078 to +0.092) |
+| C 25% - B | +0.677 (+0.613 to +0.743) | +0.071 (+0.064 to +0.077) |
+| C 50% - C 25% | +0.067 (+0.018 to +0.116) | +0.006 (+0.001 to +0.011) |
+| C 100% - C 50% | +0.083 (+0.033 to +0.135) | +0.006 (+0.002 to +0.010) |
+| A - B | +0.042 (-0.004 to +0.090) | -0.015 (-0.020 to -0.009) |
+
+- **Fine-tuning is clearly best**, even with 25% of the data: it more than doubles CIDEr compared with A and B.
+- **Every step up in data is a clear gain on test**, on both CIDEr and BERTScore, but each gain is small compared with the first jump.
+- **A and B: no overall winner** (A higher on CIDEr, not clearly; B clearly higher on BERTScore).
+- **Test scores are close to dev scores** for every method (C 100%: dev 1.383, test 1.398), so choosing settings on dev did not inflate the results.
+- **C scores above the human row, which does not mean it writes better than people:** it is scored against 5 captions instead of 4
+  and has learned this dataset's short style. Its captions are shorter (5.5 words against 6.6) and can miss details:
+  for photo 510531976 the human describes a boy dancing in front of a colourful wall, B says the same, and C 100% says
+  "صبي يقف على يديه بينما يراقبه صبي آخر" (a boy standing on his hands while another boy watches).
 
 ### A and B on test (1,000 test photos)
 
@@ -393,5 +424,4 @@ Each doubling of the data adds a clear but small gain (+0.070, then +0.091); the
 
 ## 5. Next steps
 
-1. Approach C: run the best version of each model (version 3 of 25%, 50% and 100%) once on the 1,000 test photos.
-2. Rate captions from A, B and C by hand, without knowing which approach wrote each one.
+1. Rate captions from A, B and C by hand, without knowing which approach wrote each one.

@@ -132,3 +132,15 @@ No difference between ranks is statistically clear (see FINDINGS.md 3.14).
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 1 | 0.685 | 0.327 | 0.561 | 1.091 | 0.830 | 4.9 | 1/1000 | 47.2 M trainable, 20.3 GB, 73 min. |
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 2 | 0.707 | 0.333 | 0.595 | 1.214 | 0.843 | 5.7 | 3/1000 | Best version of rank 64. |
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 3 | 0.704 | 0.330 | 0.595 | 1.203 | 0.843 | 5.7 | 7/1000 | Slightly below epoch 2 (not clear). |
+
+## Test scores against machine-translated (MT) references (1,000 test photos, 3 MT captions per photo)
+
+Same test captions as above, scored against the older MT Arabic captions instead of Rev. CIDEr against Rev in brackets.
+
+| Date | Method | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr (Rev) | BERTScore | Note |
+|---|---|---|---|---|---|---|---|
+| 2026-12-18 | A: Translate (English caption, then OPUS-MT) | 0.450 | 0.110 | 0.366 | 0.613 (0.613) | 0.736 | No drop: MT refs favour MT wording. |
+| 2026-12-18 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.428 | 0.078 | 0.352 | 0.458 (0.571) | 0.736 | Lowest with both sets. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 0.508 | 0.154 | 0.432 | 0.761 (1.248) | 0.774 | |
+| 2026-12-18 | C: LoRA fine-tuning (50% of data) | 0.522 | 0.161 | 0.436 | 0.777 (1.315) | 0.777 | |
+| 2026-12-18 | C: LoRA fine-tuning (100% of data) | 0.530 | 0.173 | 0.445 | 0.836 (1.398) | 0.780 | Still best; same ranking as Rev. |

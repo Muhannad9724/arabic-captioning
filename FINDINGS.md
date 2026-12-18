@@ -477,6 +477,37 @@ Files: `results/ablation_rank.csv` (best version per rank, with adapter path, pa
 `results/ablation_rank_all_versions.csv` (every version), `results/ablation_rank_significance.csv`,
 `results/ablation_rank_run.log`, script `scripts/run_rank_ablation.sh`.
 
+### 3.15 Scores against the machine-translated references (test)
+
+The project brief asks us to keep machine-translated (MT) references apart from human-checked ones. So far every score used
+the 5 Flickr8k-Rev captions per photo. Here we score the same test captions again, against the 3 older MT captions per photo
+(Arabic Flickr8k, ElJundi et al. 2020), and report both. Nothing was re-generated; only the references change.
+
+| Method | References | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore |
+|---|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | Rev (5) | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 |
+| A: Translate (English caption, then OPUS-MT) | MT (3) | 0.450 | 0.110 | 0.366 | 0.613 | 0.736 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | Rev (5) | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | MT (3) | 0.428 | 0.078 | 0.352 | 0.458 | 0.736 |
+| C: LoRA fine-tuning (25% of data) | Rev (5) | 0.715 | 0.339 | 0.606 | 1.248 | 0.847 |
+| C: LoRA fine-tuning (25% of data) | MT (3) | 0.508 | 0.154 | 0.432 | 0.761 | 0.774 |
+| C: LoRA fine-tuning (50% of data) | Rev (5) | 0.735 | 0.358 | 0.619 | 1.315 | 0.853 |
+| C: LoRA fine-tuning (50% of data) | MT (3) | 0.522 | 0.161 | 0.436 | 0.777 | 0.777 |
+| C: LoRA fine-tuning (100% of data) | Rev (5) | 0.754 | 0.390 | 0.630 | 1.398 | 0.859 |
+| C: LoRA fine-tuning (100% of data) | MT (3) | 0.530 | 0.173 | 0.445 | 0.836 | 0.780 |
+
+What this shows:
+- **The ranking does not change.** With either reference set, CIDEr goes C100 > C50 > C25 > A > B.
+- **Approach A loses nothing on MT references** (CIDEr 0.613 with both), while B and C lose a lot. This fits the idea that MT
+  references share wording with machine translation, which is exactly what Approach A produces.
+- **C drops the most** (1.398 to 0.836). C was trained on Rev captions, so it learned Rev's short style and words. It still wins,
+  but by less: its lead over A shrinks from +0.78 to +0.22 CIDEr.
+- Scores against 3 references are naturally lower than against 5, so compare methods within one reference set, not across sets.
+- The two sets overlap: 932 of the 3,000 MT test captions are identical to a Rev caption of the same photo after normalization.
+
+For the report: give the Rev scores as the main result (human-checked, 5 per photo) and this table as a robustness check.
+Files: `results/test_scores_rev_vs_mt.csv`, script `scripts/score_mt_refs.py`.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

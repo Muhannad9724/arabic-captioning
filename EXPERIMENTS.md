@@ -154,3 +154,15 @@ Labels per caption against the photo only (`results/eval_sample/LABEL_GUIDE.md`)
 | 2026-12-18 | A: Translate (English caption, then OPUS-MT) | 1% | 4% | 3% | 41% / 38% | 3% | 49% | Sees well, translation breaks the Arabic. |
 | 2026-12-18 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 10% | 8% | 4% | 21% / 19% | 6% | 36% | Better Arabic, more visual mistakes. |
 | 2026-12-18 | C: LoRA fine-tuning (100% of data) | 1% | 3% | 0% | 15% / 2% | 2% | 18% | Fewest errors; grammar errors are missing case endings copied from Rev. |
+
+## Approach B with a second model: AIN-7B (MBZUAI/AIN, based on Qwen2-VL-7B)
+
+Same protocol as Qwen: prompt chosen on the first 100 dev photos, then all 1,000 dev photos, then test once. Greedy, 60 new tokens, batch 8.
+
+| Date | Method | Split | Prompt | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (first 100) | P1 | | | | 0.518 | | | | |
+| 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (first 100) | P2 | | | | 0.369 | | | | |
+| 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (first 100) | P4 | | | | 0.530 | | | | Chosen. Qwen-4B P4 on the same photos: 0.628. |
+| 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | dev (1,000) | P4 | | | | 0.512 | | | | |
+| 2026-12-18 | B: Zero-shot Arabic (AIN-7B) | test (1,000) | P4 | 0.424 | 0.105 | 0.424 | 0.486 | 0.743 | 10.2 | 6/1000 | Clearly below Qwen-4B B (CIDEr -0.085) and A; long captions, fluent Arabic. MT refs: CIDEr 0.452. |

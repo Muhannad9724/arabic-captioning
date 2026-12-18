@@ -576,6 +576,36 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
   - Agreement between raters: Krippendorff's alpha (nominal) and the raw percentage of pairwise agreement.
 - Plan: about 3 native Arabic speakers, each answering all 100 photos.
 
+### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
+
+**Why:** to see whether B is weak because of our model, or because asking directly is weak in general. AIN-7B (`MBZUAI/AIN`, MIT licence) is a 7B model built for Arabic on top of Qwen2-VL-7B.
+**Same protocol as for Qwen:** the prompt is chosen on dev, then the 1,000 test photos are run once. Decoding is the same: greedy, 60 new tokens, batch 8, first line kept. Script: `scripts/run_ain.sh`.
+
+- **Prompt choice** (first 100 dev photos, CIDEr): P1 0.518, P2 0.369, P4 **0.530** (chosen). On all 1,000 dev photos, P4 scores CIDEr 0.512.
+  - Qwen-4B with P4 on the same first 100 dev photos scored 0.628.
+  - The prompt that suits one model does not always suit another: P2 is much worse for AIN.
+- **Test results** (1,000 photos, Rev references; MT references in brackets):
+
+| Method | BLEU-4 | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | 0.127 | 0.613 (0.613) | 0.762 | 7.0 | 10 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.123 | 0.571 (0.458) | 0.777 | 6.8 | 40 |
+| B: Zero-shot Arabic (AIN-7B) | 0.105 | 0.486 (0.452) | 0.743 | 10.2 | 6 |
+
+- **Paired bootstrap** (1,000 re-picks of the test photos):
+  - AIN minus Qwen-4B: CIDEr -0.085 (-0.121 to -0.047); BERTScore -0.034 (-0.040 to -0.029). AIN wins 0% of the re-picks, so it is **clearly lower**.
+  - AIN minus A: CIDEr -0.128 (-0.171 to -0.087). Clearly lower.
+- **Why it scores lower: length and style, not bad Arabic.**
+  - AIN's captions have 10 words on average (median 10; 104 of them are longer than 12). Rev's captions have about 6. AIN adds details that are often correct but not in the references, for example "صبي صغير يرتدي قميصا أزرق يجلس على إطار سيارة في حديقة" where the reference is "صبي يركب أرجوحة الإطارات".
+  - Its Arabic reads well. It writes the accusative ending that C drops ("قميصا أزرق"), and only 6 captions contain non-Arabic letters, against 40 for Qwen (for example "م качل" and "бокс" in Cyrillic).
+  - Against the longer MT references (7.4 words), AIN almost ties with Qwen: CIDEr 0.452 vs 0.458. That supports the length explanation.
+- **For the report:**
+  - A bigger model built for Arabic does not fix zero-shot captioning on this benchmark. Zero-shot models write in their own style, while the metrics reward the references' short style.
+  - This is the same reason fine-tuning (C) wins so clearly: it learns that style. It also shows that the scores measure "matches Flickr8k-Rev's style" as much as "is a good caption".
+  - The human evaluation (3.17) does not include AIN. If AIN were added, it would show whether people prefer its longer captions.
+
+Files: `results/dev100_{P1,P2,P4}_AIN.csv`, `results/dev1000_P4_AIN.csv`, `results/test_B_P4_AIN.csv`, `results/ain_run.log`, `scripts/compare_test.py`.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

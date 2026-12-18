@@ -1,0 +1,135 @@
+# Arabic image captioning: translate, ask directly, or fine-tune?
+
+Master's deep-learning course project. We compare three ways to get Arabic captions from one
+pretrained vision-language model, **Qwen/Qwen3-VL-4B-Instruct**:
+
+| Method | What it does |
+|---|---|
+| A: Translate (English caption, then OPUS-MT) | Qwen writes an English caption (prompt E3), `Helsinki-NLP/opus-mt-tc-big-en-ar` translates it |
+| B: Zero-shot Arabic (direct) | Qwen is asked in Arabic for an Arabic caption (prompt P4), no training |
+| C: LoRA fine-tuning (25/50/100% of data) | LoRA adapters (rank 16) trained on Arabic captions of the train photos, then prompt P4 |
+
+Final test results (1,000 official Flickr8k test photos, Flickr8k-Rev references):
+
+| Method | BLEU-4 | CIDEr | BERTScore |
+|---|---|---|---|
+| A: Translate (English caption, then OPUS-MT) | 0.127 | 0.613 | 0.762 |
+| B: Zero-shot Arabic (direct) | 0.123 | 0.571 | 0.777 |
+| B: Zero-shot Arabic (AIN-7B, second model) | 0.105 | 0.486 | 0.743 |
+| C: LoRA fine-tuning (25% of data) | 0.339 | 1.248 | 0.847 |
+| C: LoRA fine-tuning (50% of data) | 0.358 | 1.315 | 0.853 |
+| C: LoRA fine-tuning (100% of data) | 0.390 | 1.398 | 0.859 |
+| Human captions (caption 0 scored against the other four) | 0.249 | 1.133 | 0.819 |
+
+Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
+(what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
+
+## 1. Setup
+
+```bash
+git clone https://github.com/Muhannad9724/arabic-captioning.git && cd arabic-captioning
+python -m venv .venv && source .venv/bin/activate          # Python 3.13
+pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements.txt
+```
+
+Model weights download from Hugging Face on first use (Qwen3-VL-4B about 9 GB, OPUS-MT about 1 GB,
+AraBERT for BERTScore about 0.5 GB). Model inference and training need a GPU with 24 GB
+(we used an NVIDIA A10G); scoring runs on a CPU.
+
+## 2. Data
+
+The data is not in this repository (see `DATA.md` for licences). Put the files here:
+
+```
+data/raw/Flickr8k.token.txt, Flickr_8k.trainImages.txt, Flickr_8k.devImages.txt, Flickr_8k.testImages.txt
+                                     <- Flickr8k_text.zip  (mirror: github.com/jbrownlee/Datasets/releases)
+data/raw/flickr8k-rev.txt            <- github.com/AshwagAlsayed/aic-flickr8k-rev  (data/Flickr8k_text/)
+data/raw/Flickr8k.arabic.full.txt    <- github.com/ObeidaElJundi/Arabic-Image-Captioning
+data/images/Flicker8k_Dataset/*.jpg  <- Flickr8k_Dataset.zip  (same mirror as the text files)
+```
+
+```bash
+python prepare_data.py          # builds data/processed/captions.csv and checks that no test photo is in train
+python evaluate.py --sanity     # checks the scorer (must print "Sanity checks PASSED.")
+python semantic_score.py --sanity
+```
+
+We always use the official split: 6,000 train, 1,000 dev, 1,000 test photos. Every choice
+(prompts, translator, epochs, rank) was made on dev; each final setting was run once on test.
+
+## 3. Caption your own photos ("photo in, Arabic caption out")
+
+```bash
+python caption.py photo.jpg                          # C: LoRA 100% (best); needs checkpoints/lora100/epoch3
+python caption.py photo.jpg --method B               # B: zero-shot Arabic
+python caption.py photo.jpg --method A               # A: English caption, then OPUS-MT (also prints the English)
+python caption.py my_photos/ --out my_captions.csv   # every image in a folder, saved as CSV
+python caption.py photo.jpg --adapter checkpoints/lora25/epoch3   # another adapter
+```
+
+The adapters are not on GitHub (they are model weights); train them with step 5.
+
+## 4. Reproduce A and B on the test set
+
+```bash
+# B: zero-shot Arabic, prompt P4
+python caption_batch.py --prompt P4 --split test --out results/test_B_P4_4B.csv
+# A: English caption (prompt E3), then translation
+python caption_batch.py --prompt E3 --split test --out results/test_A_E3_4B_en.csv
+python translate.py --translator opus --pred results/test_A_E3_4B_en.csv --out results/test_A_E3_opus.csv
+```
+
+Decoding everywhere: greedy, at most 60 new tokens, batch 8, keep the first line.
+Prompts are in `prompts.py`.
+
+## 5. Reproduce C (LoRA fine-tuning)
+
+```bash
+bash run_approach_c.sh      # trains on 25%, 50%, 100% of train (3 epochs each), scores every epoch on DEV
+# one final setting per data size, once on test (version 3 = after epoch 3):
+for p in 25 50 100; do
+  python caption_batch.py --prompt P4 --adapter checkpoints/lora$p/epoch3 --split test --out results/test_C${p}_e3.csv
+done
+```
+
+Training settings (`train_lora.py`): LoRA rank 16, alpha 32, dropout 0.05 on q/k/v/o of the
+language model, learning rate 1e-4, batch 4 x 2 accumulation, 3 epochs. The 100% run takes about 4.8 h on an A10G (97 min per epoch, peak 20 GB GPU memory).
+Rank ablation (dev only): `bash scripts/run_rank_ablation.sh`, then `python scripts/ablation_score.py`.
+
+## 6. Score
+
+```bash
+python evaluate.py --pred results/test_C100_e3.csv --ref rev --split test     # BLEU-1..4, ROUGE-L, CIDEr
+python evaluate.py --pred results/test_C100_e3.csv --ref mt  --split test     # against machine-translated refs
+python semantic_score.py --pred results/test_C100_e3.csv --split test         # BERTScore (AraBERT)
+python scripts/score_mt_refs.py                                               # all methods, Rev vs MT refs
+```
+
+`arabic_norm.py` normalises Arabic text (alef forms, diacritics, punctuation) for scoring only.
+
+## 7. Error analysis and human evaluation
+
+```bash
+python scripts/make_eval_sample.py   # 100 random test photos, captions of A, B, C100 shuffled; key kept apart
+python scripts/error_analysis.py     # error rates per method from the blind labels + automatic checks
+python human_eval/build_site.py      # rating page with the photos inside (built page is not committed)
+python human_eval/analyze.py answers.csv   # how often each method is picked, Krippendorff's alpha
+```
+
+The error labels (`results/eval_sample/labels_*.csv`) were made by AI labellers working blind
+(two independent labellers, a third settling disagreements); see `FINDINGS.md`.
+
+## Repository map
+
+| File | Purpose |
+|---|---|
+| `prepare_data.py` | builds `data/processed/captions.csv`, leakage check |
+| `prompts.py` | prompts P1-P4 (Arabic) and E1-E3 (English) |
+| `caption_batch.py` / `caption.py` | captioning on a split / on your own photos |
+| `translate.py` | OPUS-MT, NLLB or Qwen translation (Approach A) |
+| `train_lora.py`, `run_approach_c.sh` | Approach C |
+| `evaluate.py`, `semantic_score.py`, `arabic_norm.py` | scoring |
+| `scripts/` | AIN-7B run, test significance tests, rank ablation, MT-reference scoring, error analysis |
+| `human_eval/` | rating page and its analysis |
+| `results/` | every caption file and score table |

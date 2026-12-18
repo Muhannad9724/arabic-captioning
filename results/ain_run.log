@@ -1,0 +1,86 @@
+2026-12-18 12:30:58 START AIN-7B
+image,caption
+1022454332_6af2c1449a.jpg,صبي وفتاة يراقبان بحيرة هادئة مع أشجار خضراء في الخلفية.
+103106960_e8a41d64f8.jpg,فتاة ترتدي سترة حمراء تلعب الهوكي في الخارج.
+1032122270_ea6f0beedb.jpg,ثلاثة كلاب تجري في حقل أخضر مع امرأة ترتدي بنطالا أسود.
+1034276567_49bb87c51c.jpg,صبي يرتدي سترة زرقاء يأكل بيتزا على طاولة خشبية بالقرب من سياج.
+2026-12-18 12:39:48 dev100 P1
+  File "/opt/pytorch/lib/python3.13/site-packages/transformers/models/auto/auto_factory.py", line 471, in from_pretrained
+    return model_class.from_pretrained(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        pretrained_model_name_or_path, *model_args, config=config, **hub_kwargs, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/pytorch/lib/python3.13/site-packages/transformers/modeling_utils.py", line 4491, in from_pretrained
+    loading_info, disk_offload_index = cls._load_pretrained_model(
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        model, state_dict, checkpoint_files, load_config
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/pytorch/lib/python3.13/site-packages/transformers/modeling_utils.py", line 4573, in _load_pretrained_model
+    caching_allocator_warmup(model, expanded_device_map, load_config.hf_quantizer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pytorch/lib/python3.13/site-packages/transformers/modeling_utils.py", line 5312, in caching_allocator_warmup
+    _ = torch.empty(int(byte_count // 2), dtype=torch.float16, device=device, requires_grad=False)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 15.45 GiB. GPU 0 has a total capacity of 22.06 GiB of which 13.29 GiB is free. Process 4161 has 8.51 GiB memory in use. Including non-PyTorch memory, this process has 250.00 MiB memory in use. Of the allocated memory 0 bytes is allocated by PyTorch, and 0 bytes is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+2026-12-18 12:39:55 ERROR: captioning results/dev100_P1_AIN.csv failed
+2026-12-18 12:41:31 START AIN-7B
+image,caption
+1022454332_6af2c1449a.jpg,صبي وفتاة يراقبان بحيرة هادئة مع أشجار خضراء في الخلفية.
+103106960_e8a41d64f8.jpg,فتاة ترتدي سترة حمراء تلعب الهوكي في الخارج.
+1032122270_ea6f0beedb.jpg,ثلاثة كلاب تجري في حقل أخضر مع امرأة ترتدي بنطالا أسود.
+1034276567_49bb87c51c.jpg,صبي يرتدي سترة زرقاء يأكل بيتزا على طاولة خشبية بالقرب من سياج.
+2026-12-18 12:46:04 dev100 P1
+
+Scores of results/dev100_P1_AIN.csv against 'rev' references (dev)
+  BLEU-1   0.381
+  BLEU-2   0.253
+  BLEU-3   0.161
+  BLEU-4   0.097
+  ROUGE-L  0.394
+  CIDEr    0.518
+  n_images 100
+2026-12-18 12:51:06 dev100 P2
+
+Scores of results/dev100_P2_AIN.csv against 'rev' references (dev)
+  BLEU-1   0.349
+  BLEU-2   0.222
+  BLEU-3   0.136
+  BLEU-4   0.083
+  ROUGE-L  0.360
+  CIDEr    0.369
+  n_images 100
+2026-12-18 12:55:59 dev100 P4
+
+Scores of results/dev100_P4_AIN.csv against 'rev' references (dev)
+  BLEU-1   0.421
+  BLEU-2   0.270
+  BLEU-3   0.168
+  BLEU-4   0.105
+  ROUGE-L  0.422
+  CIDEr    0.530
+  n_images 100
+2026-12-18 13:00:44 chosen prompt for AIN (highest CIDEr on the first 100 dev photos): P4
+2026-12-18 13:00:44 dev1000 P4
+
+Scores of results/dev1000_P4_AIN.csv against 'rev' references (dev)
+  BLEU-1   0.433
+  BLEU-2   0.290
+  BLEU-3   0.185
+  BLEU-4   0.118
+  ROUGE-L  0.427
+  CIDEr    0.512
+  n_images 1000
+2026-12-18 13:09:56 test P4
+
+Scores of results/test_B_P4_AIN.csv against 'rev' references (test)
+  BLEU-1   0.424
+  BLEU-2   0.277
+  BLEU-3   0.172
+  BLEU-4   0.105
+  ROUGE-L  0.424
+  CIDEr    0.486
+  n_images 1000
+2026-12-18 13:19:27 ALL DONE

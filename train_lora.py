@@ -108,6 +108,8 @@ def main():
     parser.add_argument("--accumulate", type=int, default=2, help="batches per update, so one update sees 4 x 2 = 8 captions")
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--rank", type=int, default=16, help="size of the LoRA adapter")
+    parser.add_argument("--max-steps", type=int, default=None,
+                        help="stop after this many updates (smoke test only; the learning-rate schedule is unchanged)")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -130,6 +132,7 @@ def main():
         r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05, task_type="CAUSAL_LM",
         target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj)"))
     model.print_trainable_parameters()
+    trainable, _ = model.get_nb_trainable_parameters()
 
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.01)
@@ -157,15 +160,21 @@ def main():
             schedule.step()
             optimizer.zero_grad()
             step += 1
+            if args.max_steps and step >= args.max_steps:
+                break
             if step % 25 == 0:
                 print(f"step {step}/{total}  loss {sum(losses[-100:]) / len(losses[-100:]):.3f}  "
                       f"{(time.time() - begin) / step:.2f} s/step", flush=True)
+        if args.max_steps and step >= args.max_steps:
+            print(f"Smoke test: stopped after {step} updates, loss {sum(losses) / len(losses):.3f}", flush=True)
+            model.save_pretrained(out / "smoke")
+            break
         log.append({"epoch": epoch, "loss": sum(losses) / len(losses), "minutes": (time.time() - begin) / 60})
         print(f"Epoch {epoch} done: average loss {log[-1]['loss']:.3f}", flush=True)
         if not args.trial or epoch == args.epochs:
             model.save_pretrained(out / f"epoch{epoch}")
     peak = torch.cuda.max_memory_reserved() / 1e9
-    info = {**vars(args), "model": MODEL, "photos": n_photos, "captions": len(rows), "steps": step,
+    info = {**vars(args), "model": MODEL, "photos": n_photos, "captions": len(rows), "steps": step, "trainable_params": trainable,
             "seconds_per_step": (time.time() - begin) / step, "peak_gpu_gb": peak, "log": log}
     (out / "training.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     print(f"Done. {info['seconds_per_step']:.2f} s/step, peak GPU memory {peak:.1f} GB. Saved in {out}")

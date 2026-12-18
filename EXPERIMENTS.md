@@ -114,3 +114,21 @@ Version 3 of each run, prompt P4, run once. A and B test results are in "Final t
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | 0.715 | 0.339 | 0.606 | 1.248 | 0.847 | 5.6 | 0/1000 | More than double A and B (+0.635 over A). |
 | 2026-12-18 | C: LoRA fine-tuning (50% of data) | 0.735 | 0.358 | 0.619 | 1.315 | 0.853 | 5.5 | 0/1000 | Clearly better than 25% (+0.067). |
 | 2026-12-18 | C: LoRA fine-tuning (100% of data) | 0.754 | 0.390 | 0.630 | 1.398 | 0.859 | 5.5 | 2/1000 | Best method. Clearly better than 50% (+0.083). |
+
+## Ablation: LoRA rank (25% of data, 1,000 dev photos)
+
+`scripts/run_rank_ablation.sh`: same settings as the 25% run, only rank changes (alpha = 2 x rank). Rank 16 is the existing run.
+Adapters: `checkpoints/lora25_r8`, `checkpoints/lora25` (rank 16), `checkpoints/lora25_r32`, `checkpoints/lora25_r64`.
+No difference between ranks is statistically clear (see FINDINGS.md 3.14).
+
+| Date | Method | Rank (alpha) | Version | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 8 (16) | 1 | 0.672 | 0.296 | 0.577 | 1.094 | 0.834 | 5.8 | 1/1000 | 5.9 M trainable, 19.8 GB, 72 min. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 8 (16) | 2 | 0.687 | 0.305 | 0.581 | 1.152 | 0.835 | 5.7 | 1/1000 | |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 8 (16) | 3 | 0.701 | 0.326 | 0.589 | 1.181 | 0.839 | 5.7 | 1/1000 | Best version of rank 8. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 32 (64) | 1 | 0.705 | 0.335 | 0.584 | 1.178 | 0.838 | 5.7 | 1/1000 | 23.6 M trainable, 19.9 GB, 72 min. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 32 (64) | 2 | 0.718 | 0.338 | 0.592 | 1.211 | 0.842 | 5.5 | 0/1000 | Best version of rank 32. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 32 (64) | 3 | 0.704 | 0.331 | 0.591 | 1.196 | 0.841 | 5.6 | 7/1000 | Slightly below epoch 2 (not clear). |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 1 | 0.685 | 0.327 | 0.561 | 1.091 | 0.830 | 4.9 | 1/1000 | 47.2 M trainable, 20.3 GB, 73 min. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 2 | 0.707 | 0.333 | 0.595 | 1.214 | 0.843 | 5.7 | 3/1000 | Best version of rank 64. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | 64 (128) | 3 | 0.704 | 0.330 | 0.595 | 1.203 | 0.843 | 5.7 | 7/1000 | Slightly below epoch 2 (not clear). |

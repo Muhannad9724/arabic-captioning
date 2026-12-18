@@ -1,0 +1,5 @@
+rank,lora_alpha,epoch,predictions,BLEU-1,BLEU-2,BLEU-3,BLEU-4,ROUGE-L,CIDEr,BERTScore,avg_words,non_arabic,n_images,trainable_params,peak_gpu_gb,train_minutes,adapter
+8,16,3,results/dev1000_C25_r8_e3.csv,0.7013,0.5594,0.4305,0.3259,0.5894,1.1813,0.8393,5.65,1,1000,5898240,19.8,72.1,checkpoints/lora25_r8/epoch3
+16,32,3,results/dev1000_C25_e3.csv,0.7132,0.5776,0.4494,0.3427,0.5954,1.222,0.8433,5.58,4,1000,11796480,19.7,72.3,checkpoints/lora25/epoch3
+32,64,2,results/dev1000_C25_r32_e2.csv,0.718,0.5773,0.4482,0.3381,0.5915,1.2114,0.8422,5.46,0,1000,23592960,19.9,72.2,checkpoints/lora25_r32/epoch2
+64,128,2,results/dev1000_C25_r64_e2.csv,0.7068,0.5671,0.4378,0.3327,0.5952,1.2137,0.8431,5.68,3,1000,47185920,20.3,72.7,checkpoints/lora25_r64/epoch2

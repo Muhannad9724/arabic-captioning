@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Still to do: manual rating.
+**Status (2026-12-17):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
 
 ## 1. Setup
 
@@ -404,6 +404,78 @@ Each doubling of the data adds a clear but small gain (+0.070, then +0.091); the
 - As with 25% and 50%, the last version scores highest, but here it is not clearly better than version 2.
 - The three models often write the same caption, and the shared mistakes remain. For photo 3710050559 the human caption is
   "طفل يبكي في الحديقة" (a child crying in the garden); all three say "طفل يجلس على العشب" (a child sitting on the grass).
+
+### 3.14 Ablation: LoRA rank (25% of the data, dev only)
+
+**Question.** Does a larger LoRA adapter (higher rank) give better captions? The rank sets how many numbers the adapter
+can learn; the course brief asks for an ablation of the fine-tuning strategy.
+
+**Setup.** Only the rank changes: 8, 16, 32 and 64, with alpha always 2 x rank. Everything else is identical to the main
+25% run: the same 1,500 train photos (7,500 captions), learning rate 1e-4, 3 epochs, 8 captions per update, attention
+layers of the language part only, default image resolution, prompt P4, greedy decoding. Rank 16 is the existing 25% run,
+reused, not retrained. As in the main runs, each rank keeps the version (epoch) with the best dev CIDEr.
+All scores are on the 1,000 dev photos; the test photos were not used.
+
+| Method | Rank (alpha) | Trainable numbers | Best version | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C: LoRA fine-tuning (25% of data) | 8 (16) | 5.9 M (0.13%) | 3 | 0.701 | 0.559 | 0.431 | 0.326 | 0.589 | 1.181 | 0.839 | 5.7 | 1/1000 |
+| C: LoRA fine-tuning (25% of data) | 16 (32) | 11.8 M (0.27%) | 3 | 0.713 | 0.578 | 0.449 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 |
+| C: LoRA fine-tuning (25% of data) | 32 (64) | 23.6 M (0.53%) | 2 | 0.718 | 0.577 | 0.448 | 0.338 | 0.592 | 1.211 | 0.842 | 5.5 | 0/1000 |
+| C: LoRA fine-tuning (25% of data) | 64 (128) | 47.2 M (1.05%) | 2 | 0.707 | 0.567 | 0.438 | 0.333 | 0.595 | 1.214 | 0.843 | 5.7 | 3/1000 |
+
+**Could the differences be luck?** Paired bootstrap on the 1,000 dev photos (1,000 re-picks):
+
+| Comparison | CIDEr difference (95% range) | BERTScore difference (95% range) | Clear? |
+|---|---|---|---|
+| Rank 16 - rank 8 | +0.041 (-0.002 to +0.081) | +0.0040 (-0.0000 to +0.0081) | No (borderline) |
+| Rank 32 - rank 8 | +0.030 (-0.016 to +0.075) | +0.0029 (-0.0012 to +0.0071) | No |
+| Rank 64 - rank 8 | +0.032 (-0.017 to +0.080) | +0.0039 (-0.0002 to +0.0080) | No |
+| Rank 32 - rank 16 | -0.011 (-0.055 to +0.030) | -0.0011 (-0.0051 to +0.0029) | No |
+| Rank 64 - rank 16 | -0.008 (-0.053 to +0.035) | -0.0002 (-0.0045 to +0.0038) | No |
+| Rank 64 - rank 32 | +0.002 (-0.047 to +0.047) | +0.0009 (-0.0035 to +0.0049) | No |
+
+**Training fit and cost:**
+
+| Rank | Training loss, epochs 1 / 2 / 3 | Peak GPU memory | Training time |
+|---|---|---|---|
+| 8 | 1.288 / 0.981 / 0.874 | 19.8 GB | 72 min |
+| 16 | 1.251 / 0.930 / 0.797 | 19.7 GB | 72 min |
+| 32 | 1.213 / 0.878 / 0.714 | 19.9 GB | 72 min |
+| 64 | 1.181 / 0.829 / 0.627 | 20.3 GB | 73 min |
+
+**Interpretation (plain language).**
+
+- **The size of the adapter does not clearly matter.** All four ranks score within 0.041 CIDEr and 0.004 BERTScore of each
+  other, and none of the six differences is statistically clear. We cannot claim that any rank is better than another.
+- **Rank 16, our default, has the highest dev CIDEr.** The only near-significant gap is rank 16 over rank 8
+  (it wins 97% of re-picks), so the smallest adapter may be slightly too small, but this is not proven.
+- **A bigger adapter fits the training captions better, but not the new photos.** Training loss falls steadily with rank
+  (0.874 to 0.627), while dev scores stay flat. Ranks 32 and 64 also peak at epoch 2 and drop slightly at epoch 3
+  (not a clear drop: -0.016 and -0.011 CIDEr). This is consistent with mild overfitting: the extra capacity is spent on
+  memorising the 1,500 training photos rather than on describing new ones.
+- **Rank costs almost nothing here.** Time and memory are nearly the same for all ranks, because the frozen 4-billion-number
+  model dominates both. Only the adapter file grows (about 24 MB at rank 8 to 190 MB at rank 64).
+- **Practical conclusion:** with this amount of data, a small adapter (rank 16) is enough; the amount of training data
+  matters far more (3.12 to 3.13) than the size of the adapter.
+- Often the ranks write the same caption: on 119 of the 1,000 photos all four produce the identical sentence.
+
+**Limits of this ablation.**
+- One training run per rank (one seed). The bootstrap only covers which photos were scored, not training randomness.
+  Changing the rank also changes the random start of the adapter and the order of the training captions
+  (both come from the same random-number stream), so part of the small differences may be training noise.
+- Only 25% of the data; with more data a larger rank might help more.
+- Alpha grows with rank (alpha = 2 x rank), as in the main runs; other alpha choices were not tested.
+- The best version of each rank was chosen on the same dev photos it is scored on, which slightly favours every rank equally.
+- Six comparisons were made, which raises the chance that one looks clear by luck; none did.
+
+Decisions made during this ablation: kept rank 16 as the existing run instead of retraining it; added rank 64 (asked for
+during the run) and restarted the run from scratch so all new ranks ran in one pass (a first rank-8 attempt was stopped
+after 275 updates and set aside in `checkpoints/aborted/`); added a `--max-steps` option to `train_lora.py` for 20-step
+smoke tests (it does not change full runs).
+
+Files: `results/ablation_rank.csv` (best version per rank, with adapter path, parameters, memory and time),
+`results/ablation_rank_all_versions.csv` (every version), `results/ablation_rank_significance.csv`,
+`results/ablation_rank_run.log`, script `scripts/run_rank_ablation.sh`.
 
 ## 4. Limits to mention in the report
 

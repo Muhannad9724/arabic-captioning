@@ -568,7 +568,8 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - **Three questions per photo.** The user asked for no scoring, and the same few questions for every photo. A first version with 4 yes/no questions for each caption (13 answers per photo) was too heavy. The rater answers each question by picking a caption number, or "about the same":
   1. Which caption matches the photo best? (visual accuracy)
   2. Which caption has the best, most natural Arabic? (fluency)
-  3. If you had to pick one caption for this photo, which one? (overall preference)
+  3. Which caption mentions the most important things in the photo? (relevance)
+- **Question 3 changed on 2026-12-18**, before any rater started: it was "which caption would you pick overall". The brief asks for visual accuracy, fluency and relevance, so the three questions now match it one to one. The page's storage version moved to v3, so earlier test answers do not mix in.
 - **Why choosing is easier than scoring:** comparing three captions side by side is quicker and more consistent than giving each caption a grade. All 100 photos take about 15 to 20 minutes. The cost is that we learn which method wins, not by how much.
 - **Storage:** each rater's answers are stored under their own account. Raters cannot see each other's answers; only the owner can read them all.
 - **Analysis** (`human_eval/analyze.py`):

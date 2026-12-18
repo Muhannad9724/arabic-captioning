@@ -101,9 +101,9 @@ const PHOTOS = /*PHOTOS*/[];
 const QS = [
   ["accurate", "أي وصف يطابق الصورة أكثر؟"],
   ["arabic", "أي وصف عربيته أفضل وأكثر طبيعية؟"],
-  ["choice", "لو اخترت وصفًا واحدًا لهذه الصورة، أيها تختار؟"],
+  ["relevant", "أي وصف يذكر أهم ما في الصورة؟"],
 ];
-const KEY = "arcap-human-eval-v2", COL = "answers";
+const KEY = "arcap-human-eval-v3", COL = "answers";
 const $ = id => document.getElementById(id);
 let cur = 0, code = "", ans = {}, db = null, uid = null, shared = false;
 const writing = {}, timers = {};

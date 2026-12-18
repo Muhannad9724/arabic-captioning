@@ -4,9 +4,9 @@ On each of 100 test photos, raters answered three questions by picking one of th
 captions (shown in random order, method hidden) or "same":
   accurate  - which caption matches the photo best?
   arabic    - which caption has the best, most natural Arabic?
-  choice    - which caption would you pick for this photo?
+  relevant  - which caption mentions the most important things in the photo?
 Input CSV columns (from "Copy all" or "Copy my answers"):
-  rater,photo_no,accurate,arabic,choice,saved_at     (answers are item ids like 017-2, or "same")
+  rater,photo_no,accurate,arabic,relevant,saved_at     (answers are item ids like 017-2, or "same")
 The hidden key (results/eval_sample/key.csv) maps item ids to methods.
 
 Reports, per question: how often each method was picked (and "same"), with a 95% bootstrap
@@ -18,7 +18,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-QS = {"accurate": "Matches the photo best", "arabic": "Best Arabic", "choice": "Would pick for this photo"}
+QS = {"accurate": "Matches the photo best", "arabic": "Best Arabic", "relevant": "Mentions the most important things"}
 NAMES = {"A": "A: Translate (English caption, then OPUS-MT)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
          "C100": "C: LoRA fine-tuning (100% of data)",

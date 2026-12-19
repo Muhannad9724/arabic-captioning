@@ -98,6 +98,8 @@ language model, learning rate 1e-4, batch 4 x 2 accumulation, 3 epochs. The 100%
 Rank ablation (dev only): `bash scripts/run_rank_ablation.sh`, then `python scripts/ablation_score.py`.
 Image-resolution ablation (dev only, no training): `bash scripts/run_resolution_ablation.sh`
 (`caption_batch.py --max-pixels / --min-pixels`; left out = each photo at its own size).
+Beam-search ablation (dev only, no training): `bash scripts/run_beam_ablation.sh`
+(`caption_batch.py --num-beams`; left out = greedy).
 
 ## 6. Score
 

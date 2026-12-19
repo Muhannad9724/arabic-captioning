@@ -621,6 +621,22 @@ Files: `results/dev100_{P1,P2,P4}_AIN.csv`, `results/dev1000_P4_AIN.csv`, `resul
 
 Files: `scripts/run_resolution_ablation.sh`, `results/dev1000_res_{B,C25}_{low,mid,high}.csv`, `results/dev1000_P4_4B.csv` (the existing B dev captions joined into one file), `results/ablation_resolution_{B,C25}.txt`, `results/ablation_resolution_run.log`.
 
+### 3.20 Ablation: greedy decoding against beam search (dev only, no training): beam search helps
+
+- **Setup.** Only the decoding changes: greedy (used in every other Qwen run), 3 beams or 5 beams. B, and C with the existing 25% adapter; 1,000 dev photos; paired bootstrap on CIDEr.
+- **Results (dev CIDEr, greedy / 3 beams / 5 beams):**
+  - B: Zero-shot Arabic (Qwen3-VL-4B, P4): 0.554 / 0.594 / 0.595
+  - C: LoRA fine-tuning (25% of data): 1.222 / 1.281 / 1.289
+- **Beam search is clearly better than greedy for both.** 3 beams: B +0.040 (+0.019 to +0.060), C +0.059 (+0.019 to +0.099). BERTScore rises by about 0.005 for both.
+- **3 beams are enough.** 5 against 3 is not clear for either (B +0.001, C +0.009), and takes longer.
+- **Captions did not get shorter**: C goes from 5.6 to 5.9 words (3 beams). About half the captions are unchanged (B 482, C 420 of 1,000 with 3 beams).
+- **It does not stop language switching:** B has 38 captions with non-Arabic letters, against 32 with greedy.
+- **Cost:** about 1.7x the captioning time with 3 beams and 2.3x with 5 (C; greedy takes about 3 min 10 s).
+- **For the report:** the test results stay greedy, as fixed before test. The gain is similar for B and C, so greedy does not explain C's lead. Approach A's translator already used 4 beams (its English captions were greedy), so A had a small advantage here, not a handicap.
+- **Not done:** beam search combined with the larger image size, so we do not know whether the two gains add up.
+
+Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv`, `results/ablation_beam_{B,C25}.txt`, `results/ablation_beam_run.log`.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

@@ -182,3 +182,15 @@ Same protocol as Qwen: prompt chosen on the first 100 dev photos, then all 1,000
 | 2026-12-17 | C: LoRA fine-tuning (25% of data) | default (192) | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 | Existing result (version 3). About 3 min 10 s. |
 | 2026-12-18 | C: LoRA fine-tuning (25% of data) | high, 2x enlarged (768) | 0.724 | 0.347 | 0.608 | 1.270 | 0.846 | 5.6 | 3/1000 | Clearly above default (+0.048, +0.007 to +0.089), with no retraining. 5 min 56 s. |
 
+## Ablation: decoding, greedy against beam search (no training, 1,000 dev photos)
+
+`scripts/run_beam_ablation.sh`: prompt P4, default image size, 60 new tokens, batch 8; only `--num-beams` changes. C uses the existing 25% adapter (`checkpoints/lora25/epoch3`). Greedy rows are existing results. Without the flag, the edited `caption_batch.py` reproduced 16/16 saved captions exactly.
+
+| Date | Method | Decoding | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | greedy | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 | Existing result. |
+| 2026-12-18 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | beam 3 | 0.503 | 0.142 | 0.449 | 0.594 | 0.781 | 7.0 | 38/1000 | Clearly above greedy (+0.040, +0.019 to +0.060). 5 min 36 s. |
+| 2026-12-18 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | beam 5 | 0.503 | 0.140 | 0.448 | 0.595 | 0.781 | 7.0 | 38/1000 | Clearly above greedy (+0.041, +0.020 to +0.063); tied with beam 3. 7 min 24 s. |
+| 2026-12-17 | C: LoRA fine-tuning (25% of data) | greedy | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 | Existing result (version 3). About 3 min 10 s. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | beam 3 | 0.718 | 0.359 | 0.609 | 1.281 | 0.848 | 5.9 | 1/1000 | Clearly above greedy (+0.059, +0.019 to +0.099). 5 min 22 s. |
+| 2026-12-18 | C: LoRA fine-tuning (25% of data) | beam 5 | 0.711 | 0.353 | 0.609 | 1.289 | 0.848 | 6.1 | 1/1000 | Clearly above greedy (+0.067, +0.025 to +0.108); tied with beam 3. 7 min 18 s. |

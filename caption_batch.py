@@ -31,6 +31,8 @@ parser.add_argument("--out", default="results/zeroshot_qwen4b.csv")
 # each photo at its own size (a 500x375 Flickr8k photo becomes 192 image tokens).
 parser.add_argument("--max-pixels", type=int, default=None, help="shrink photos larger than this")
 parser.add_argument("--min-pixels", type=int, default=None, help="enlarge photos smaller than this")
+# Decoding (only for the beam-search ablation). Left out = greedy, as in every other run.
+parser.add_argument("--num-beams", type=int, default=None, help="beam search with this many beams")
 args = parser.parse_args()
 
 # 1. The list of photos to caption (sorted, so the order is always the same)
@@ -73,7 +75,8 @@ for start in tqdm(range(0, len(todo), args.batch_size), desc="Batches"):
         conversations, tokenize=True, add_generation_prompt=True,
         return_dict=True, return_tensors="pt", padding=True).to(model.device)
     with torch.no_grad():
-        output = model.generate(**inputs, max_new_tokens=60, do_sample=False)
+        beams = {"num_beams": args.num_beams} if args.num_beams else {}
+        output = model.generate(**inputs, max_new_tokens=60, do_sample=False, **beams)
     answers = processor.batch_decode(output[:, inputs["input_ids"].shape[1]:],
                                      skip_special_tokens=True)
     rows = pd.DataFrame({"image": batch,

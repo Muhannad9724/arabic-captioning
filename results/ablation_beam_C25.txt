@@ -1,0 +1,48 @@
+prompt  BLEU-1  BLEU-4  ROUGE-L  CIDEr  BERTScore  avg words  non-Arabic    n
+greedy   0.713   0.343    0.595  1.222      0.843      5.585           4 1000
+ beam3   0.718   0.359    0.609  1.281      0.848      5.912           1 1000
+ beam5   0.711   0.353    0.609  1.289      0.848      6.061           1 1000
+ Human   0.628   0.225    0.542  1.100      0.817      6.717           0 1000
+
+Is the CIDEr difference real? (1,000 random re-picks of the photos)
+  greedy - beam3: -0.059  (95% range -0.099 to -0.019); greedy wins 0% of re-picks
+  greedy - beam5: -0.067  (95% range -0.108 to -0.025); greedy wins 0% of re-picks
+  beam3 - beam5: -0.009  (95% range -0.031 to +0.011); beam3 wins 18% of re-picks
+
+Examples (chosen at random, same photos for every prompt)
+
+1388970365_162edcceb4.jpg
+  Human: كلب بني واثنان من الكلاب السوداء في حقل عشبي
+  greedy: كلاب تلعب في حقل عشبي
+  beam3: كلاب تلعب في حقل عشبي
+  beam5: كلاب تلعب في حقل عشبي
+
+2895700779_fac1d9d278.jpg
+  Human: فتاة ذات شعر أحمر
+  greedy: امرأة شقراء شعرها أحمر
+  beam3: امرأة ذات شعر أحمر
+  beam5: امرأة ذات شعر أحمر
+
+2976684095_ce7ccfd423.jpg
+  Human: صبي يقوم بشقلبة على العشب
+  greedy: صبي يقف على يد واحدة على العشب
+  beam3: صبي يقوم بحركة بهلوانية على العشب
+  beam5: صبي يقوم بحركة بهلوانية على العشب
+
+3532782283_341f0381a3.jpg
+  Human: أشخاص يقفون بين الجبال
+  greedy: أشخاص يقفون في حقل
+  beam3: أشخاص يقفون في حقل عشبي
+  beam5: أشخاص يقفون في حقل عشبي
+
+3697456750_460aea7252.jpg
+  Human: فتاتان تركلان بعضهما البعض في زي فنون الدفاع عن النفس
+  greedy: امرأتان تتصارعان أمام حشد من الناس
+  beam3: امرأتان تتصارعان أمام حشد من الناس
+  beam5: امرأتان تتصارعان أمام حشد من الناس
+
+442220883_ff3d6e507f.jpg
+  Human: كلب بني يمسك لعبة بيضاء في فمه
+  greedy: كلب بني يعض لعبة
+  beam3: كلب بني يعض لعبة
+  beam5: كلب بني يحمل لعبة بيضاء في فمه

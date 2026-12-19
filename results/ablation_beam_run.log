@@ -1,0 +1,11 @@
+2026-12-18 20:12:42 START beam-search ablation
+2026-12-18 20:14:17 check passed: default (greedy) behaviour unchanged
+2026-12-18 20:14:17 B_b3: start (--num-beams 3 )
+2026-12-18 20:20:01 B_b3: done, Batches: 100%|██████████| 125/125 [05:36<00:00,  2.69s/it]
+2026-12-18 20:20:01 B_b5: start (--num-beams 5 )
+2026-12-18 20:27:34 B_b5: done, Batches: 100%|██████████| 125/125 [07:24<00:00,  3.56s/it]
+2026-12-18 20:27:34 C25_b3: start (--num-beams 3 --adapter checkpoints/lora25/epoch3)
+2026-12-18 20:33:04 C25_b3: done, Batches: 100%|██████████| 125/125 [05:22<00:00,  2.58s/it]
+2026-12-18 20:33:04 C25_b5: start (--num-beams 5 --adapter checkpoints/lora25/epoch3)
+2026-12-18 20:40:31 C25_b5: done, Batches: 100%|██████████| 125/125 [07:18<00:00,  3.51s/it]
+2026-12-18 20:40:31 ALL DONE

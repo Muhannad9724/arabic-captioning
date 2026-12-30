@@ -647,6 +647,12 @@ Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv
 - The OPUS-MT files and scores are kept as "A (previous translator)".
 - Settings are frozen after a 20-caption technical check on dev, before any score is seen. The test set is run once.
 
+**Settings, frozen on 2026-12-30 after the 20-caption check and before any score:**
+- Exact model version `d1b225e1caa17f1ddc7e62065d8637d0923f34e2`, in **bfloat16** (not 8-bit), on an L40S GPU with 46 GB. It used 25 GB of GPU memory.
+- Prompt: the model's own chat template, source `en`, target `ar`. The template lists `ar` and 27 country codes (`ar-EG`, `ar-SA`, ...), all named only "Arabic". We use `ar` because it is not tied to a country. The template has no code that says "Modern Standard Arabic", so this is our choice, not a guarantee.
+- Greedy decoding, at most 128 new tokens, batch size 16, first line kept (same clean-up as the other translators).
+- The check found nothing to fix: no empty, cut-off or badly formatted output (longest answer 25 tokens).
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

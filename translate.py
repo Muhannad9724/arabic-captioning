@@ -3,7 +3,10 @@
 Usage:
     python translate.py --translator opus --pred results/dev100_E2_4B_en.csv --out results/dev100_E2_opus.csv
 
---translator: "opus" (OPUS-MT), "nllb" (NLLB-200 1.3B) or "qwen" (the captioning model itself, text only).
+--translator: "gemma" (TranslateGemma 12B, the official Approach A translator since 2026-12-30),
+"opus" (OPUS-MT, the previous one), "nllb" (NLLB-200 1.3B) or "qwen" (the captioning model itself, text only).
+TranslateGemma is gated: accept its licence on Hugging Face and run `hf auth login` first.
+It needs about 24 GB of disk; set HF_HUB_CACHE=/some/big/disk if the main disk is too small.
 Input and output files have the same two columns: image, caption.
 """
 import argparse
@@ -18,7 +21,9 @@ MODELS = {
     "opus": "Helsinki-NLP/opus-mt-tc-big-en-ar",
     "nllb": "facebook/nllb-200-distilled-1.3B",
     "qwen": "Qwen/Qwen3-VL-4B-Instruct",
+    "gemma": "google/translategemma-12b-it",
 }
+GEMMA_REVISION = "d1b225e1caa17f1ddc7e62065d8637d0923f34e2"   # exact model version used
 QWEN_PROMPT = ("Translate this image caption into Modern Standard Arabic. "
                "Write only the Arabic translation.\n\n")
 
@@ -38,6 +43,26 @@ def load_translator(name):
                 chats, tokenize=True, add_generation_prompt=True,
                 return_dict=True, return_tensors="pt", padding=True).to(model.device)
             output = model.generate(**inputs, max_new_tokens=128, do_sample=False)
+            return processor.batch_decode(output[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        return translate
+
+    if name == "gemma":
+        # Prompt format from the official model card: one text item with the two language codes;
+        # the model's own chat template writes the instruction around it. "ar" is its plain Arabic
+        # code (all others are tied to a country, e.g. ar-EG), so we use it for Modern Standard Arabic.
+        processor = AutoProcessor.from_pretrained(MODELS[name], revision=GEMMA_REVISION)
+        processor.tokenizer.padding_side = "left"
+        model = AutoModelForImageTextToText.from_pretrained(
+            MODELS[name], revision=GEMMA_REVISION, dtype=torch.bfloat16, device_map="cuda")
+
+        def translate(sentences):
+            chats = [[{"role": "user", "content": [{"type": "text", "source_lang_code": "en",
+                                                    "target_lang_code": "ar", "text": s}]}]
+                     for s in sentences]
+            inputs = processor.apply_chat_template(
+                chats, tokenize=True, add_generation_prompt=True,
+                return_dict=True, return_tensors="pt", padding=True).to(model.device)
+            output = model.generate(**inputs, max_new_tokens=128, do_sample=False)   # greedy
             return processor.batch_decode(output[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
         return translate
 

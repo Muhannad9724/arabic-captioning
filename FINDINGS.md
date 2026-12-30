@@ -595,7 +595,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - Plan: about 3 native Arabic speakers, each answering all 100 photos.
 - **New page version (2026-12-30):** `human_eval/build_site.py` now uses `results/eval_sample_v2/` (new A captions). The storage moved to v4 (new browser key, new collection `answers_v4`), so old answers cannot mix in. Live at the same link since 2026-12-30, with one question per photo (see below).
 - **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
-- **First result (one rater, old page, A = OPUS-MT captions):** C was picked on 62% / 63% / 62% of photos (accuracy / Arabic / relevance), B on 20% / 19% / 20%, the previous A on 13% each, "about the same" on 5% each. C's range (53-72%) does not overlap with the others. This is one person's preference and says nothing about the new A. It is in the report, section 8, marked as preliminary.
+- **Old-page answers are not used (decided 2026-12-30).** Only answers from the current page count: they are the only ones about the current A captions. The first rater was asked to rate again. The old files stay in `human_eval/answers_old_version/` as a record; the reports mention that they exist but not their numbers.
 - **One question per photo (changed 2026-12-30, before the new page went live):** "What is the best caption for this photo?" (`best`). A short hint asks raters to think about the match with the photo, correct and natural Arabic, and the most important things. Why: it is quicker, and the first rater gave the same answer to all three questions on 99 of 100 photos. The cost: the new answers give one overall preference and cannot show accuracy, fluency and relevance separately. The first rater's three-question answers stay as they are; `human_eval/analyze.py` reads both kinds of file, but not mixed together.
 - **First result with the new A captions (rater M, the project author, 100 photos, 2026-12-30, blind):**
 
@@ -608,7 +608,6 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
   - A minus B: +26 points (11 to 41), clear. A minus C: +17 (0 to 34), touches zero, so **not clear**. C minus B: +9 (-5 to 22), not clear.
   - This goes against the metrics, where C is far ahead of A (CIDEr 1.398 against 0.591), but fits the error labels, where A and C are close.
-  - **Do not compare directly with the first rater** (C 62%, previous A 13%): the person and A's captions both changed. The two people differ even on the same captions: on the 37 photos the owner's account answered on the old page (first question), it picked C on 15 and the previous A on 12; the first rater picked C on 21 and A on 5 of the same photos. On these 37 photos rater M now picks A on 17 and C on 11.
   - One rater, who knows the project and may recognise a style. Agreement cannot be measured until a second person rates the new captions.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B

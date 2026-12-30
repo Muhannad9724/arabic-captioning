@@ -36,7 +36,8 @@ With 12B extra parameters, A is now a much larger system than B and C. Details a
 | About the same | 2% (0-6) |
 
 A was picked clearly more often than C (22.5 points, 95% range 8.5 to 36.5) and B, the opposite of the CIDEr ranking. The raters agreed on
-64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check, 23% of A's captions had an error, 43% of B's and 19% of C's.
+64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 19% of C's;
+without captions whose only grammar problem is a case ending: 17%, 42% and 7%.
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).

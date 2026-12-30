@@ -243,3 +243,9 @@ OPUS-MT rows below are re-scored from the saved files; they match the earlier re
 | 2026-12-30 | M (project author) | 47% (38-57) | 21% (14-29) | 30% (22-39) | 2% (0-5) | A clearly above B; A against C not clear (+17 points, 0 to 34). One rater only. |
 | 2026-12-30 | R2 | 52% | 21% | 24% | 3% | A clearly above C (+28 points, 12 to 44) and B. Fast answers (median 3 s). |
 | 2026-12-30 | M and R2 together | 50% (42-57) | 21% (15-28) | 27% (20-35) | 2% (0-6) | A clearly above C (+22.5, 8.5 to 36.5) and B. Same pick on 64 of 100 photos, alpha 0.44. |
+
+### Check of the AI error labels by a person (20 of 300 captions)
+
+| Date | Checked by | Same view on error or no error | Error missed by the AI | AI error judged acceptable | Note |
+|---|---|---|---|---|---|
+| 2026-12-30 | Project author | 14 of 20 | 2 | 4 | All 4 were case-ending-only errors. Without those, any error is A 17%, B 42%, C100 7%; C100 clearly better than A (-10, -19 to -1). |

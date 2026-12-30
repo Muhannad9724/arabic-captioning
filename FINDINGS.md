@@ -803,6 +803,13 @@ Automatic checks on all 1,000 test captions:
 - **What is left in A's grammar:** 6 of the 15 are a wrong ending on a colour word ("قميصًا أزرقًا" for "أزرق"). Others are literal phrases ("يستقل موجة", boards a wave) and agreement slips ("يجلس امرأتان"). On all 1,000 test captions, 60 have such a colour ending (OPUS-MT: 1).
 - **Some of A's visual errors start in the English caption or are added in translation.** Added: "red-collared jacket" became a red jacket; "float on a river" became swimming; "bends down with pug" became carrying it.
 
+**A person checked 20 of the 300 labels (2026-12-30, the project author; `scripts/label_check_summary.py`).** 18 random captions (6 per method, half with an AI-marked error) plus one of each rare type; method hidden, the AI's answer visible.
+- On whether the caption has an error, the person agreed with the AI on 14 of 20 (12 "agree"; in 067-2 and 076-1 they said "disagree" but kept the AI's ticks and described a further problem).
+- **Missed by the AI: 2 of 9** captions marked as correct had a visual error (070-2: the ball is in the dog's mouth, not beside it; 055-2: the child is being sprayed, not playing in the water).
+- **Rejected: 4 of 11** captions marked as wrong (003-3, 021-1, 040-3, 043-2). They left the AI's ticks but wrote that the wording is also acceptable. These are exactly the four captions in the sample with `case_only` = 1. 040-3 also had a "table instead of deck" error; the note calls the whole description acceptable.
+- **This matters for A against C.** Without case-ending-only grammar errors, "any error" is A 17%, B 42%, C 7%: C minus A -10 points (-19 to -1), **clear**; with the strict rule it is 19% against 23%, not clear. Strict MSA does require these endings, so we report both. The labels were not changed.
+- Limits: one person, a small sample with many errors by design, and seeing the AI's answer can make agreement more likely.
+
 **The two labelling rounds are not identical.** On the same C captions, the "any error" label agrees for 99 of 100. On the same B captions it agrees for 93 of 100, and the new labellers were stricter: B's wrong actions went from 8% to 16%, any error from 36% to 43%. So compare methods inside one round, not across rounds. Only A's change is large enough to stand out.
 
 **Correction of an earlier count (3.16).** The "with and without ending" counts there included "سترة" and "قبعة", which do not normally show this ending in writing. Counting only "قميص" (`scripts/count_case_endings.py`): Rev training captions 446 without and 132 with; test captions of C100 21 and 3, new A 0 and 78, previous A 1 and 39, B 0 and 36. The conclusion about C stays (it copies the habit from Rev), but A and B do **not** share it.
@@ -834,9 +841,9 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
 - **Approach A's translator was changed after its test results were known**, and it is a 12B model, so A is much larger than B and C. All limits of this change are listed at the end of 3.21.
-- **The error labels in 3.16 and 3.21 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. A native speaker should spot-check a sample, and the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
+- **The error labels in 3.16 and 3.21 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
-2. A native speaker should spot-check 15 to 20 of the AI error labels (3.21).
+2. Fix the missing case endings in the training captions and check whether raters then prefer C more.

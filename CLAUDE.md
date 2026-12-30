@@ -6,6 +6,8 @@ A) caption in English, then translate; B) ask the model in Arabic directly (zero
 C) LoRA fine-tuning of Qwen3-VL-4B on 25%, 50% and 100% of training data.
 
 Main model for A, B and C: Qwen/Qwen3-VL-4B-Instruct (chosen 2026-12-17 on dev; 2B is kept only as a model-size comparison).
+Translator for A: google/translategemma-12b-it (since 2026-12-30, bfloat16, greedy). It replaced OPUS-MT after the OPUS-MT test
+results were known; OPUS-MT files and scores are kept as "A (previous translator)". See FINDINGS.md 3.21.
 
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),
@@ -22,6 +24,7 @@ Main model for A, B and C: Qwen/Qwen3-VL-4B-Instruct (chosen 2026-12-17 on dev; 
 ## Compute
 - Laptop (Windows, conda env "arcap"): code, data prep, scoring. No GPU work.
 - AWS EC2 g6.xlarge (L4 24 GB) or g5.xlarge: all model inference and training.
+  TranslateGemma needs about 25 GB of GPU memory in bfloat16: it ran on an L40S (46 GB), weights on the second disk (/opt/dlami/nvme).
 
 ## How to work with me
 - I'm learning: go in small steps, explain what each change does and why, in simple language.

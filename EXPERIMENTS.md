@@ -225,3 +225,13 @@ OPUS-MT rows below are re-scored from the saved files; they match the earlier re
 | 2026-12-30 | C: LoRA fine-tuning (25% of data) | 0.675 | 0.305 | 0.581 | 1.284 | 0.839 | 5.6 | 0/1000 | +0.151 (+0.079 to +0.229) |
 | 2026-12-30 | C: LoRA fine-tuning (50% of data) | 0.694 | 0.323 | 0.592 | 1.350 | 0.845 | 5.5 | 0/1000 | +0.217 (+0.140 to +0.294) |
 | 2026-12-30 | C: LoRA fine-tuning (100% of data) | 0.716 | 0.350 | 0.605 | 1.436 | 0.850 | 5.5 | 2/1000 | +0.303 (+0.225 to +0.382) |
+
+### Blind error labels again, with the new A captions (same 100 photos; 2 fresh AI labellers + judge)
+
+`results/eval_sample_v2/`. Kappa before the judge 0.79 to 1.00. All three methods were labelled again; compare methods inside this table, not with the older one.
+
+| Date | Method | Hallucination | Wrong action | Wrong attribute | Grammar (strict / lenient) | Dialect or foreign | Any visual | Any error | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30 | A: Translate (English caption, then TranslateGemma 12B) | 1% | 4% | 6% | 15% / 9% | 0% | 11% | 23% | Grammar far better than with OPUS-MT (41% / 38%). |
+| 2026-12-30 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 9% | 16% | 6% | 24% / 22% | 5% | 27% | 43% | Same captions as before; these labellers were stricter on actions. |
+| 2026-12-30 | C: LoRA fine-tuning (100% of data) | 1% | 3% | 0% | 15% / 2% | 2% | 3% | 19% | Clearly fewer visual errors than A; any error not clearly different from A. |

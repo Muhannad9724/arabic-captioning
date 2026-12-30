@@ -2,7 +2,9 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-17):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
+**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Still to do: the human evaluation, on a new page with the new captions.
+
+**Status (2026-12-17, older):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
 
 ## 1. Setup
 
@@ -104,7 +106,7 @@ C models: version 3 (best on dev) of each run, prompt P4.
 
 - **Fine-tuning is clearly best**, even with 25% of the data: it more than doubles CIDEr compared with A and B.
 - **Every step up in data is a clear gain on test**, on both CIDEr and BERTScore, but each gain is small compared with the first jump.
-- **A and B: no overall winner** (A higher on CIDEr, not clearly; B clearly higher on BERTScore).
+- **A and B: no overall winner on the scores** (A higher on CIDEr, not clearly; B clearly higher on BERTScore). In the blind error labels, A has clearly fewer errors than B (3.21).
 - **Test scores are close to dev scores** for every method (C 100%: dev 1.383, test 1.398), so choosing settings on dev did not inflate the results.
 - **C scores above the human row, which does not mean it writes better than people:** it is scored against 5 captions instead of 4
   and has learned this dataset's short style. Its captions are shorter (5.5 words against 6.6) and can miss details:
@@ -576,6 +578,8 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
 ### 3.17 Human evaluation: setup (results pending)
 
+*Updated on 2026-12-30: see the last two points for the new page version.*
+
 - **Same 100 test photos and the same blind captions as 3.16**, so the AI labels can be compared with people's judgements.
 - **Rating page:** a Claude artifact, "Arabic caption check", with the photos inside the page. It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
 - **Three questions per photo.** The user asked for no scoring, and the same few questions for every photo. A first version with 4 yes/no questions for each caption (13 answers per photo) was too heavy. The rater answers each question by picking a caption number, or "about the same":
@@ -589,6 +593,8 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
   - For each question, the share of answers that picked each method or "same", with a 95% bootstrap interval over photos.
   - Agreement between raters: Krippendorff's alpha (nominal) and the raw percentage of pairwise agreement.
 - Plan: about 3 native Arabic speakers, each answering all 100 photos.
+- **New page version (2026-12-30):** `human_eval/build_site.py` now uses `results/eval_sample_v2/` (new A captions). The storage moved to v4 (new browser key, new collection `answers_v4`), so old answers cannot mix in. Built, not published yet.
+- **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 
@@ -726,7 +732,63 @@ Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv
 - With 4 references, C's CIDEr goes **up** slightly (C100 1.398 to 1.436), not down. CIDEr averages over the references and re-weights words for each reference set, so fewer references do not always mean lower CIDEr. BLEU, ROUGE-L and BERTScore do go down.
 - This still does not mean C writes better captions than people: it has learned the style of these references.
 
-**Error labels for the new captions:** in progress.
+**Error labels for the new captions** (`results/eval_sample_v2/`; same 100 photos, same order, same B and C captions; all 300 captions labelled again).
+Two fresh AI labellers and a blind AI judge used the same guide. Each worked in a folder with only the guide, the captions and the photos. The project's CLAUDE.md, the memory index and recent commit titles were loaded for them automatically; these name the approaches but do not say which system wrote a caption. The judge settled 20 captions (39 last time).
+
+| Error type | % agree | Cohen's kappa |
+|---|---|---|
+| hallucination | 98.3 | 0.79 |
+| wrong action | 98.7 | 0.90 |
+| wrong attribute | 99.0 | 0.87 |
+| grammar | 96.7 | 0.89 |
+| dialect or foreign | 100.0 | 1.00 |
+
+Share of captions with the error (95% bootstrap interval over photos):
+
+| Method | Hallucinated object | Wrong action | Wrong attribute | Grammar (strict) | Grammar (lenient) | Dialect / foreign | Any visual error | Any error |
+|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 1% (0-3) | 4% (1-8) | 6% (2-11) | 15% (9-22) | 9% (4-15) | 0% (0-0) | 11% (6-17) | 23% (15-32) |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 9% (4-15) | 16% (9-24) | 6% (2-11) | 24% (16-32) | 22% (14-30) | 5% (1-10) | 27% (19-36) | 43% (34-52) |
+| C: LoRA fine-tuning (100% of data) | 1% (0-3) | 3% (0-7) | 0% (0-0) | 15% (8-23) | 2% (0-5) | 2% (0-6) | 3% (0-7) | 19% (12-27) |
+
+Paired differences on the same photos (percentage points, 95% interval):
+
+| Comparison | Any visual error | Grammar (strict) | Grammar (lenient) | Any error |
+|---|---|---|---|---|
+| C100 minus A | -8 (-15 to -1) | +0 (-10 to +9), not clear | -7 (-13 to -1) | -4 (-15 to +7), not clear |
+| C100 minus B | -24 (-33 to -16) | -9 (-20 to +2), not clear | -20 (-29 to -11) | -24 (-36 to -13) |
+| A minus B | -16 (-25 to -7) | -9 (-18 to +1), not clear | -13 (-23 to -4) | -20 (-31 to -11) |
+
+Automatic checks on all 1,000 test captions:
+
+| Method | Latin letters | Other non-Arabic letters | Empty | Repeated word | Mean words |
+|---|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 1 | 0 | 0 | 1 | 7.9 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 17 | 23 | 0 | 2 | 6.8 |
+| C: LoRA fine-tuning (100% of data) | 0 | 2 | 0 | 0 | 5.5 |
+
+**What changed in the conclusions:**
+- **The new translator fixes most of A's grammar.** Strict grammar errors fall from 41% to 15% (-26 points, -37 to -14, same photos), and captions with any error from 49% to 23% (-26, -38 to -14). The change is far larger than the drift between the two labelling rounds (below).
+- **CIDEr and BERTScore did not notice.** They call the two translators a tie. This is the clearest example in the project that these scores do not measure grammar.
+- **C is no longer clearly better than A on "any error"**: 19% against 23% (-4, -15 to +7). Strict grammar is equal (15% each). C is still clearly better on visual errors (3% against 11%) and on lenient grammar (2% against 9%).
+- **A now makes clearly fewer errors than B**: any error -20 points, visual -16, lenient grammar -13. Strict grammar is not clear (-9, -18 to +1). The scores disagree with this: BERTScore clearly favours B.
+- **"A and B fail in opposite ways" no longer holds.** B is now behind A on what it sees and not ahead on Arabic.
+- **What is left in A's grammar:** 6 of the 15 are a wrong ending on a colour word ("قميصًا أزرقًا" for "أزرق"). Others are literal phrases ("يستقل موجة", boards a wave) and agreement slips ("يجلس امرأتان"). On all 1,000 test captions, 60 have such a colour ending (OPUS-MT: 1).
+- **Some of A's visual errors start in the English caption or are added in translation.** Added: "red-collared jacket" became a red jacket; "float on a river" became swimming; "bends down with pug" became carrying it.
+
+**The two labelling rounds are not identical.** On the same C captions, the "any error" label agrees for 99 of 100. On the same B captions it agrees for 93 of 100, and the new labellers were stricter: B's wrong actions went from 8% to 16%, any error from 36% to 43%. So compare methods inside one round, not across rounds. Only A's change is large enough to stand out.
+
+**Correction of an earlier count (3.16).** The "with and without ending" counts there included "سترة" and "قبعة", which do not normally show this ending in writing. Counting only "قميص" (`scripts/count_case_endings.py`): Rev training captions 446 without and 132 with; test captions of C100 21 and 3, new A 0 and 78, previous A 1 and 39, B 0 and 36. The conclusion about C stays (it copies the habit from Rev), but A and B do **not** share it.
+
+**Limits of this change:**
+- The translator was changed after the OPUS-MT test results were known.
+- TranslateGemma has 12B parameters, so A (4B + 12B) is much larger than B and C (4B).
+- It ran in bfloat16, not 8-bit. It is greedy, while OPUS-MT used 4 beams, so the two translators did not have equal decoding.
+- The MT references came from Google Translate, and TranslateGemma is also from Google, so that comparison could favour it. In fact it scored lower than OPUS-MT there.
+- The error labels come from AI, not people.
+- The GPU was an L40S; the English captions were made earlier on an A10G. `caption.py --method A` on the L40S gave the saved result for 7 of 8 photos. For the eighth, Qwen wrote a different English caption. So greedy decoding is repeatable on one GPU type, but not always across types.
+
+Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `results/eval_sample_v2/`, `results/error_analysis_v2_*.csv`, `results/case_endings.csv`.
 
 ## 4. Limits to mention in the report
 
@@ -744,7 +806,8 @@ Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv
     https://www.sciencedirect.com/science/article/pii/S131915782300304X (seen only in search results; read both papers before citing).
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
-- **The error labels in 3.16 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. A native speaker should spot-check a sample, and the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
+- **Approach A's translator was changed after its test results were known**, and it is a 12B model, so A is much larger than B and C. All limits of this change are listed at the end of 3.21.
+- **The error labels in 3.16 and 3.21 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. A native speaker should spot-check a sample, and the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 

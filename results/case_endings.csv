@@ -1,0 +1,6 @@
+Captions,count,shirt without ending,shirt with ending,colour with wrong ending
+Rev training captions,30000,446,132,35
+"A: Translate (TranslateGemma 12B), test",1000,0,78,60
+"A (previous translator, OPUS-MT), test",1000,1,39,1
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4), test",1000,0,36,3
+"C: LoRA fine-tuning (100% of data), test",1000,21,3,0

@@ -5,7 +5,7 @@ pretrained vision-language model, **Qwen/Qwen3-VL-4B-Instruct**:
 
 | Method | What it does |
 |---|---|
-| A: Translate (English caption, then OPUS-MT) | Qwen writes an English caption (prompt E3), `Helsinki-NLP/opus-mt-tc-big-en-ar` translates it |
+| A: Translate (English caption, then TranslateGemma 12B) | Qwen writes an English caption (prompt E3), a separate 12B translator (`google/translategemma-12b-it`) turns it into Arabic |
 | B: Zero-shot Arabic (direct) | Qwen is asked in Arabic for an Arabic caption (prompt P4), no training |
 | C: LoRA fine-tuning (25/50/100% of data) | LoRA adapters (rank 16) trained on Arabic captions of the train photos, then prompt P4 |
 
@@ -13,13 +13,18 @@ Final test results (1,000 official Flickr8k test photos, Flickr8k-Rev references
 
 | Method | BLEU-4 | CIDEr | BERTScore |
 |---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | 0.127 | 0.613 | 0.762 |
+| A: Translate (English caption, then TranslateGemma 12B) | 0.120 | 0.591 | 0.765 |
 | B: Zero-shot Arabic (direct) | 0.123 | 0.571 | 0.777 |
 | B: Zero-shot Arabic (AIN-7B, second model) | 0.105 | 0.486 | 0.743 |
 | C: LoRA fine-tuning (25% of data) | 0.339 | 1.248 | 0.847 |
 | C: LoRA fine-tuning (50% of data) | 0.358 | 1.315 | 0.853 |
 | C: LoRA fine-tuning (100% of data) | 0.390 | 1.398 | 0.859 |
 | Human captions (caption 0 scored against the other four) | 0.249 | 1.133 | 0.819 |
+
+**Previous translator.** Until 2026-12-30, Approach A used OPUS-MT (`Helsinki-NLP/opus-mt-tc-big-en-ar`): BLEU-4 0.127, CIDEr 0.613,
+BERTScore 0.762. We changed it after its test results were known, because our error analysis showed that translation grammar was
+A's main weakness. The scores are a tie, but captions with a grammar error fell from 41% to 15% (100 test photos, blind AI labels).
+With 12B extra parameters, A is now a much larger system than B and C. Details and limits: `FINDINGS.md`, section 3.21.
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
@@ -33,9 +38,14 @@ pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytor
 pip install -r requirements.txt
 ```
 
-Model weights download from Hugging Face on first use (Qwen3-VL-4B about 9 GB, OPUS-MT about 1 GB,
+Model weights download from Hugging Face on first use (Qwen3-VL-4B about 9 GB, TranslateGemma 12B about 24 GB, OPUS-MT about 1 GB,
 AraBERT for BERTScore about 0.5 GB). Model inference and training need a GPU with 24 GB
 (we used an NVIDIA A10G); scoring runs on a CPU.
+
+TranslateGemma (Approach A) needs more:
+- **Licence:** accept it at https://huggingface.co/google/translategemma-12b-it, then run `hf auth login`.
+- **GPU:** it used 25 GB in bfloat16 with batch size 16, so a 24 GB card is too small. We used an NVIDIA L40S (46 GB).
+- **Disk:** set `HF_HUB_CACHE=/path/on/a/big/disk` if the main disk is too small.
 
 ## 2. Data
 
@@ -56,14 +66,16 @@ python semantic_score.py --sanity
 ```
 
 We always use the official split: 6,000 train, 1,000 dev, 1,000 test photos. Every choice
-(prompts, translator, epochs, rank) was made on dev; each final setting was run once on test.
+(prompts, first translator, epochs, rank) was made on dev; each final setting was run once on test.
+One exception: A's translator was changed after test (see above).
 
 ## 3. Caption your own photos ("photo in, Arabic caption out")
 
 ```bash
 python caption.py photo.jpg                          # C: LoRA 100% (best); needs checkpoints/lora100/epoch3
 python caption.py photo.jpg --method B               # B: zero-shot Arabic
-python caption.py photo.jpg --method A               # A: English caption, then OPUS-MT (also prints the English)
+python caption.py photo.jpg --method A               # A: English caption, then TranslateGemma (also prints the English)
+python caption.py photo.jpg --method A --translator opus   # A with the previous, much smaller translator
 python caption.py my_photos/ --out my_captions.csv   # every image in a folder, saved as CSV
 python caption.py photo.jpg --adapter checkpoints/lora25/epoch3   # another adapter
 ```
@@ -77,10 +89,11 @@ The adapters are not on GitHub (they are model weights); train them with step 5.
 python caption_batch.py --prompt P4 --split test --out results/test_B_P4_4B.csv
 # A: English caption (prompt E3), then translation
 python caption_batch.py --prompt E3 --split test --out results/test_A_E3_4B_en.csv
-python translate.py --translator opus --pred results/test_A_E3_4B_en.csv --out results/test_A_E3_opus.csv
+python translate.py --translator gemma --pred results/test_A_E3_4B_en.csv --out results/test_A_E3_gemma12b.csv
+# previous translator: --translator opus --out results/test_A_E3_opus.csv
 ```
 
-Decoding everywhere: greedy, at most 60 new tokens, batch 8, keep the first line.
+Captioning everywhere: greedy, at most 60 new tokens, batch 8, keep the first line. TranslateGemma: greedy, 128 new tokens, batch 16.
 Prompts are in `prompts.py`.
 
 ## 5. Reproduce C (LoRA fine-tuning)
@@ -107,7 +120,8 @@ Beam-search ablation (dev only, no training): `bash scripts/run_beam_ablation.sh
 python evaluate.py --pred results/test_C100_e3.csv --ref rev --split test     # BLEU-1..4, ROUGE-L, CIDEr
 python evaluate.py --pred results/test_C100_e3.csv --ref mt  --split test     # against machine-translated refs
 python semantic_score.py --pred results/test_C100_e3.csv --split test         # BERTScore (AraBERT)
-python scripts/score_mt_refs.py                                               # all methods, Rev vs MT refs
+python scripts/compare_test.py "A=results/test_A_E3_gemma12b.csv" "C100=results/test_C100_e3.csv"   # scores + paired bootstrap
+#   --refs mt: machine-translated references; --human-check: every method against references 1-4, like the human row
 ```
 
 `arabic_norm.py` normalises Arabic text (alef forms, diacritics, punctuation) for scoring only.
@@ -118,10 +132,12 @@ python scripts/score_mt_refs.py                                               # 
 python scripts/make_eval_sample.py   # 100 random test photos, captions of A, B, C100 shuffled; key kept apart
 python scripts/error_analysis.py     # error rates per method from the blind labels + automatic checks
 python human_eval/build_site.py      # rating page with the photos inside (built page is not committed)
+python scripts/count_case_endings.py # missing or wrong case endings per method
 python human_eval/analyze.py answers.csv   # how often each method is picked, Krippendorff's alpha
 ```
 
-The error labels (`results/eval_sample/labels_*.csv`) were made by AI labellers working blind
+The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.
+The error labels (`labels_*.csv` in both) were made by AI labellers working blind
 (two independent labellers, a third settling disagreements); see `FINDINGS.md`.
 
 ## Repository map
@@ -131,7 +147,7 @@ The error labels (`results/eval_sample/labels_*.csv`) were made by AI labellers 
 | `prepare_data.py` | builds `data/processed/captions.csv`, leakage check |
 | `prompts.py` | prompts P1-P4 (Arabic) and E1-E3 (English) |
 | `caption_batch.py` / `caption.py` | captioning on a split / on your own photos |
-| `translate.py` | OPUS-MT, NLLB or Qwen translation (Approach A) |
+| `translate.py` | TranslateGemma, OPUS-MT, NLLB or Qwen translation (Approach A) |
 | `train_lora.py`, `run_approach_c.sh` | Approach C |
 | `evaluate.py`, `semantic_score.py`, `arabic_norm.py` | scoring |
 | `scripts/` | AIN-7B run, test significance tests, rank ablation, MT-reference scoring, error analysis |

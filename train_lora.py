@@ -5,6 +5,7 @@ The big model stays frozen. We only train a small set of extra numbers (the "ada
 Usage:
     python train_lora.py --trial --epochs 10 --out checkpoints/trial20     # 20 photos: does it learn?
     python train_lora.py --percent 25 --out checkpoints/lora25             # 25% of the training photos
+    python train_lora.py --captions results/teacher_gemma4_31b_prompt2_train.csv --out checkpoints/lora_teacher
 
 The adapter is saved after every epoch in <out>/epoch1, <out>/epoch2, ...
 """
@@ -36,10 +37,15 @@ MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 SPLIT_DIR = Path("data/raw")
 
 
-def training_rows(percent, trial):
-    """Return [(image, caption)] for the chosen share of the TRAIN photos (Rev captions only)."""
+def training_rows(percent, trial, captions=None):
+    """Return [(image, caption)] for the chosen share of the TRAIN photos (Rev captions, or the ones in a CSV file)."""
     df = pd.read_csv("data/processed/captions.csv")
     df = df[(df["source"] == "rev") & (df["split"] == "train")]
+    if captions:
+        new, train = pd.read_csv(captions), set(df["image"])
+        if new["caption"].isna().any() or new["image"].duplicated().any() or set(new["image"]) != train:
+            raise SystemExit(f"STOP: {captions} must have exactly one caption for each of the {len(train)} train photos")
+        df = new
     photos = sorted(df["image"].unique())
     if trial:
         photos = photos[:20]
@@ -101,6 +107,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--percent", type=int, default=100, choices=[25, 50, 100])
     parser.add_argument("--trial", action="store_true", help="use only 20 train photos, to check that training works")
+    parser.add_argument("--captions", default=None, help="CSV file (image, caption) to train on instead of the Rev captions")
     parser.add_argument("--out", required=True)
     parser.add_argument("--prompt", default="P4", choices=list(PROMPTS))
     parser.add_argument("--epochs", type=int, default=3, help="passes through the training data")
@@ -116,7 +123,7 @@ def main():
     if out.exists():
         raise SystemExit(f"{out} already exists. Choose another --out, so nothing is overwritten.")
     torch.manual_seed(0)
-    rows, n_photos = training_rows(args.percent, args.trial)
+    rows, n_photos = training_rows(args.percent, args.trial, args.captions)
     print(f"Training on {n_photos} photos, {len(rows)} captions. No dev or test photos found.")
 
     processor = AutoProcessor.from_pretrained(MODEL)

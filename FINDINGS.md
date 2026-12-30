@@ -824,6 +824,20 @@ Automatic checks on all 1,000 test captions:
 
 Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `results/eval_sample_v2/`, `results/error_analysis_v2_*.csv`, `results/case_endings.csv`.
 
+### 3.22 New experiment: training captions written by a stronger model (in progress)
+
+**Question:** do people prefer Approach C if it learns from better training captions?
+
+**Plan, written on 2026-12-30 before training and before any result:**
+- **Teacher:** Gemma 4 31B (`google.gemma-4-31b`, Amazon Bedrock, Apache 2.0) writes 1 new Arabic caption for each of the 6,000 train photos. It sees the photo and the prompt only. No dev or test photo is used.
+- **Training:** one new LoRA model, same settings as C100 (Qwen3-VL-4B, rank 16, P4, 3 epochs). The version is chosen on dev; test is run once.
+- **Control, added on 2026-12-30 before any training result:** a second new model with the same settings, trained on the longest of the 5 existing (Rev) captions of each photo (`scripts/longest_captions.py`). Both new models see 1 caption for each of the same 6,000 photos, so the captions are the only difference between them. The longest captions have 8.3 words on average (all Rev captions: 6.1).
+- **Main measure:** people's choice between the new C and the current C100, on 100 new test photos. The page also shows A.
+- **Also reported, even if worse:** CIDEr, BERTScore and mistakes. CIDEr may fall, because the references are short and in the style of the old training captions.
+- **Limits:** C100 saw 5 captions per photo (30,000) and the new models see 1 (6,000). So new C against C100 compares two complete recipes. New C against the control is the fair test of the captions, but the teacher's are still longer, so length and quality are not fully separated. Approach A's translator is also a Gemma model, so the writing styles may be similar.
+
+**Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

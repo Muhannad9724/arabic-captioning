@@ -6,6 +6,11 @@ seed 0; CIDEr word weights stay fixed, so the CIDEr ranges are approximate.
 Usage:
     python scripts/compare_test.py "B (AIN-7B)=results/test_B_P4_AIN.csv" "B (Qwen 4B)=results/test_B_P4_4B.csv" \
         "A=results/test_A_E3_opus.csv"
+
+--human-check   extra check, fair to people: every method is scored against references 1-4 only,
+                exactly like the human row (reference 0 against 1-4), which is added as a method.
+                The scores against all 5 references stay the main results.
+--out FILE.csv  also save the scores to FILE.csv and the bootstrap to FILE_bootstrap.csv
 """
 import argparse
 import sys
@@ -23,10 +28,18 @@ from semantic_score import make_scorer, semantic_scores  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help="NAME=path.csv")
+    ap.add_argument("--human-check", action="store_true", help="score against references 1-4 only and add the human row")
+    ap.add_argument("--out", help="save the tables as CSV (must not exist yet)")
     a = ap.parse_args()
+    if a.out and Path(a.out).exists():
+        raise SystemExit(f"{a.out} exists already; results are never overwritten")
     refs = load_references("rev", "test")
     images = sorted(refs)
     systems = {}
+    if a.human_check:
+        systems["Human (caption 0)"] = {i: refs[i][0] for i in images}
+        refs = {i: refs[i][1:] for i in images}
+        assert all(len(v) == 4 for v in refs.values())
     for item in a.files:
         name, path = item.split("=", 1)
         df = pd.read_csv(path, keep_default_na=False)
@@ -50,13 +63,19 @@ def main():
     picks = np.random.default_rng(0).integers(0, len(images), size=(1000, len(images)))
     names = list(systems)
     print("\nPaired bootstrap (1,000 re-picks of the test photos):")
+    tests = []
     for k, x in enumerate(names):
         for y in names[k + 1:]:
             for metric, per in [("CIDEr", cider), ("BERTScore", bert)]:
                 d = per[x] - per[y]; boot = d[picks].mean(axis=1)
                 lo, hi = np.percentile(boot, [2.5, 97.5])
+                tests.append({"method_1": x, "method_2": y, "metric": metric, "difference": d.mean(),
+                              "low": lo, "high": hi, "clear": bool(lo > 0 or hi < 0)})
                 print(f"  {x} - {y} [{metric}]: {d.mean():+.3f} (95% range {lo:+.3f} to {hi:+.3f}); "
                       f"{x} wins {np.mean(boot > 0):.0%} of re-picks")
+    if a.out:
+        pd.DataFrame(rows).round(4).to_csv(a.out, index=False)
+        pd.DataFrame(tests).round(4).to_csv(a.out.replace(".csv", "_bootstrap.csv"), index=False)
 
 
 if __name__ == "__main__":

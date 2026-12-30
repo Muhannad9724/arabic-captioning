@@ -26,6 +26,18 @@ BERTScore 0.762. We changed it after its test results were known, because our er
 A's main weakness. The scores are a tie, but captions with a grammar error fell from 41% to 15% (100 test photos, blind AI labels).
 With 12B extra parameters, A is now a much larger system than B and C. Details and limits: `FINDINGS.md`, section 3.21.
 
+**What a person preferred (preliminary).** On 100 test photos, one rater picked the best of three captions without seeing the method:
+
+| Method | Picked as best (95% range over photos) |
+|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 47% (38-57) |
+| B: Zero-shot Arabic (direct) | 21% (14-29) |
+| C: LoRA fine-tuning (100% of data) | 30% (22-39) |
+| About the same | 2% (0-5) |
+
+A was picked clearly more often than B; the difference between A and C is not clear (17 points, range 0 to 34). The rater is the project
+author, so more raters are needed. In the blind error check, 23% of A's captions had an error, 43% of B's and 19% of C's.
+
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
 
@@ -72,7 +84,7 @@ One exception: A's translator was changed after test (see above).
 ## 3. Caption your own photos ("photo in, Arabic caption out")
 
 ```bash
-python caption.py photo.jpg                          # C: LoRA 100% (best); needs checkpoints/lora100/epoch3
+python caption.py photo.jpg                          # C: LoRA 100% (best scores); needs checkpoints/lora100/epoch3
 python caption.py photo.jpg --method B               # B: zero-shot Arabic
 python caption.py photo.jpg --method A               # A: English caption, then TranslateGemma (also prints the English)
 python caption.py photo.jpg --method A --translator opus   # A with the previous, much smaller translator
@@ -139,6 +151,8 @@ python human_eval/analyze.py answers.csv   # how often each method is picked, Kr
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.
 The error labels (`labels_*.csv` in both) were made by AI labellers working blind
 (two independent labellers, a third settling disagreements); see `FINDINGS.md`.
+People's answers are in `human_eval/answers/` (one question per photo: which caption is the best?).
+`human_eval/answers_old_version/` holds answers about the previous translator's captions; they are not used in the results.
 
 ## Repository map
 

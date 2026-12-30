@@ -578,7 +578,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
 ### 3.17 Human evaluation: setup and first results (more raters needed)
 
-*Updated on 2026-12-30: see the last two points for the new page version.*
+*Updated on 2026-12-30: the page now shows the new A captions and asks one question per photo. The first result is at the end of this section.*
 
 - **Same 100 test photos and the same blind captions as 3.16**, so the AI labels can be compared with people's judgements.
 - **Rating page:** a Claude artifact, "Arabic caption check", with the photos inside the page. It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
@@ -825,4 +825,5 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 
 ## 5. Next steps
 
-1. Rate captions from A, B and C by hand, without knowing which approach wrote each one.
+1. Finish the human evaluation (3.17): one rater is done (the project author); the first rater of the old page was asked to rate again, and about three raters are planned. Then measure their agreement.
+2. A native speaker should spot-check 15 to 20 of the AI error labels (3.21).

@@ -9,6 +9,9 @@ Main model for A, B and C: Qwen/Qwen3-VL-4B-Instruct (chosen 2026-12-17 on dev; 
 Translator for A: google/translategemma-12b-it (since 2026-12-30, bfloat16, greedy). It replaced OPUS-MT after the OPUS-MT test
 results were known; OPUS-MT files and scores are kept as "A (previous translator)". See FINDINGS.md 3.21.
 
+Human evaluation: rating page asks one question per photo (best of A, B, C100; 100 test photos). Only answers in human_eval/answers/ count;
+human_eval/answers_old_version/ (OPUS-MT captions) is kept as a record and not used. More raters are still to come. See FINDINGS.md 3.17.
+
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),
   official Flickr8k split files (6000 train / 1000 dev / 1000 test).

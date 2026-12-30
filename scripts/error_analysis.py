@@ -1,25 +1,27 @@
 """Error analysis: un-blind the error labels and add automatic checks.
 
 1. Labels (100 test photos x 3 methods, labelled blind by two AI labellers, disputes settled by
-   a third, see results/eval_sample/LABEL_GUIDE.md) are joined with the hidden key, and the
+   a third, see LABEL_GUIDE.md in the sample folder) are joined with the hidden key, and the
    share of captions with each error type is reported per method, with 95% bootstrap intervals
    (1,000 re-picks of photos, seed 0). Agreement between the two labellers: Cohen's kappa.
 2. Automatic checks on ALL 1,000 test captions of each method: Latin letters, other non-Arabic
    letters, empty captions, repeated words, words per caption.
 
-Usage: python scripts/error_analysis.py
-Outputs: results/error_analysis_labels.csv, results/error_analysis_auto.csv
+Usage: python scripts/error_analysis.py         (new translator: results/eval_sample_v2/)
+       python scripts/error_analysis.py --old   (previous translator, OPUS-MT: results/eval_sample/)
+Outputs: results/error_analysis_v2_{labels,paired,agreement,auto}.csv. With --old nothing is saved
+(the old tables are results/error_analysis_labels.csv and results/error_analysis_auto.csv).
 """
+import argparse
 import re
 import numpy as np
 import pandas as pd
 
-D = "results/eval_sample/"
 COLS = ["hallucination", "wrong_action", "wrong_attribute", "grammar", "dialect_or_foreign"]
-NAMES = {"A": "A: Translate (English caption, then OPUS-MT)",
+NAMES = {"A": "A: Translate (English caption, then TranslateGemma 12B)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
          "C100": "C: LoRA fine-tuning (100% of data)"}
-FILES = {"A": "results/test_A_E3_opus.csv", "B": "results/test_B_P4_4B.csv", "C100": "results/test_C100_e3.csv"}
+FILES = {"A": "results/test_A_E3_gemma12b.csv", "B": "results/test_B_P4_4B.csv", "C100": "results/test_C100_e3.csv"}
 
 
 def kappa(x, y):
@@ -28,6 +30,18 @@ def kappa(x, y):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--old", action="store_true", help="the sample with the previous translator (OPUS-MT)")
+    old = ap.parse_args().old
+    D = "results/eval_sample/" if old else "results/eval_sample_v2/"
+    if old:
+        NAMES["A"] = "A (previous translator): Translate (English caption, then OPUS-MT)"
+        FILES["A"] = "results/test_A_E3_opus.csv"
+
+    def save(table, name):
+        if not old:
+            table.to_csv(f"results/error_analysis_v2_{name}.csv", index=False)
+
     key = pd.read_csv(D + "key.csv", dtype=str).set_index("item_id").method
     items = pd.read_csv(D + "blind_items.csv", dtype={"item_id": str}).set_index("item_id")
     lab = pd.read_csv(D + "labels_final.csv", dtype={"item_id": str}).set_index("item_id")
@@ -40,6 +54,8 @@ def main():
     show = COLS + ["grammar_lenient", "any_visual", "any_error"]
 
     print("Agreement between the two blind labellers (before the judge):")
+    save(pd.DataFrame([{"error": c, "agree_pct": round(100 * (r1[c] == r2[c]).mean(), 1),
+                        "kappa": round(kappa(r1[c], r2[c]), 2)} for c in COLS]), "agreement")
     for c in COLS:
         print(f"  {c:20s} agree {100*(r1[c]==r2[c]).mean():5.1f}%  Cohen's kappa {kappa(r1[c], r2[c]):.2f}")
 
@@ -58,15 +74,20 @@ def main():
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 20)
     print("\nShare of captions with each error (95% interval), 100 test photos:")
     print(res.to_string(index=False))
-    res.to_csv("results/error_analysis_labels.csv", index=False)
+    save(res, "labels")
 
     # paired differences on the same photos (C100 vs A, C100 vs B, A vs B) for the main columns
     print("\nPaired differences (percentage points, 95% interval; same photos):")
+    paired = []
     for x, y in [("C100", "A"), ("C100", "B"), ("A", "B")]:
         for c in ["any_visual", "grammar", "grammar_lenient", "any_error"]:
             sx = lab[lab.method == x].set_index("photo_no")[c]; sy = lab[lab.method == y].set_index("photo_no")[c]
             d = (sx - sy.loc[sx.index]); bs = [d.loc[b].mean() for b in boots]
+            paired.append({"comparison": f"{x} minus {y}", "error": c, "points": round(100 * d.mean()),
+                           "low": round(100 * np.percentile(bs, 2.5)), "high": round(100 * np.percentile(bs, 97.5))})
             print(f"  {x:4s} - {y:4s} {c:16s} {100*d.mean():+5.0f}  ({100*np.percentile(bs,2.5):+.0f} to {100*np.percentile(bs,97.5):+.0f})")
+
+    save(pd.DataFrame(paired), "paired")
 
     # automatic checks on all 1,000 test captions
     auto = []
@@ -83,7 +104,7 @@ def main():
     au = pd.DataFrame(auto)
     print("\nAutomatic checks, all 1,000 test captions:")
     print(au.to_string(index=False))
-    au.to_csv("results/error_analysis_auto.csv", index=False)
+    save(au, "auto")
 
 
 if __name__ == "__main__":

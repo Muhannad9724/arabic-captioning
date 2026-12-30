@@ -7,7 +7,9 @@ captions (shown in random order, method hidden) or "same":
   relevant  - which caption mentions the most important things in the photo?
 Input CSV columns (from "Copy all" or "Copy my answers"):
   rater,photo_no,accurate,arabic,relevant,saved_at     (answers are item ids like 017-2, or "same")
-The hidden key (results/eval_sample/key.csv) maps item ids to methods.
+The hidden key (results/eval_sample_v2/key.csv) maps item ids to methods.
+Answers from the old page (A captions by OPUS-MT) are in human_eval/answers_old_version/: analyse those
+with --a-name "A (previous translator): Translate (English caption, then OPUS-MT)" and never mix the two.
 
 Reports, per question: how often each method was picked (and "same"), with a 95% bootstrap
 interval over photos; agreement between raters: Krippendorff's alpha (nominal) and % agreement.
@@ -19,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 QS = {"accurate": "Matches the photo best", "arabic": "Best Arabic", "relevant": "Mentions the most important things"}
-NAMES = {"A": "A: Translate (English caption, then OPUS-MT)",
+NAMES = {"A": "A: Translate (English caption, then TranslateGemma 12B)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
          "C100": "C: LoRA fine-tuning (100% of data)",
          "same": "About the same"}
@@ -52,9 +54,11 @@ def pct_agree(units):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="+")
-    ap.add_argument("--key", default="results/eval_sample/key.csv")
+    ap.add_argument("--key", default="results/eval_sample_v2/key.csv")
+    ap.add_argument("--a-name", default=NAMES["A"], help="how to call method A in the tables")
     ap.add_argument("--out", default="results/human_eval_summary.csv")
     a = ap.parse_args()
+    NAMES["A"] = a.a_name
 
     d = pd.concat([pd.read_csv(f, dtype=str) for f in a.csv]).drop_duplicates(["rater", "photo_no"], keep="last")
     key = pd.read_csv(a.key, dtype=str).set_index("item_id")["method"].to_dict()

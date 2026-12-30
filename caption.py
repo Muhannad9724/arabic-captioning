@@ -3,7 +3,7 @@
 Examples:
     python caption.py photo.jpg                          # Approach C (best model, LoRA 100%)
     python caption.py photo.jpg --method B               # zero-shot Arabic
-    python caption.py photo.jpg --method A               # English caption, then OPUS-MT
+    python caption.py photo.jpg --method A               # English caption, then TranslateGemma 12B
     python caption.py my_photos/ --out my_captions.csv   # every .jpg/.png in a folder
     python caption.py photo.jpg --method C --adapter checkpoints/lora25/epoch3
 
@@ -22,7 +22,7 @@ from prompts import PROMPTS
 
 # The final setting of each approach (chosen on dev, see FINDINGS.md)
 METHODS = {
-    "A": {"prompt": "E3", "translator": "opus", "adapter": None},
+    "A": {"prompt": "E3", "translator": "gemma", "adapter": None},
     "B": {"prompt": "P4", "translator": None, "adapter": None},
     "C": {"prompt": "P4", "translator": None, "adapter": "checkpoints/lora100/epoch3"},
 }
@@ -79,6 +79,8 @@ def main():
     parser.add_argument("--model", default="Qwen/Qwen3-VL-4B-Instruct")
     parser.add_argument("--adapter", default=None, help="LoRA folder for method C (default: the 100%% model)")
     parser.add_argument("--prompt", default=None, choices=list(PROMPTS), help="override the method's prompt")
+    parser.add_argument("--translator", default=None, choices=["gemma", "opus", "nllb", "qwen"],
+                        help="method A only: another translator (opus = the previous one, much smaller)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--out", default=None, help="also save a CSV with columns image, caption")
     args = parser.parse_args()
@@ -97,7 +99,7 @@ def main():
         from translate import load_translator
         del model
         torch.cuda.empty_cache()                  # free the GPU before loading the translator
-        translate = load_translator(setting["translator"])
+        translate = load_translator(args.translator or setting["translator"])
         english = captions
         captions = []
         for start in range(0, len(english), 16):

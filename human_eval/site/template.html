@@ -103,7 +103,8 @@ const QS = [
   ["arabic", "أي وصف عربيته أفضل وأكثر طبيعية؟"],
   ["relevant", "أي وصف يذكر أهم ما في الصورة؟"],
 ];
-const KEY = "arcap-human-eval-v3", COL = "answers";
+// v4: Approach A captions now come from TranslateGemma. New browser key and new collection, so old answers cannot mix in.
+const KEY = "arcap-human-eval-v4", COL = "answers_v4";
 const $ = id => document.getElementById(id);
 let cur = 0, code = "", ans = {}, db = null, uid = null, shared = false;
 const writing = {}, timers = {};

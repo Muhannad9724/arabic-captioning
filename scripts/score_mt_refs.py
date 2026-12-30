@@ -4,7 +4,10 @@
   mt  = Arabic Flickr8k (ElJundi et al., 2020): 3 captions per photo, machine-translated from English
 
 The brief asks to keep machine-translated references apart from human-checked ones, so both are reported separately.
-Writes results/test_scores_rev_vs_mt.csv.
+Writes results/test_scores_rev_vs_mt_rerun.csv (the original is results/test_scores_rev_vs_mt.csv).
+
+NOTE: this is the run with the PREVIOUS Approach A translator (OPUS-MT). For the new translator see
+results/gemma_test_rev5.csv and results/gemma_test_mt.csv, made with scripts/compare_test.py [--refs mt].
 """
 import sys
 from pathlib import Path
@@ -18,7 +21,7 @@ from evaluate import compute_scores, load_references  # noqa: E402
 from semantic_score import make_scorer, semantic_scores  # noqa: E402
 
 METHODS = {
-    "A: Translate (English caption, then OPUS-MT)": "results/test_A_E3_opus.csv",
+    "A (previous translator): Translate (English caption, then OPUS-MT)": "results/test_A_E3_opus.csv",
     "B: Zero-shot Arabic (Qwen3-VL-4B, P4)": "results/test_B_P4_4B.csv",
     "C: LoRA fine-tuning (25% of data)": "results/test_C25_e3.csv",
     "C: LoRA fine-tuning (50% of data)": "results/test_C50_e3.csv",
@@ -45,7 +48,7 @@ def main():
                          "BERTScore": round(float(np.mean(list(bert.values()))), 4), "n_images": s["n_images"]})
             print(rows[-1], flush=True)
     out = pd.DataFrame(rows)
-    out.to_csv("results/test_scores_rev_vs_mt.csv", index=False)
+    out.to_csv("results/test_scores_rev_vs_mt_rerun.csv", index=False)
     wide = out.pivot(index="method", columns="references", values=["CIDEr", "BLEU-4", "BERTScore"])
     print(wide.round(3).to_string())
     for ref_name in ("rev", "mt"):

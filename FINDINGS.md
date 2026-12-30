@@ -78,11 +78,13 @@ Prompt P4 with the 4B model, run once after the prompt and model were chosen on 
 ### Final test results: all methods (1,000 test photos)
 
 Each method was set up on dev only and run once on test. All use Qwen3-VL-4B-Instruct.
+**Exception:** the translator of A was changed on 2026-12-30, after the OPUS-MT test results were known (see 3.21). A also uses a separate 12B translator.
 C models: version 3 (best on dev) of each run, prompt P4.
 
 | Method | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| A: Translate (English caption, then TranslateGemma 12B) | 0.465 | 0.303 | 0.190 | 0.120 | 0.434 | 0.591 | 0.765 | 7.9 | 1/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
 | B: Zero-shot Arabic (direct) | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
 | C: LoRA fine-tuning (25% of data) | 0.715 | 0.574 | 0.446 | 0.339 | 0.606 | 1.248 | 0.847 | 5.6 | 0/1000 |
 | C: LoRA fine-tuning (50% of data) | 0.735 | 0.596 | 0.467 | 0.358 | 0.619 | 1.315 | 0.853 | 5.5 | 0/1000 |
@@ -91,11 +93,14 @@ C models: version 3 (best on dev) of each run, prompt P4.
 
 | Difference | CIDEr (95% range) | BERTScore (95% range) |
 |---|---|---|
-| C 25% - A | +0.635 (+0.566 to +0.705) | +0.085 (+0.078 to +0.092) |
+| C 25% - A | +0.658 (+0.592 to +0.721) | +0.083 (+0.076 to +0.088) |
+| C 100% - A | +0.807 (+0.743 to +0.875) | +0.094 (+0.088 to +0.100) |
 | C 25% - B | +0.677 (+0.613 to +0.743) | +0.071 (+0.064 to +0.077) |
 | C 50% - C 25% | +0.067 (+0.018 to +0.116) | +0.006 (+0.001 to +0.011) |
 | C 100% - C 50% | +0.083 (+0.033 to +0.135) | +0.006 (+0.002 to +0.010) |
-| A - B | +0.042 (-0.004 to +0.090) | -0.015 (-0.020 to -0.009) |
+| A - B | +0.019 (-0.024 to +0.063), not clear | -0.012 (-0.017 to -0.006) |
+| A - A (previous translator) | -0.023 (-0.058 to +0.013), not clear | +0.003 (-0.001 to +0.007), not clear |
+| *A (previous translator) - B* | +0.042 (-0.004 to +0.090), not clear | -0.015 (-0.020 to -0.009) |
 
 - **Fine-tuning is clearly best**, even with 25% of the data: it more than doubles CIDEr compared with A and B.
 - **Every step up in data is a clear gain on test**, on both CIDEr and BERTScore, but each gain is small compared with the first jump.
@@ -106,13 +111,15 @@ C models: version 3 (best on dev) of each run, prompt P4.
   for photo 510531976 the human describes a boy dancing in front of a colourful wall, B says the same, and C 100% says
   "صبي يقف على يديه بينما يراقبه صبي آخر" (a boy standing on his hands while another boy watches).
 
-### A and B on test (1,000 test photos)
+### A and B on test (1,000 test photos): OLD section, previous translator (OPUS-MT)
+
+*Kept as a record. The current comparison is in the table above and in 3.21.*
 
 Each setup was chosen on dev and run once. A = prompt E3 + OPUS-MT. B = prompt P4. Both use the 4B model.
 
 | | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
 | B: Zero-shot Arabic (direct) | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
 
 | Difference A - B | Value | 95% range | Clear? |
@@ -281,7 +288,9 @@ E3 is E2 with one change: "fewer than 8 words" instead of 12. Same 100 dev photo
 - **Flaw in E2 and E3:** we called E2 the English version of P4, but its example sentence has 13 words, more than its own
   12-word limit. The Arabic example in P4 has only 8 words. This may have made the English captions longer.
 
-### 3.9 Approach A on the other 900 dev photos: OPUS-MT is the best translator
+### 3.9 Approach A on the other 900 dev photos: OPUS-MT is the best of the first three translators
+
+*OPUS-MT was replaced by TranslateGemma 12B on 2026-12-30 (3.21). This section is the original comparison.*
 
 Prompt E3, not changed after the first 100 photos.
 
@@ -339,7 +348,7 @@ All rows use the same 1,000 dev photos. A version is the model saved after that 
 
 | Method | Setup | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
 | B: Zero-shot Arabic (direct) | P4 | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 |
 | C: LoRA fine-tuning (25% of data) | P4, version 1 | 0.700 | 0.319 | 0.582 | 1.161 | 0.840 | 5.5 | 1/1000 |
 | C: LoRA fine-tuning (25% of data) | P4, version 2 | 0.709 | 0.336 | 0.594 | 1.220 | 0.842 | 5.6 | 1/1000 |
@@ -383,7 +392,7 @@ Same 1,000 dev photos. Trained on all 6,000 train photos (30,000 captions); trai
 
 | Method | Setup | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | E3 | 0.472 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
 | B: Zero-shot Arabic (direct) | P4 | 0.489 | 0.129 | 0.439 | 0.554 | 0.775 | 6.9 | 32/1000 |
 | C: LoRA fine-tuning (25% of data) | version 3 | 0.713 | 0.343 | 0.595 | 1.222 | 0.843 | 5.6 | 4/1000 |
 | C: LoRA fine-tuning (50% of data) | version 3 | 0.726 | 0.362 | 0.608 | 1.292 | 0.848 | 5.6 | 1/1000 |
@@ -479,14 +488,16 @@ Files: `results/ablation_rank.csv` (best version per rank, with adapter path, pa
 
 ### 3.15 Scores against the machine-translated references (test)
 
+*Approach A here is the previous translator (OPUS-MT). For the new one, and what changes, see 3.21: "A loses nothing" no longer holds.*
+
 The project brief asks us to keep machine-translated (MT) references apart from human-checked ones. So far every score used
 the 5 Flickr8k-Rev captions per photo. Here we score the same test captions again, against the 3 older MT captions per photo
 (Arabic Flickr8k, ElJundi et al. 2020), and report both. Nothing was re-generated; only the references change.
 
 | Method | References | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore |
 |---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | Rev (5) | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 |
-| A: Translate (English caption, then OPUS-MT) | MT (3) | 0.450 | 0.110 | 0.366 | 0.613 | 0.736 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | Rev (5) | 0.477 | 0.127 | 0.422 | 0.613 | 0.762 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | MT (3) | 0.450 | 0.110 | 0.366 | 0.613 | 0.736 |
 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | Rev (5) | 0.504 | 0.123 | 0.449 | 0.571 | 0.777 |
 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | MT (3) | 0.428 | 0.078 | 0.352 | 0.458 | 0.736 |
 | C: LoRA fine-tuning (25% of data) | Rev (5) | 0.715 | 0.339 | 0.606 | 1.248 | 0.847 |
@@ -508,7 +519,9 @@ What this shows:
 For the report: give the Rev scores as the main result (human-checked, 5 per photo) and this table as a robustness check.
 Files: `results/test_scores_rev_vs_mt.csv`, script `scripts/score_mt_refs.py`.
 
-### 3.16 Error analysis: what kind of mistakes each method makes (100 test photos, blind labels)
+### 3.16 Error analysis: what kind of mistakes each method makes (100 test photos, blind labels): OLD labels, previous translator
+
+*Approach A here is the previous translator (OPUS-MT). All 300 captions were labelled again with the new A captions: see 3.21.*
 
 **Setup.**
 - Sample: 100 random test photos (seed 0, `scripts/make_eval_sample.py`). Each photo has the final captions of A, B and C100, shuffled under neutral ids. The key is kept in a separate file.
@@ -530,7 +543,7 @@ Files: `results/test_scores_rev_vs_mt.csv`, script `scripts/score_mt_refs.py`.
 
 | Method | Hallucinated object | Wrong action | Wrong attribute | Grammar (strict) | Grammar (lenient) | Dialect / foreign | Any visual error | Any error |
 |---|---|---|---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | 1% (0-3) | 4% (1-8) | 3% (0-6) | 41% (31-51) | 38% (28-48) | 3% (0-7) | 8% (3-14) | 49% (40-59) |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 1% (0-3) | 4% (1-8) | 3% (0-6) | 41% (31-51) | 38% (28-48) | 3% (0-7) | 8% (3-14) | 49% (40-59) |
 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 10% (5-16) | 8% (3-14) | 4% (1-8) | 21% (13-29) | 19% (11-27) | 6% (2-11) | 19% (11-27) | 36% (27-45) |
 | C: LoRA fine-tuning (100% of data) | 1% (0-3) | 3% (0-7) | 0% (0-0) | 15% (8-23) | 2% (0-5) | 2% (0-6) | 3% (0-7) | 18% (11-26) |
 
@@ -589,7 +602,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
 | Method | BLEU-4 | CIDEr | BERTScore | Avg words | Non-Arabic |
 |---|---|---|---|---|---|
-| A: Translate (English caption, then OPUS-MT) | 0.127 | 0.613 (0.613) | 0.762 | 7.0 | 10 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 0.127 | 0.613 (0.613) | 0.762 | 7.0 | 10 |
 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.123 | 0.571 (0.458) | 0.777 | 6.8 | 40 |
 | B: Zero-shot Arabic (AIN-7B) | 0.105 | 0.486 (0.452) | 0.743 | 10.2 | 6 |
 
@@ -652,6 +665,68 @@ Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv
 - Prompt: the model's own chat template, source `en`, target `ar`. The template lists `ar` and 27 country codes (`ar-EG`, `ar-SA`, ...), all named only "Arabic". We use `ar` because it is not tied to a country. The template has no code that says "Modern Standard Arabic", so this is our choice, not a guarantee.
 - Greedy decoding, at most 128 new tokens, batch size 16, first line kept (same clean-up as the other translators).
 - The check found nothing to fix: no empty, cut-off or badly formatted output (longest answer 25 tokens).
+
+**Dev results** (OPUS-MT was first reproduced from the saved files: CIDEr 0.615, BERTScore 0.761, exact match):
+
+| Method | Photos | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | dev, 1,000 | 0.471 | 0.308 | 0.195 | 0.119 | 0.436 | 0.618 | 0.763 | 7.9 | 1/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | dev, 1,000 | 0.472 | 0.314 | 0.202 | 0.127 | 0.421 | 0.615 | 0.761 | 7.0 | 9/1000 |
+| A: Translate (English caption, then TranslateGemma 12B) | dev, last 900 | 0.474 | 0.312 | 0.197 | 0.121 | 0.439 | 0.628 | 0.763 | 7.9 | 1/900 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | dev, last 900 | 0.476 | 0.317 | 0.205 | 0.129 | 0.423 | 0.622 | 0.761 | 7.0 | 8/900 |
+| Translate (NLLB-200 1.3B) | dev, last 900 | 0.433 | 0.282 | 0.176 | 0.104 | 0.387 | 0.548 | 0.765 | 7.0 | 1/900 |
+| Translate (Qwen3-VL-4B, text only) | dev, last 900 | 0.446 | 0.282 | 0.167 | 0.098 | 0.400 | 0.489 | 0.733 | 7.2 | 62/900 |
+
+- On dev, new and previous translator are tied: CIDEr +0.003 (-0.030 to +0.036), not clear; BERTScore +0.002 (-0.002 to +0.007), not clear.
+- On the 900 photos, TranslateGemma is clearly above NLLB on CIDEr (+0.080 (+0.041 to +0.115)) and tied on BERTScore (-0.002 (-0.006 to +0.002), not clear).
+
+**Test results** (run once; Rev, 5 references; the main result):
+
+| Method | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 0.465 | 0.303 | 0.190 | 0.120 | 0.434 | 0.591 | 0.765 | 7.9 | 1/1000 |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 0.477 | 0.312 | 0.198 | 0.127 | 0.422 | 0.613 | 0.762 | 7.0 | 10/1000 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.504 | 0.331 | 0.203 | 0.123 | 0.449 | 0.571 | 0.777 | 6.8 | 40/1000 |
+| B: Zero-shot Arabic (AIN-7B) | 0.424 | 0.278 | 0.172 | 0.105 | 0.424 | 0.486 | 0.743 | 10.2 | 6/1000 |
+| C: LoRA fine-tuning (25% of data) | 0.715 | 0.574 | 0.446 | 0.339 | 0.606 | 1.248 | 0.847 | 5.6 | 0/1000 |
+| C: LoRA fine-tuning (50% of data) | 0.735 | 0.596 | 0.467 | 0.358 | 0.619 | 1.315 | 0.853 | 5.5 | 0/1000 |
+| C: LoRA fine-tuning (100% of data) | 0.754 | 0.624 | 0.499 | 0.390 | 0.630 | 1.398 | 0.859 | 5.5 | 2/1000 |
+
+| New A minus ... (test) | CIDEr, Rev | BERTScore, Rev | CIDEr, MT refs | BERTScore, MT refs |
+|---|---|---|---|---|
+| A (previous translator): Translate (English caption, then OPUS-MT) | -0.023 (-0.058 to +0.013), not clear | +0.003 (-0.001 to +0.007), not clear | -0.060 (-0.097 to -0.025) | +0.000 (-0.004 to +0.004), not clear |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | +0.019 (-0.024 to +0.063), not clear | -0.012 (-0.017 to -0.006) | +0.095 (+0.052 to +0.134) | -0.000 (-0.005 to +0.005), not clear |
+| B: Zero-shot Arabic (AIN-7B) | +0.105 (+0.069 to +0.142) | +0.022 (+0.017 to +0.027) | +0.101 (+0.065 to +0.137) | +0.021 (+0.016 to +0.026) |
+| C: LoRA fine-tuning (25% of data) | -0.658 (-0.721 to -0.592) | -0.083 (-0.088 to -0.076) | -0.208 (-0.262 to -0.149) | -0.038 (-0.044 to -0.032) |
+| C: LoRA fine-tuning (50% of data) | -0.724 (-0.789 to -0.661) | -0.088 (-0.094 to -0.082) | -0.225 (-0.276 to -0.173) | -0.041 (-0.046 to -0.035) |
+| C: LoRA fine-tuning (100% of data) | -0.807 (-0.875 to -0.743) | -0.094 (-0.100 to -0.088) | -0.283 (-0.333 to -0.230) | -0.044 (-0.049 to -0.038) |
+
+- **The new translator does not improve the scores.** On Rev it is tied with OPUS-MT on CIDEr and BERTScore. The point values disagree: CIDEr, BLEU-1 and BLEU-4 are lower, BERTScore and ROUGE-L are higher.
+- **Against the MT references it is clearly worse on CIDEr** (-0.060 (-0.097 to -0.025)) and tied on BERTScore. We expected the opposite bias (both the MT references and TranslateGemma come from Google), but no advantage is visible.
+- **A and B still have no overall winner.** On Rev, CIDEr does not separate them (+0.019 (-0.024 to +0.063), not clear), while BERTScore clearly favours B (-0.012 (-0.017 to -0.006)). On MT references A is clearly higher on CIDEr and tied on BERTScore.
+- **C is still far ahead of A.** C100 minus A: +0.807 (+0.743 to +0.875) CIDEr on Rev, +0.283 (+0.230 to +0.333) on MT references.
+- **"A loses nothing on MT references" is no longer true.** New A goes from 0.591 (Rev) to 0.553 (MT). It still drops less than B and C.
+- **Likely reason for the lower word-overlap scores: longer, fuller sentences.** New A writes 7.9 words per caption against 7.0 (Rev references: about 6). It spells things out: "يرتدي" (wears) and its forms appear in 444 captions against 124 before, and "اللون" (the colour) in 66 against 18. Longer captions share a smaller part of their words with the short references. We did not test this explanation separately.
+- Only 1 of its 1,000 test captions contains non-Arabic letters (OPUS-MT: 10).
+
+**Fair comparison with the human row** (extra check; `compare_test.py --human-check`). The human row scores caption 0 against references 1-4, but models were scored against all 5. Here every method is scored against references 1-4 only:
+
+| Method | CIDEr | BERTScore | CIDEr minus human | BERTScore minus human |
+|---|---|---|---|---|
+| Human (caption 0) | 1.133 | 0.819 |  |  |
+| A: Translate (English caption, then TranslateGemma 12B) | 0.585 | 0.756 | -0.548 (-0.605 to -0.483) | -0.063 (-0.069 to -0.057) |
+| A (previous translator): Translate (English caption, then OPUS-MT) | 0.616 | 0.754 | -0.517 (-0.577 to -0.451) | -0.065 (-0.072 to -0.058) |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.573 | 0.770 | -0.560 (-0.621 to -0.502) | -0.049 (-0.055 to -0.043) |
+| B: Zero-shot Arabic (AIN-7B) | 0.477 | 0.734 | -0.656 (-0.712 to -0.601) | -0.086 (-0.091 to -0.080) |
+| C: LoRA fine-tuning (25% of data) | 1.284 | 0.839 | +0.151 (+0.079 to +0.229) | +0.020 (+0.013 to +0.027) |
+| C: LoRA fine-tuning (50% of data) | 1.350 | 0.845 | +0.217 (+0.140 to +0.294) | +0.025 (+0.019 to +0.032) |
+| C: LoRA fine-tuning (100% of data) | 1.436 | 0.850 | +0.303 (+0.225 to +0.382) | +0.031 (+0.025 to +0.037) |
+
+- All three C models stay clearly above the human row, so the different number of references was not the reason. A and B stay clearly below it.
+- With 4 references, C's CIDEr goes **up** slightly (C100 1.398 to 1.436), not down. CIDEr averages over the references and re-weights words for each reference set, so fewer references do not always mean lower CIDEr. BLEU, ROUGE-L and BERTScore do go down.
+- This still does not mean C writes better captions than people: it has learned the style of these references.
+
+**Error labels for the new captions:** in progress.
 
 ## 4. Limits to mention in the report
 

@@ -1,12 +1,14 @@
 """Analyse the human-evaluation answers copied from the rating page.
 
-On each of 100 test photos, raters answered three questions by picking one of the three
-captions (shown in random order, method hidden) or "same":
+On each of 100 test photos, raters pick one of the three captions (shown in random order,
+method hidden) or "same". The current page asks one question:
+  best      - which caption is the best for this photo?
+The old page asked three questions, and files from it still work:
   accurate  - which caption matches the photo best?
   arabic    - which caption has the best, most natural Arabic?
   relevant  - which caption mentions the most important things in the photo?
 Input CSV columns (from "Copy all" or "Copy my answers"):
-  rater,photo_no,accurate,arabic,relevant,saved_at     (answers are item ids like 017-2, or "same")
+  rater,photo_no,best,saved_at     (old page: accurate,arabic,relevant instead of best; answers are item ids like 017-2, or "same")
 The hidden key (results/eval_sample_v2/key.csv) maps item ids to methods.
 Answers from the old page (A captions by OPUS-MT) are in human_eval/answers_old_version/: analyse those
 with --a-name "A (previous translator): Translate (English caption, then OPUS-MT)" and never mix the two.
@@ -20,7 +22,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-QS = {"accurate": "Matches the photo best", "arabic": "Best Arabic", "relevant": "Mentions the most important things"}
+QS = {"best": "Best caption overall", "accurate": "Matches the photo best", "arabic": "Best Arabic", "relevant": "Mentions the most important things"}
 NAMES = {"A": "A: Translate (English caption, then TranslateGemma 12B)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
          "C100": "C: LoRA fine-tuning (100% of data)",
@@ -61,9 +63,12 @@ def main():
     NAMES["A"] = a.a_name
 
     d = pd.concat([pd.read_csv(f, dtype=str) for f in a.csv]).drop_duplicates(["rater", "photo_no"], keep="last")
+    qs = {q: label for q, label in QS.items() if q in d.columns}  # one question (new page) or three (old page)
+    if not qs or ("best" in qs and len(qs) > 1):
+        raise SystemExit("Give files from one page version only: 'best', or accurate/arabic/relevant.")
     key = pd.read_csv(a.key, dtype=str).set_index("item_id")["method"].to_dict()
     key["same"] = "same"
-    for q in QS:
+    for q in qs:
         d[q] = d[q].map(lambda v: key.get(v) if isinstance(v, str) and v else np.nan)
     print(f"Raters: {d.groupby('rater').photo_no.nunique().to_dict()} (photos answered)")
 
@@ -75,7 +80,7 @@ def main():
     rows = []
     for m in NAMES:
         row = {"Method": NAMES[m]}
-        for q, label in QS.items():
+        for q, label in qs.items():
             # per photo: how many answers picked m, and how many answers there were
             g = d.dropna(subset=[q]).groupby("photo_no")[q]
             hit = g.apply(lambda s: (s == m).sum()).reindex(photos, fill_value=0).values
@@ -89,7 +94,7 @@ def main():
     print(res.to_string(index=False))
 
     ag = []
-    for q, label in QS.items():
+    for q, label in qs.items():
         units = [g[q].dropna().tolist() for _, g in d.groupby("photo_no")]
         ag.append({"question": label, "Krippendorff alpha": round(kripp_alpha_nominal(units), 3),
                    "% pairwise agreement": round(100 * pct_agree(units), 1)})

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أي وصف أفضل؟</title>
-<meta name="claude:search" content="A simple survey for comparing Arabic photo captions. Each of 100 photos is shown with three Arabic captions in random order, and the rater answers the same three questions by tapping a caption number: which matches the photo best, which has the best Arabic, and which they would choose. Progress is saved and shown as a strip of numbered photos. A human evaluation or annotation form.">
+<meta name="claude:search" content="A simple survey for comparing Arabic photo captions. Each of 100 photos is shown with three Arabic captions in random order, and the rater answers one question by tapping a caption number: which caption is the best for this photo. Progress is saved and shown as a strip of numbered photos. A human evaluation or annotation form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -59,13 +59,13 @@ table{border-collapse:collapse;margin:8px 0}td,th{padding:4px 12px;border-bottom
 </head>
 <body>
 <header><div class="bar">
-  <h1>أي وصف أفضل؟<small>١٠٠ صورة، ٣ أسئلة لكل صورة</small></h1>
+  <h1>أي وصف أفضل؟<small>١٠٠ صورة، سؤال واحد لكل صورة</small></h1>
   <label>رمزك <input id="code" maxlength="20" autocomplete="off" placeholder="١"></label>
   <div class="prog"><span id="progtxt">0 / 100</span><span class="meter"><i id="meter"></i></span></div>
 </div></header>
 <main>
   <p id="status" class="note" hidden></p>
-  <p class="help">انظر إلى الصورة واقرأ الأوصاف الثلاثة، ثم أجب عن الأسئلة الثلاثة باختيار رقم الوصف. لا توجد إجابة صحيحة أو خاطئة؛ اختر «متساوية» إذا لم تجد فرقًا. تُحفظ إجاباتك تلقائيًا، ويمكنك التوقف والعودة لاحقًا.</p>
+  <p class="help">انظر إلى الصورة واقرأ الأوصاف الثلاثة، ثم اختر رقم أفضل وصف. فكّر في ثلاثة أمور: هل يطابق الصورة؟ هل عربيته سليمة وطبيعية؟ هل يذكر أهم ما فيها؟ لا توجد إجابة صحيحة أو خاطئة؛ اختر «متساوية» إذا لم تجد فرقًا. تُحفظ إجاباتك تلقائيًا، ويمكنك التوقف والعودة لاحقًا.</p>
 
   <section id="rate">
     <div class="photo"><img id="img" alt="الصورة"><p id="pno"></p></div>
@@ -99,11 +99,9 @@ table{border-collapse:collapse;margin:8px 0}td,th{padding:4px 12px;border-bottom
 {
 const PHOTOS = /*PHOTOS*/[];
 const QS = [
-  ["accurate", "أي وصف يطابق الصورة أكثر؟"],
-  ["arabic", "أي وصف عربيته أفضل وأكثر طبيعية؟"],
-  ["relevant", "أي وصف يذكر أهم ما في الصورة؟"],
+  ["best", "ما أفضل وصف لهذه الصورة؟"],
 ];
-// v4: Approach A captions now come from TranslateGemma. New browser key and new collection, so old answers cannot mix in.
+// v4: the captions changed. New browser key and new collection, so old answers cannot mix in.
 const KEY = "arcap-human-eval-v4", COL = "answers_v4";
 const $ = id => document.getElementById(id);
 let cur = 0, code = "", ans = {}, db = null, uid = null, shared = false;
@@ -131,7 +129,7 @@ function show(i) {
   $("pno").textContent = `الصورة ${cur + 1} من ${PHOTOS.length}`;
   $("caps").innerHTML = p.caps.map((c, j) => `<li><b>${j + 1}</b><span></span></li>`).join("");
   p.caps.forEach((c, j) => { $("caps").children[j].querySelector("span").textContent = c.t; });
-  $("qs").innerHTML = QS.map(([k, ar], n) => `<div class="q" data-k="${k}"><p>${n + 1}. ${ar}</p><div class="opts">`
+  $("qs").innerHTML = QS.map(([k, ar], n) => `<div class="q" data-k="${k}"><p>${QS.length > 1 ? n + 1 + ". " : ""}${ar}</p><div class="opts">`
     + p.caps.map((c, j) => `<button data-v="${c.id}" aria-pressed="false">${j + 1}</button>`).join("")
     + `<button class="same" data-v="same" aria-pressed="false">متساوية</button></div></div>`).join("");
   paint();
@@ -240,7 +238,7 @@ $("next").onclick = () => {
   if (cur === PHOTOS.length - 1) {
     const f = PHOTOS.findIndex(p => !full(p));
     if (f < 0) { say("انتهيت من جميع الصور، شكرًا لك!"); return; }
-    say(`الصورة ${f + 1} فيها أسئلة لم تُجب بعد.`); show(f); return;
+    say(`الصورة ${f + 1} لم تُجب عنها بعد.`); show(f); return;
   }
   show(cur + 1); scrollTo({ top: 0 });
 };

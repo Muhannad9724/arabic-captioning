@@ -582,7 +582,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
 - **Same 100 test photos and the same blind captions as 3.16**, so the AI labels can be compared with people's judgements.
 - **Rating page:** a Claude artifact, "Arabic caption check", with the photos inside the page. It shows one photo at a time with its three captions in random order. Raters never see which method wrote which caption.
-- **Three questions per photo.** The user asked for no scoring, and the same few questions for every photo. A first version with 4 yes/no questions for each caption (13 answers per photo) was too heavy. The rater answers each question by picking a caption number, or "about the same":
+- **Three questions per photo (first page; one question since 2026-12-30, see below).** The user asked for no scoring, and the same few questions for every photo. A first version with 4 yes/no questions for each caption (13 answers per photo) was too heavy. The rater answers each question by picking a caption number, or "about the same":
   1. Which caption matches the photo best? (visual accuracy)
   2. Which caption has the best, most natural Arabic? (fluency)
   3. Which caption mentions the most important things in the photo? (relevance)
@@ -596,6 +596,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - **New page version (2026-12-30):** `human_eval/build_site.py` now uses `results/eval_sample_v2/` (new A captions). The storage moved to v4 (new browser key, new collection `answers_v4`), so old answers cannot mix in. Built, not published yet.
 - **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
 - **First result (one rater, old page, A = OPUS-MT captions):** C was picked on 62% / 63% / 62% of photos (accuracy / Arabic / relevance), B on 20% / 19% / 20%, the previous A on 13% each, "about the same" on 5% each. C's range (53-72%) does not overlap with the others. This is one person's preference and says nothing about the new A. It is in the report, section 8, marked as preliminary.
+- **One question per photo (changed 2026-12-30, before the new page was published):** "What is the best caption for this photo?" (`best`). A short hint asks raters to think about the match with the photo, correct and natural Arabic, and the most important things. Why: it is quicker, and the first rater gave the same answer to all three questions on 99 of 100 photos. The cost: the new answers give one overall preference and cannot show accuracy, fluency and relevance separately. The first rater's three-question answers stay as they are; `human_eval/analyze.py` reads both kinds of file, but not mixed together.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 

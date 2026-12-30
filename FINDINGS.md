@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Still to do: the human evaluation, on a new page with the new captions.
+**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Human evaluation with the new captions: one rater so far (the project author), see 3.17; more raters needed.
 
 **Status (2026-12-17, older):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
 
@@ -576,7 +576,7 @@ Paired differences on the same photos (percentage points, 95% interval):
 
 Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, labels_final with the judge's notes), `results/error_analysis_labels.csv`, `results/error_analysis_auto.csv`, script `scripts/error_analysis.py`.
 
-### 3.17 Human evaluation: setup (results pending)
+### 3.17 Human evaluation: setup and first results (more raters needed)
 
 *Updated on 2026-12-30: see the last two points for the new page version.*
 
@@ -597,6 +597,19 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
 - **First result (one rater, old page, A = OPUS-MT captions):** C was picked on 62% / 63% / 62% of photos (accuracy / Arabic / relevance), B on 20% / 19% / 20%, the previous A on 13% each, "about the same" on 5% each. C's range (53-72%) does not overlap with the others. This is one person's preference and says nothing about the new A. It is in the report, section 8, marked as preliminary.
 - **One question per photo (changed 2026-12-30, before the new page went live):** "What is the best caption for this photo?" (`best`). A short hint asks raters to think about the match with the photo, correct and natural Arabic, and the most important things. Why: it is quicker, and the first rater gave the same answer to all three questions on 99 of 100 photos. The cost: the new answers give one overall preference and cannot show accuracy, fluency and relevance separately. The first rater's three-question answers stay as they are; `human_eval/analyze.py` reads both kinds of file, but not mixed together.
+- **First result with the new A captions (rater M, the project author, 100 photos, 2026-12-30, blind):**
+
+  | Method | Picked as best (95% range) |
+  |---|---|
+  | A: Translate (English caption, then TranslateGemma 12B) | 47% (38-57) |
+  | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 21% (14-29) |
+  | C: LoRA fine-tuning (100% of data) | 30% (22-39) |
+  | About the same | 2% (0-5) |
+
+  - A minus B: +26 points (11 to 41), clear. A minus C: +17 (0 to 34), touches zero, so **not clear**. C minus B: +9 (-5 to 22), not clear.
+  - This goes against the metrics, where C is far ahead of A (CIDEr 1.398 against 0.591), but fits the error labels, where A and C are close.
+  - **Do not compare directly with the first rater** (C 62%, previous A 13%): the person and A's captions both changed. The two people differ even on the same captions: on the 37 photos the owner's account answered on the old page (first question), it picked C on 15 and the previous A on 12; the first rater picked C on 21 and A on 5 of the same photos. On these 37 photos rater M now picks A on 17 and C on 11.
+  - One rater, who knows the project and may recognise a style. Agreement cannot be measured until a second person rates the new captions.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 

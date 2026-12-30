@@ -235,3 +235,9 @@ OPUS-MT rows below are re-scored from the saved files; they match the earlier re
 | 2026-12-30 | A: Translate (English caption, then TranslateGemma 12B) | 1% | 4% | 6% | 15% / 9% | 0% | 11% | 23% | Grammar far better than with OPUS-MT (41% / 38%). |
 | 2026-12-30 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 9% | 16% | 6% | 24% / 22% | 5% | 27% | 43% | Same captions as before; these labellers were stricter on actions. |
 | 2026-12-30 | C: LoRA fine-tuning (100% of data) | 1% | 3% | 0% | 15% / 2% | 2% | 3% | 19% | Clearly fewer visual errors than A; any error not clearly different from A. |
+
+### Human evaluation (one question per photo, 100 test photos, blind)
+
+| Date | Rater | A: Translate (TranslateGemma 12B) | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | C: LoRA fine-tuning (100% of data) | About the same | Note |
+|---|---|---|---|---|---|---|
+| 2026-12-30 | M (project author) | 47% (38-57) | 21% (14-29) | 30% (22-39) | 2% (0-5) | A clearly above B; A against C not clear (+17 points, 0 to 34). One rater only. |

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher caption check</title>
+<meta name="claude:search" content="A checking page with 30 training photos, each with a new Arabic caption written by Gemma 4 31B and one caption from the current training data. The reader taps captions that have a problem and copies the list of numbers. Photo grid, review sheet.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141517);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5d61,#a9acb1);--line:light-dark(#d9dbde,#34363a);--hit:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,"Segoe UI",Tahoma,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:24px 16px}h1{font-size:34px;line-height:1.1;margin:0 0 8px}header p{max-width:65ch;margin:0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:32px 24px;padding-bottom:110px}
+img{width:100%;height:280px;object-fit:contain;background:light-dark(#eceef0,#222428);display:block}
+.new{font-size:21px;line-height:1.7;margin:10px 0 6px}.old{color:var(--soft);margin:0 0 10px}
+button{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;color:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--hit);border-color:var(--hit);color:#111}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+</style></head><body>
+<header><h1>Are these new Arabic captions good enough?</h1>
+<p>Gemma 4 31B wrote the large caption for each photo. The small one is from our current training data. Press the button only if the large caption is wrong or its Arabic is bad, then copy the list and send it in the chat.</p></header>
+<main id="m"></main>
+<footer><span id="s" aria-live="polite"></span><button id="c">Copy list</button></footer>
+<script>{
+const D=/*ITEMS*/[],K='teacher-check-p2',m=document.getElementById('m'),s=document.getElementById('s'),c=document.getElementById('c');
+let bad=new Set();try{bad=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch{}
+const text=()=>bad.size?'Problems: '+[...bad].sort((a,b)=>a-b).join(', '):'No problems marked';
+D.forEach((d,i)=>{const n=i+1,a=document.createElement('article');
+a.innerHTML='<img loading="lazy"><p class="new" dir="rtl" lang="ar"></p><p class="old" dir="rtl" lang="ar"></p><button></button>';
+const [g,x,o,b]=a.children;g.src=d.img;g.alt='Photo '+n;x.textContent=d.cap;o.textContent=d.old;
+const show=()=>{b.setAttribute('aria-pressed',bad.has(n));b.textContent=n+(bad.has(n)?': problem marked':': mark a problem')};
+b.onclick=()=>{bad.has(n)?bad.delete(n):bad.add(n);try{localStorage.setItem(K,JSON.stringify([...bad]))}catch{}show();s.textContent=text()};
+show();m.append(a)});s.textContent=text();
+c.onclick=async()=>{try{await navigator.clipboard.writeText(text());c.textContent='Copied'}catch{c.textContent='Copy failed: type the numbers'}setTimeout(()=>c.textContent='Copy list',2000)};
+}</script></body></html>

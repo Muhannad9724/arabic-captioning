@@ -27,11 +27,14 @@ URL = "https://bedrock-mantle.{region}.api.aws/openai/v1/chat/completions"   # t
 PRICE_IN, PRICE_OUT = 0.14, 0.40           # USD per 1M tokens, AWS price page (us-east-1), 2026-12-30
 IMAGES = Path("data/images/Flicker8k_Dataset")
 SPLITS = Path("data/raw")
+# Second version. The first one had the example "يرتدي قميصًا أحمر", and 23 of 30 trial captions then described clothes.
 PROMPT = (
     "اكتب جملة واحدة بالعربية الفصحى تصف هذه الصورة، من 8 إلى 12 كلمة.\n"
-    "اذكر من أو ما في الصورة، وماذا يفعل، وأين، مع أهم التفاصيل الواضحة مثل الألوان أو الملابس أو العدد.\n"
-    "لا تذكر إلا ما تراه بوضوح، ولا تخمّن.\n"
-    "اكتب بلغة طبيعية كما يكتب العربي، والتزم بقواعد النحو، ومنها تنوين النصب (مثل: يرتدي قميصًا أحمر).\n"
+    "ابدأ بأهم ما في الصورة: من أو ما فيها، وماذا يفعل، وأين.\n"
+    "ثم أضف تفصيلًا واحدًا أو اثنين مما يظهر فعلًا ويميّز المشهد. لا تذكر الملابس أو ألوانها إلا إذا كانت لافتة أو مهمة في الصورة.\n"
+    "لا تذكر عددًا إلا إذا كان واضحًا تمامًا. لا تذكر إلا ما تراه بوضوح، ولا تخمّن.\n"
+    "اكتب وصفًا محايدًا بلا مشاعر ولا مبالغة ولا عبارات إنشائية.\n"
+    "اكتب بلغة طبيعية كما يكتب العربي، والتزم بقواعد النحو والإملاء، ومنها كتابة تنوين النصب.\n"
     "لا تشكّل الكلمات تشكيلًا كاملًا. اكتب الجملة فقط."
 )
 FIELDS = ["image", "caption", "stop", "tokens_in", "tokens_out"]
@@ -131,7 +134,7 @@ def run(client, todo, out, spent, max_usd, workers, effort):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int, default=None, help="only the first N photos of the fixed order")
-    p.add_argument("--out", default="results/teacher_gemma4_31b_train.csv")
+    p.add_argument("--out", default="results/teacher_gemma4_31b_prompt2_train.csv")
     p.add_argument("--max-usd", type=float, default=1.0, help="stop when this much is spent (all runs of this file together)")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--effort", default="low", help="how long the teacher thinks before answering")

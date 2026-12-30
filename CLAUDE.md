@@ -10,7 +10,7 @@ Translator for A: google/translategemma-12b-it (since 2026-12-30, bfloat16, gree
 results were known; OPUS-MT files and scores are kept as "A (previous translator)". See FINDINGS.md 3.21.
 
 Human evaluation: rating page asks one question per photo (best of A, B, C100; 100 test photos). Only answers in human_eval/answers/ count;
-human_eval/answers_old_version/ (OPUS-MT captions) is kept as a record and not used. More raters are still to come. See FINDINGS.md 3.17.
+human_eval/answers_old_version/ (OPUS-MT captions) is kept as a record and not used. Two raters done (M = project author, R2): A 50%, C 27%, B 21%. See FINDINGS.md 3.17.
 
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),

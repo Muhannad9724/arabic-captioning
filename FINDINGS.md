@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Human evaluation with the new captions: one rater so far (the project author), see 3.17; more raters needed.
+**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Human evaluation: two raters clearly prefer A (50%) to C (27%), the opposite of the metrics, see 3.17; more raters would help.
 
 **Status (2026-12-17, older):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
 
@@ -576,7 +576,7 @@ Paired differences on the same photos (percentage points, 95% interval):
 
 Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, labels_final with the judge's notes), `results/error_analysis_labels.csv`, `results/error_analysis_auto.csv`, script `scripts/error_analysis.py`.
 
-### 3.17 Human evaluation: setup and first results (more raters needed)
+### 3.17 Human evaluation: two raters prefer translation (A), against the metrics
 
 *Updated on 2026-12-30: the page now shows the new A captions and asks one question per photo. The first result is at the end of this section.*
 
@@ -608,7 +608,20 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 
   - A minus B: +26 points (11 to 41), clear. A minus C: +17 (0 to 34), touches zero, so **not clear**. C minus B: +9 (-5 to 22), not clear.
   - This goes against the metrics, where C is far ahead of A (CIDEr 1.398 against 0.591), but fits the error labels, where A and C are close.
-  - One rater, who knows the project and may recognise a style. Agreement cannot be measured until a second person rates the new captions.
+  - One rater, who knows the project and may recognise a style.
+- **Two raters (R2 added 2026-12-30; R2 is the person who had also rated the old page):**
+
+  | Method | Rater M | Rater R2 | Both (95% range) |
+  |---|---|---|---|
+  | A: Translate (English caption, then TranslateGemma 12B) | 47% | 52% | 50% (42-57) |
+  | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 21% | 21% | 21% (15-28) |
+  | C: LoRA fine-tuning (100% of data) | 30% | 24% | 27% (20-35) |
+  | About the same | 2% | 3% | 2% (0-6) |
+
+  - Both together (`scripts/human_eval_pairs.py`): A minus C +22.5 points (8.5 to 36.5), **clear**; A minus B +28.5 (15.5 to 41), clear; C minus B +6 (-5.5 to 17.5), not clear. R2 alone: A minus C +28 (12 to 44), clear.
+  - Agreement: same answer on 64 of 100 photos, Krippendorff's alpha 0.44 (moderate).
+  - **People and metrics disagree:** CIDEr and BERTScore put C far ahead of A. Possible reason (not tested): A says more. Mean words on these photos: A 8.2, B 6.8, C 5.6. On the 62 photos where the AI labels found no error in A or C, M picked A 31 and C 16, R2 picked A 36 and C 9.
+  - **Limits:** two raters only; M is the project author. R2 answered fast: median 3 seconds between answers (M: 11), 51 of 100 under 3 seconds, mostly in groups of ten with pauses of 1.5 to 3 minutes. R2 may have looked at the photos first and entered the answers after; we have not confirmed this. The agreement with M is far above chance, so the answers are not random.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 
@@ -825,5 +838,5 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 
 ## 5. Next steps
 
-1. Finish the human evaluation (3.17): one rater is done (the project author); the first rater of the old page was asked to rate again, and about three raters are planned. Then measure their agreement.
+1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
 2. A native speaker should spot-check 15 to 20 of the AI error labels (3.21).

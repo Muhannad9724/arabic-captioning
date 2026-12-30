@@ -26,17 +26,17 @@ BERTScore 0.762. We changed it after its test results were known, because our er
 A's main weakness. The scores are a tie, but captions with a grammar error fell from 41% to 15% (100 test photos, blind AI labels).
 With 12B extra parameters, A is now a much larger system than B and C. Details and limits: `FINDINGS.md`, section 3.21.
 
-**What a person preferred (preliminary).** On 100 test photos, one rater picked the best of three captions without seeing the method:
+**What people preferred.** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
 | Method | Picked as best (95% range over photos) |
 |---|---|
-| A: Translate (English caption, then TranslateGemma 12B) | 47% (38-57) |
-| B: Zero-shot Arabic (direct) | 21% (14-29) |
-| C: LoRA fine-tuning (100% of data) | 30% (22-39) |
-| About the same | 2% (0-5) |
+| A: Translate (English caption, then TranslateGemma 12B) | 50% (42-57) |
+| B: Zero-shot Arabic (direct) | 21% (15-28) |
+| C: LoRA fine-tuning (100% of data) | 27% (20-35) |
+| About the same | 2% (0-6) |
 
-A was picked clearly more often than B; the difference between A and C is not clear (17 points, range 0 to 34). The rater is the project
-author, so more raters are needed. In the blind error check, 23% of A's captions had an error, 43% of B's and 19% of C's.
+A was picked clearly more often than C (22.5 points, 95% range 8.5 to 36.5) and B, the opposite of the CIDEr ranking. The raters agreed on
+64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check, 23% of A's captions had an error, 43% of B's and 19% of C's.
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
@@ -145,7 +145,8 @@ python scripts/make_eval_sample.py   # 100 random test photos, captions of A, B,
 python scripts/error_analysis.py     # error rates per method from the blind labels + automatic checks
 python human_eval/build_site.py      # rating page with the photos inside (built page is not committed)
 python scripts/count_case_endings.py # missing or wrong case endings per method
-python human_eval/analyze.py answers.csv   # how often each method is picked, Krippendorff's alpha
+python human_eval/analyze.py human_eval/answers/rater_*.csv --out human_eval/answers/summary_2raters.csv   # picks per method, Krippendorff's alpha
+python scripts/human_eval_pairs.py human_eval/answers/rater_*.csv   # differences between methods with 95% ranges
 ```
 
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.

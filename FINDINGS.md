@@ -595,6 +595,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - Plan: about 3 native Arabic speakers, each answering all 100 photos.
 - **New page version (2026-12-30):** `human_eval/build_site.py` now uses `results/eval_sample_v2/` (new A captions). The storage moved to v4 (new browser key, new collection `answers_v4`), so old answers cannot mix in. Built, not published yet.
 - **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
+- **First result (one rater, old page, A = OPUS-MT captions):** C was picked on 62% / 63% / 62% of photos (accuracy / Arabic / relevance), B on 20% / 19% / 20%, the previous A on 13% each, "about the same" on 5% each. C's range (53-72%) does not overlap with the others. This is one person's preference and says nothing about the new A. It is in the report, section 8, marked as preliminary.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 

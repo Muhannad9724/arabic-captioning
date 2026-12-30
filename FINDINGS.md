@@ -637,6 +637,16 @@ Files: `scripts/run_resolution_ablation.sh`, `results/dev1000_res_{B,C25}_{low,m
 
 Files: `scripts/run_beam_ablation.sh`, `results/dev1000_beam_{B,C25}_{b3,b5}.csv`, `results/ablation_beam_{B,C25}.txt`, `results/ablation_beam_run.log`.
 
+### 3.21 Change of translator for Approach A: TranslateGemma 12B replaces OPUS-MT
+
+**Decision, written on 2026-12-30 before any TranslateGemma run:**
+- TranslateGemma 12B (`google/translategemma-12b-it`) is the official Approach A translator from now on, **whatever its scores are**.
+- **Reason:** the error analysis (3.16) found that Approach A's main weakness is translation grammar.
+- **The OPUS-MT test results were already known when this was decided** (test CIDEr 0.613, BERTScore 0.762, and the error labels in 3.16). So this change was not made blind to test, and the report must say so.
+- Unchanged: the English captions (prompt E3), and all captions and scores of Approaches B and C.
+- The OPUS-MT files and scores are kept as "A (previous translator)".
+- Settings are frozen after a 20-caption technical check on dev, before any score is seen. The test set is run once.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.

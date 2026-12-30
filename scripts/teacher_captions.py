@@ -1,16 +1,18 @@
-"""Ask a strong model on Amazon Bedrock (the "teacher") for one Arabic caption per TRAINING photo.
+"""Ask Gemma 4 31B on Amazon Bedrock (the "teacher") for one Arabic caption per TRAINING photo.
 
 The captions are for a new fine-tuning run (FINDINGS.md 5). Only photos from the official train split are used;
 the script stops if a dev or test photo appears. The teacher sees the photo and the prompt, not the file name or old captions.
-Login: the machine's IAM role (no key in the code). Safe to stop and start again: finished photos are skipped.
+Login: the machine's IAM role (no key in the code). It needs the permission bedrock-mantle:CreateInference. Safe to stop and start again: finished photos are skipped.
 
 Usage:
     python scripts/teacher_captions.py --limit 30 --dry-run     # checks only, sends nothing
     python scripts/teacher_captions.py --limit 30 --max-usd 1   # the 30-photo trial
-    python scripts/teacher_captions.py --max-usd 14             # all 6,000 (the trial photos come first)
+    python scripts/teacher_captions.py --max-usd 3              # all 6,000 (the trial photos come first)
 """
 import argparse
+import base64
 import csv
+import json
 import random
 import re
 import time
@@ -20,8 +22,9 @@ from threading import Lock
 
 import pandas as pd
 
-MODEL = "us.openai.gpt-6.1-terra"          # US-only routing
-PRICE_IN, PRICE_OUT = 1.10, 5.50           # USD per 1M tokens, AWS model card, 2026-12-30
+MODEL = "google.gemma-4-31b"               # Apache 2.0 licence
+URL = "https://bedrock-mantle.{region}.api.aws/openai/v1/chat/completions"   # the only AWS address that serves Gemma 4
+PRICE_IN, PRICE_OUT = 0.14, 0.40           # USD per 1M tokens, AWS price page (us-east-1), 2026-12-30
 IMAGES = Path("data/images/Flicker8k_Dataset")
 SPLITS = Path("data/raw")
 PROMPT = (
@@ -46,17 +49,44 @@ def train_photos():
     return photos
 
 
+class Client:
+    """Sends signed requests to the bedrock-mantle address, and tries again when AWS is busy."""
+
+    def __init__(self, region, service="bedrock-mantle", tries=6):
+        import boto3
+        self.url, self.region, self.service, self.tries = URL.format(region=region), region, service, tries
+        self.login = boto3.Session().get_credentials()
+        if self.login is None:
+            raise SystemExit("STOP: this machine has no AWS login. Attach the IAM role first.")
+
+    def send(self, body):
+        import requests
+        from botocore.auth import SigV4Auth
+        from botocore.awsrequest import AWSRequest
+        data = json.dumps(body).encode()
+        for n in range(self.tries):
+            req = AWSRequest("POST", self.url, data=data, headers={"Content-Type": "application/json"})
+            SigV4Auth(self.login.get_frozen_credentials(), self.service, self.region).add_auth(req)
+            r = requests.post(self.url, data=data, headers=dict(req.headers), timeout=120)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code not in (429, 500, 502, 503, 504) or n == self.tries - 1:
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+            time.sleep(2 ** n + random.random())
+
+
 def ask(client, image, effort):
     """One request. Returns a row for the CSV file."""
-    r = client.converse(
-        modelId=MODEL,
-        messages=[{"role": "user", "content": [
-            {"text": PROMPT}, {"image": {"format": "jpeg", "source": {"bytes": (IMAGES / image).read_bytes()}}}]}],
-        inferenceConfig={"maxTokens": 2000},
-        additionalModelRequestFields={"reasoning": {"effort": effort}})
-    text = " ".join(p["text"] for p in r["output"]["message"]["content"] if "text" in p)
-    return {"image": image, "caption": re.sub(r"\s+", " ", text).strip(), "stop": r["stopReason"],
-            "tokens_in": r["usage"]["inputTokens"], "tokens_out": r["usage"]["outputTokens"]}
+    photo = base64.b64encode((IMAGES / image).read_bytes()).decode()
+    r = client.send({
+        "model": MODEL, "max_completion_tokens": 2000, "reasoning_effort": effort,
+        "messages": [{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{photo}"}},
+            {"type": "text", "text": PROMPT}]}]})
+    answer = r["choices"][0]
+    return {"image": image, "caption": re.sub(r"\s+", " ", answer["message"]["content"] or "").strip(),
+            "stop": answer["finish_reason"],
+            "tokens_in": r["usage"]["prompt_tokens"], "tokens_out": r["usage"]["completion_tokens"]}
 
 
 def cost(rows):
@@ -85,7 +115,7 @@ def run(client, todo, out, spent, max_usd, workers, effort):
                 return
             with lock:
                 state["usd"] += cost([row]); state["n"] += 1
-                if row["caption"] and row["stop"] == "end_turn":
+                if row["caption"] and row["stop"] == "stop":
                     w.writerow(row); f.flush()
                 else:
                     state["failed"] += 1
@@ -101,7 +131,7 @@ def run(client, todo, out, spent, max_usd, workers, effort):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int, default=None, help="only the first N photos of the fixed order")
-    p.add_argument("--out", default="results/teacher_gpt61terra_train.csv")
+    p.add_argument("--out", default="results/teacher_gemma4_31b_train.csv")
     p.add_argument("--max-usd", type=float, default=1.0, help="stop when this much is spent (all runs of this file together)")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--effort", default="low", help="how long the teacher thinks before answering")
@@ -121,10 +151,7 @@ def main():
         raise SystemExit("STOP: photo files are missing")
     if a.dry_run:
         return
-    import boto3
-    from botocore.config import Config
-    client = boto3.client("bedrock-runtime", region_name=a.region,
-                          config=Config(retries={"mode": "adaptive", "max_attempts": 8}, read_timeout=120))
+    client = Client(a.region)
     t = time.time()
     s = run(client, todo, out, cost(old), a.max_usd, a.workers, a.effort)
     print(f"Finished: {s['n']} answers, {s['failed']} problems, ${s['usd']:.2f} in total, {time.time() - t:.0f} s. File: {out}")

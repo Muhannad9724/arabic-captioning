@@ -10,6 +10,8 @@ Usage:
 --human-check   extra check, fair to people: every method is scored against references 1-4 only,
                 exactly like the human row (reference 0 against 1-4), which is added as a method.
                 The scores against all 5 references stay the main results.
+--refs mt       score against the machine-translated references instead (default: rev, human-checked)
+--split dev     use the dev photos instead of test; --skip 100 leaves out the first 100 (used to pick prompts)
 --out FILE.csv  also save the scores to FILE.csv and the bootstrap to FILE_bootstrap.csv
 """
 import argparse
@@ -29,12 +31,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help="NAME=path.csv")
     ap.add_argument("--human-check", action="store_true", help="score against references 1-4 only and add the human row")
+    ap.add_argument("--refs", choices=["rev", "mt"], default="rev")
+    ap.add_argument("--split", choices=["test", "dev"], default="test")
+    ap.add_argument("--skip", type=int, default=0, help="leave out the first N photos (sorted by name)")
     ap.add_argument("--out", help="save the tables as CSV (must not exist yet)")
     a = ap.parse_args()
     if a.out and Path(a.out).exists():
         raise SystemExit(f"{a.out} exists already; results are never overwritten")
-    refs = load_references("rev", "test")
-    images = sorted(refs)
+    if a.human_check and a.refs != "rev":
+        raise SystemExit("--human-check needs the human-checked references (rev)")
+    refs = load_references(a.refs, a.split)
+    images = sorted(refs)[a.skip:]
+    refs = {i: refs[i] for i in images}
     systems = {}
     if a.human_check:
         systems["Human (caption 0)"] = {i: refs[i][0] for i in images}
@@ -44,7 +52,7 @@ def main():
         name, path = item.split("=", 1)
         df = pd.read_csv(path, keep_default_na=False)
         if sorted(df.image) != images:
-            raise SystemExit(f"{path}: photos do not match the 1,000 test photos")
+            raise SystemExit(f"{path}: photos do not match the {len(images)} {a.split} photos")
         systems[name] = df.set_index("image").caption.to_dict()
 
     scorer = make_scorer()
@@ -54,7 +62,7 @@ def main():
         b = semantic_scores(scorer, preds, refs)
         cider[name] = cider_per_image(preds, refs)
         bert[name] = np.array([b[i] for i in images])
-        rows.append({"Method": name, "BLEU-1": s["BLEU-1"], "BLEU-4": s["BLEU-4"], "ROUGE-L": s["ROUGE-L"],
+        rows.append({"Method": name, "BLEU-1": s["BLEU-1"], "BLEU-2": s["BLEU-2"], "BLEU-3": s["BLEU-3"], "BLEU-4": s["BLEU-4"], "ROUGE-L": s["ROUGE-L"],
                      "CIDEr": s["CIDEr"], "BERTScore": bert[name].mean(),
                      "avg words": np.mean([len(c.split()) for c in preds.values()]),
                      "non-Arabic": sum(has_non_arabic(c) for c in preds.values())})
@@ -62,7 +70,7 @@ def main():
 
     picks = np.random.default_rng(0).integers(0, len(images), size=(1000, len(images)))
     names = list(systems)
-    print("\nPaired bootstrap (1,000 re-picks of the test photos):")
+    print("\nPaired bootstrap (1,000 re-picks of the photos):")
     tests = []
     for k, x in enumerate(names):
         for y in names[k + 1:]:

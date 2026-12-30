@@ -1,0 +1,13 @@
+method_1,method_2,metric,difference,low,high,clear
+"A: Translate (English caption, then TranslateGemma 12B)","A (previous translator): Translate (English caption, then OPUS-MT)",CIDEr,0.0066,-0.0262,0.041,False
+"A: Translate (English caption, then TranslateGemma 12B)","A (previous translator): Translate (English caption, then OPUS-MT)",BERTScore,0.0023,-0.0019,0.0067,False
+"A: Translate (English caption, then TranslateGemma 12B)",Translate (NLLB-200 1.3B),CIDEr,0.08,0.0408,0.1152,True
+"A: Translate (English caption, then TranslateGemma 12B)",Translate (NLLB-200 1.3B),BERTScore,-0.002,-0.0063,0.002,False
+"A: Translate (English caption, then TranslateGemma 12B)","Translate (Qwen3-VL-4B, text only)",CIDEr,0.1393,0.1063,0.1766,True
+"A: Translate (English caption, then TranslateGemma 12B)","Translate (Qwen3-VL-4B, text only)",BERTScore,0.0305,0.0246,0.0371,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",Translate (NLLB-200 1.3B),CIDEr,0.0734,0.0396,0.1095,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",Translate (NLLB-200 1.3B),BERTScore,-0.0043,-0.008,-0.0008,True
+"A (previous translator): Translate (English caption, then OPUS-MT)","Translate (Qwen3-VL-4B, text only)",CIDEr,0.1326,0.0917,0.1757,True
+"A (previous translator): Translate (English caption, then OPUS-MT)","Translate (Qwen3-VL-4B, text only)",BERTScore,0.0282,0.022,0.0349,True
+Translate (NLLB-200 1.3B),"Translate (Qwen3-VL-4B, text only)",CIDEr,0.0593,0.0196,0.1009,True
+Translate (NLLB-200 1.3B),"Translate (Qwen3-VL-4B, text only)",BERTScore,0.0325,0.0265,0.0393,True

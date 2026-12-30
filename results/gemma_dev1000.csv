@@ -1,0 +1,8 @@
+Method,BLEU-1,BLEU-2,BLEU-3,BLEU-4,ROUGE-L,CIDEr,BERTScore,avg words,non-Arabic
+"A: Translate (English caption, then TranslateGemma 12B)",0.4706,0.3084,0.1946,0.1189,0.4365,0.6183,0.7631,7.901,1
+"A (previous translator): Translate (English caption, then OPUS-MT)",0.4725,0.3141,0.2024,0.1269,0.4211,0.6148,0.7607,6.98,9
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",0.4889,0.3241,0.2062,0.1294,0.4388,0.554,0.7748,6.892,32
+B: Zero-shot Arabic (AIN-7B),0.4332,0.2905,0.1853,0.118,0.4268,0.512,0.7427,10.275,6
+C: LoRA fine-tuning (25% of data),0.7132,0.5776,0.4494,0.3427,0.5954,1.222,0.8433,5.585,4
+C: LoRA fine-tuning (50% of data),0.7259,0.5887,0.4653,0.3624,0.6082,1.2918,0.8481,5.633,1
+C: LoRA fine-tuning (100% of data),0.7486,0.6209,0.4995,0.3954,0.6225,1.3832,0.8536,5.557,3

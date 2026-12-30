@@ -1,0 +1,43 @@
+method_1,method_2,metric,difference,low,high,clear
+"A: Translate (English caption, then TranslateGemma 12B)","A (previous translator): Translate (English caption, then OPUS-MT)",CIDEr,-0.0603,-0.0971,-0.0247,True
+"A: Translate (English caption, then TranslateGemma 12B)","A (previous translator): Translate (English caption, then OPUS-MT)",BERTScore,0.0001,-0.0037,0.0037,False
+"A: Translate (English caption, then TranslateGemma 12B)","B: Zero-shot Arabic (Qwen3-VL-4B, P4)",CIDEr,0.0952,0.0525,0.1339,True
+"A: Translate (English caption, then TranslateGemma 12B)","B: Zero-shot Arabic (Qwen3-VL-4B, P4)",BERTScore,-0.0003,-0.005,0.0048,False
+"A: Translate (English caption, then TranslateGemma 12B)",B: Zero-shot Arabic (AIN-7B),CIDEr,0.1013,0.0649,0.1371,True
+"A: Translate (English caption, then TranslateGemma 12B)",B: Zero-shot Arabic (AIN-7B),BERTScore,0.0208,0.016,0.0256,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (25% of data),CIDEr,-0.2079,-0.262,-0.1491,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (25% of data),BERTScore,-0.038,-0.0436,-0.0323,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (50% of data),CIDEr,-0.2246,-0.2763,-0.1726,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (50% of data),BERTScore,-0.0408,-0.046,-0.0355,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (100% of data),CIDEr,-0.2831,-0.3331,-0.2299,True
+"A: Translate (English caption, then TranslateGemma 12B)",C: LoRA fine-tuning (100% of data),BERTScore,-0.0438,-0.0491,-0.0385,True
+"A (previous translator): Translate (English caption, then OPUS-MT)","B: Zero-shot Arabic (Qwen3-VL-4B, P4)",CIDEr,0.1555,0.1115,0.2007,True
+"A (previous translator): Translate (English caption, then OPUS-MT)","B: Zero-shot Arabic (Qwen3-VL-4B, P4)",BERTScore,-0.0003,-0.0054,0.0051,False
+"A (previous translator): Translate (English caption, then OPUS-MT)",B: Zero-shot Arabic (AIN-7B),CIDEr,0.1616,0.1201,0.2036,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",B: Zero-shot Arabic (AIN-7B),BERTScore,0.0207,0.0152,0.0259,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (25% of data),CIDEr,-0.1476,-0.2067,-0.0864,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (25% of data),BERTScore,-0.0381,-0.0438,-0.0321,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (50% of data),CIDEr,-0.1642,-0.2234,-0.1019,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (50% of data),BERTScore,-0.0409,-0.0468,-0.0344,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (100% of data),CIDEr,-0.2228,-0.2778,-0.1674,True
+"A (previous translator): Translate (English caption, then OPUS-MT)",C: LoRA fine-tuning (100% of data),BERTScore,-0.0439,-0.0498,-0.0379,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",B: Zero-shot Arabic (AIN-7B),CIDEr,0.0061,-0.0297,0.0415,False
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",B: Zero-shot Arabic (AIN-7B),BERTScore,0.0211,0.0161,0.0257,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (25% of data),CIDEr,-0.3031,-0.3552,-0.2497,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (25% of data),BERTScore,-0.0377,-0.0435,-0.032,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (50% of data),CIDEr,-0.3197,-0.3726,-0.2679,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (50% of data),BERTScore,-0.0405,-0.0458,-0.035,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (100% of data),CIDEr,-0.3783,-0.4292,-0.3265,True
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",C: LoRA fine-tuning (100% of data),BERTScore,-0.0436,-0.0492,-0.0379,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (25% of data),CIDEr,-0.3092,-0.3611,-0.2555,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (25% of data),BERTScore,-0.0588,-0.064,-0.0535,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (50% of data),CIDEr,-0.3258,-0.3768,-0.2718,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (50% of data),BERTScore,-0.0616,-0.0665,-0.0563,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (100% of data),CIDEr,-0.3844,-0.4354,-0.3313,True
+B: Zero-shot Arabic (AIN-7B),C: LoRA fine-tuning (100% of data),BERTScore,-0.0646,-0.0697,-0.0596,True
+C: LoRA fine-tuning (25% of data),C: LoRA fine-tuning (50% of data),CIDEr,-0.0167,-0.0562,0.0238,False
+C: LoRA fine-tuning (25% of data),C: LoRA fine-tuning (50% of data),BERTScore,-0.0028,-0.0065,0.0011,False
+C: LoRA fine-tuning (25% of data),C: LoRA fine-tuning (100% of data),CIDEr,-0.0752,-0.1212,-0.0292,True
+C: LoRA fine-tuning (25% of data),C: LoRA fine-tuning (100% of data),BERTScore,-0.0058,-0.0101,-0.0014,True
+C: LoRA fine-tuning (50% of data),C: LoRA fine-tuning (100% of data),CIDEr,-0.0585,-0.0995,-0.0204,True
+C: LoRA fine-tuning (50% of data),C: LoRA fine-tuning (100% of data),BERTScore,-0.0031,-0.007,0.0009,False

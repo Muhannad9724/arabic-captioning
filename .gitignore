@@ -32,3 +32,4 @@ __MACOSX/
 Thumbs.db
 data/images/
 human_eval/site/index.html
+human_eval/label_check/index.html

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check AI labels</title>
+<meta name="claude:search" content="A checking tool for error labels on Arabic photo captions. It shows 20 photos one at a time, each with one Arabic caption and the mistakes an AI marked in it. The person agrees, disagrees and corrects the marks, or says not sure. Also called a label audit, spot check or annotation review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@600&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0f1730,#eef1fb);--mute:light-dark(#505a78,#aab4d2);--line:light-dark(#c3cae0,#33406b);--soft:light-dark(#f3f4fa,#101b3d);--hot:light-dark(#c00d51,#ff6fa5);--act:light-dark(#0b1f4b,#dfe6ff);--on:light-dark(#fff,#0b1f4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ff8ab5;outline-offset:2px}
+header{background:#0b1f4b;color:#fff;padding:18px max(4vw,16px)}
+header div,main{max-width:1160px;margin:auto}
+h1{font:700 32px/1.05 "Red Hat Display",sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:68ch;color:#dbe3fb}
+main{padding:20px max(4vw,16px) 48px}
+#msg{background:var(--soft);border:1px solid var(--hot);border-radius:8px;padding:10px 14px;margin:0 0 16px}
+#item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+#item img{width:100%;max-height:70vh;object-fit:contain;object-position:top;display:block}
+h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:20px 0 8px}
+#cap{font:600 27px/1.6 "Noto Naskh Arabic",serif;margin:0;text-align:right}
+#pos,.sm{color:var(--mute);font-size:14px;margin:0 0 6px}
+ul{margin:0;padding-left:20px}#why li{color:var(--mute);font-size:15px}
+#marks{list-style:none;padding:0;font-weight:600}#marks .e{color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,.go{min-height:46px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
+[aria-pressed=true],.go{background:var(--act)!important;color:var(--on);border-color:var(--act)!important}
+#types{display:grid;gap:6px}
+#types label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;background:var(--soft);border-radius:8px;cursor:pointer}
+#types input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#c00d51}
+#types small{display:block;color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:60px;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+nav{display:flex;gap:8px;margin:18px 0}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+#strip button{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;padding:0}
+#strip .d{background:var(--soft);border-color:var(--act);font-weight:600}#strip .c{outline:3px solid var(--hot)}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){#item{grid-template-columns:minmax(0,1fr);gap:16px}#item img{max-height:44vh}}
+</style>
+</head>
+<body>
+<header><div><h1>Check the AI’s labels</h1>
+<p>An AI marked the mistakes in these 20 captions. Look at the photo, read the caption, and say if the AI is right. Judge the caption only against the photo. Missing details are not mistakes.</p></div></header>
+<main>
+<p id="msg" role="status" hidden></p>
+<section id="item">
+  <div><img id="img" alt="The photo that the caption describes"></div>
+  <div>
+    <p id="pos"></p>
+    <p id="cap" lang="ar" dir="rtl"></p>
+    <h2>What the AI marked</h2>
+    <ul id="marks"></ul>
+    <div id="whybox"><p class="sm" style="margin-top:8px">The AI’s reasons</p><ul id="why"></ul></div>
+    <h2>Is the AI right?</h2>
+    <div class="row" id="verdict"><button data-v="agree">Yes, I agree</button><button data-v="disagree">No</button><button data-v="unsure">Not sure</button></div>
+    <div id="fix" hidden><h2>Tick the mistakes you see</h2><p class="sm">The ticks start as the AI left them. Change what is wrong. No ticks means the caption is fine.</p><div id="types"></div></div>
+    <h2><label for="note">Note (optional)</label></h2>
+    <textarea id="note" maxlength="600"></textarea>
+    <nav><button class="go" id="prev">Back</button><button class="go" id="next">Next</button></nav>
+    <div id="strip" aria-label="All captions"></div>
+  </div>
+</section>
+<footer><p id="sum"></p><div class="row"><button id="copy">Copy my answers</button></div><textarea id="out" readonly aria-label="My answers as text" hidden></textarea></footer>
+</main>
+<script>
+{
+const ITEMS = /*ITEMS*/[];
+const T = [["hallucination","Something not in the photo","Names a person, animal or object that is not there"],["wrong_action","Wrong action","For example “running” when the dog is sitting"],["wrong_attribute","Wrong detail","Wrong colour, number, gender, age or clothes"],["grammar","Grammar or wording","Wrong ending or agreement, or wording a native speaker would not use"],["dialect_or_foreign","Dialect or foreign words","Not Modern Standard Arabic, or has letters from another language"]];
+const KEY = "arcap-label-check-v1", $ = i => document.getElementById(i);
+let cur = 0, ans = {}, db = null; const timers = {}, busy = {};
+try { const s = JSON.parse(localStorage.getItem(KEY)) || {}; ans = s.ans || {}; cur = s.cur || 0; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ans, cur })); } catch {} };
+const say = m => { $("msg").textContent = m; $("msg").hidden = !m; };
+const ai = it => Object.fromEntries(T.map(([k]) => [k, it.ai.includes(k)]));
+const done = it => !!ans[it.id]?.v;
+const same = it => T.every(([k]) => ans[it.id].mine[k] === it.ai.includes(k));
+
+function progress() {
+  const n = ITEMS.filter(done), c = v => n.filter(i => ans[i.id].v === v).length;
+  $("sum").textContent = `${n.length} of ${ITEMS.length} checked: ${c("agree")} agree, ${c("disagree")} disagree, ${c("unsure")} not sure.` + (n.length === ITEMS.length ? " All done, thank you. Tell Claude you have finished." : "");
+  $("strip").innerHTML = ITEMS.map((it, i) => `<button data-i="${i}" class="${done(it) ? "d" : ""} ${i === cur ? "c" : ""}" aria-label="Caption ${i + 1}${done(it) ? ", checked" : ""}">${i + 1}</button>`).join("");
+}
+function paint() {
+  const it = ITEMS[cur], a = ans[it.id] || {};
+  $("verdict").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(a.v === b.dataset.v)));
+  $("fix").hidden = a.v !== "disagree";
+  $("types").innerHTML = T.map(([k, n, h]) => `<label><input type="checkbox" id="t-${k}" data-k="${k}" ${(a.mine || ai(it))[k] ? "checked" : ""}><span>${n}<small>${h}</small></span></label>`).join("");
+}
+function show(i) {
+  cur = Math.max(0, Math.min(ITEMS.length - 1, i));
+  const it = ITEMS[cur];
+  $("img").src = it.img; $("cap").textContent = it.cap; $("pos").textContent = `Caption ${cur + 1} of ${ITEMS.length}`;
+  $("marks").innerHTML = it.ai.length ? T.filter(([k]) => it.ai.includes(k)).map(([, n]) => `<li class="e">${n}</li>`).join("") : "<li>No mistakes</li>";
+  $("whybox").hidden = !it.why.length;
+  $("why").replaceChildren(...it.why.map(w => Object.assign(document.createElement("li"), { textContent: w })));
+  $("note").value = ans[it.id]?.note || "";
+  $("prev").disabled = cur === 0; $("next").textContent = cur === ITEMS.length - 1 ? "Finish" : "Next";
+  paint(); progress(); keep();
+}
+function save(it, patch) {
+  const old = ans[it.id] || { v: "", mine: ai(it), note: "" };
+  ans[it.id] = { ...old, ...patch, t: new Date().toISOString() };
+  keep(); progress(); queue(it.id);
+}
+function queue(id) {
+  if (!db) return;
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(async () => {
+    if (busy[id]) return queue(id);
+    busy[id] = true;
+    try { await db.doc("checks/" + id).set(ans[id]); say(""); }
+    catch { say("Could not save online. Your answers stay in this browser. When you finish, press “Copy my answers” and paste them to Claude."); }
+    finally { busy[id] = false; }
+  }, 500);
+}
+$("verdict").onclick = e => { const b = e.target.closest("button"); if (!b) return; const it = ITEMS[cur];
+  save(it, { v: b.dataset.v, mine: b.dataset.v === "disagree" ? (ans[it.id]?.mine || ai(it)) : ai(it) }); paint(); };
+$("types").onchange = e => { const it = ITEMS[cur]; save(it, { mine: { ...(ans[it.id]?.mine || ai(it)), [e.target.dataset.k]: e.target.checked } }); };
+$("note").oninput = e => save(ITEMS[cur], { note: e.target.value });
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => {
+  const it = ITEMS[cur], a = ans[it.id];
+  if (a?.v === "disagree" && same(it) && !a.note) { say("You said the AI is wrong, but the ticks are the same as the AI’s. Change a tick or write a note."); return; }
+  say("");
+  if (cur < ITEMS.length - 1) return show(cur + 1);
+  const f = ITEMS.findIndex(i => !done(i));
+  if (f >= 0) { show(f); say(`Caption ${f + 1} is not checked yet.`); } else say("All 20 are checked. Tell Claude you have finished.");
+};
+$("strip").onclick = e => { const b = e.target.closest("button"); if (b) { say(""); show(+b.dataset.i); } };
+$("copy").onclick = async () => {
+  const o = $("out"); o.value = JSON.stringify(ans);
+  try { await navigator.clipboard.writeText(o.value); say("Copied."); } catch { o.hidden = false; o.select(); say("Copying was blocked. Copy the text in the box at the bottom."); }
+};
+show(cur);
+(async () => {
+  const d = await window.claude?.use?.("db");
+  if (!d) return say("Online saving is not available here. Your answers stay in this browser. When you finish, press “Copy my answers” and paste them to Claude.");
+  try {
+    const snap = await d.collection("checks").get(), remote = {};
+    snap.docs.forEach(s => { remote[s.id] = s.data(); });
+    db = d;
+    for (const it of ITEMS) { const l = ans[it.id], r = remote[it.id];
+      if (r && (!l || r.t >= l.t)) ans[it.id] = r; else if (l) queue(it.id); }
+    paint(); progress(); keep(); if (document.activeElement !== $("note")) $("note").value = ans[ITEMS[cur].id]?.note || "";
+  } catch { say("Could not load saved answers. Your answers stay in this browser. When you finish, press “Copy my answers” and paste them to Claude."); }
+})();
+}
+</script>
+</body>
+</html>

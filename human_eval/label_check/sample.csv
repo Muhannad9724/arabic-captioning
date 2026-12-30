@@ -1,0 +1,21 @@
+item_id,photo_no,hallucination,wrong_action,wrong_attribute,grammar,dialect_or_foreign,decided_by,part
+078-1,78,0,0,0,0,0,agreed,random
+014-1,14,0,0,0,0,1,judge,extra: dialect_or_foreign
+046-1,46,0,1,0,1,0,agreed,random
+012-3,12,0,0,0,0,0,agreed,random
+003-3,3,0,0,0,1,0,agreed,random
+070-2,70,0,0,0,0,0,agreed,random
+066-1,66,0,0,0,1,0,agreed,random
+026-2,26,0,0,0,1,0,agreed,random
+097-1,97,0,0,1,1,0,agreed,random
+055-2,55,0,0,0,0,0,agreed,random
+060-1,60,0,0,0,0,0,agreed,random
+083-2,83,0,0,0,0,0,agreed,random
+039-1,39,0,0,0,0,0,agreed,random
+043-2,43,0,0,0,1,0,agreed,random
+067-2,67,0,0,1,1,0,agreed,random
+021-1,21,0,0,0,1,0,agreed,random
+040-3,40,1,0,0,1,0,agreed,extra: hallucination
+085-1,85,0,0,0,0,0,agreed,random
+011-1,11,0,0,0,0,0,agreed,random
+076-1,76,0,0,1,0,0,agreed,random

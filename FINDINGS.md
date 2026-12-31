@@ -899,7 +899,7 @@ Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results
 | About the same | 14% | 0% | 7% (4-10) |
 
 - **Yes: people prefer C when it learns from Gemma's captions.** It was picked clearly more often than C100: +26 points (95% range 15.5 to 36.5). This is clear for each rater alone too (M +21, 7 to 35; R2 +31, 17 to 45).
-- **It is level with A, not clearly better:** +5.5 points (-9 to 19.5). C100 is again clearly below A (-20.5, -30.5 to -10.5). So the new captions closed the gap to translation, without a separate 12B translator when captioning.
+- **Its difference from A is not clear:** +5.5 points (-9 to 19.5). C100 is again clearly below A (-20.5, -30.5 to -10.5). So the new captions closed the gap to translation, without a separate 12B translator when captioning.
 - **People and metrics disagree completely here.** The model people picked most often has the lowest CIDEr and BERTScore (0.411 and 0.736); the one they picked least has the highest (1.398 and 0.859). On this task, these scores with short references should not decide which model is best.
 - **Why? Probably detail, but not proven.** Average words on these photos: Gemma-trained C 10.6, A 7.9, C100 5.4. Raters did not judge the control, so we cannot say how much comes from longer captions and how much from better writing.
 - **Weak points.** Only two raters. They agree less than before (47 of 100 photos, alpha 0.21; first evaluation 64 and 0.44). R2 took 1.8 seconds between answers (median; M 13), too short to compare three captions with a photo carefully, and may miss wrong details. Both raters are project authors and may recognise the long captions.
@@ -966,6 +966,17 @@ Mistake rates corrected with both checks (AI marks accepted: 10 of 12; missed mi
 - Dev CIDEr still rose at epoch 3 (1.164, 1.244, 1.264).
 - **Limits:** one seed, 25% of the data, dev only; best epoch chosen on the same photos; six comparisons. Not used for any test result. It was not trained on 100% of the data.
 - Files: `results/ablation_layers.csv`, `results/ablation_layers_significance.csv`, `results/ablation_layers_run.log`, `scripts/run_layers_ablation.sh`, `scripts/ablation_layers_score.py`.
+
+### 3.24 What the review of the report showed (2026-12-31)
+
+Three AI reviewers read the short report and every point was checked against the raw files. The tables were right; these statements were not, so do not repeat them:
+
+- **LoRA rank was not chosen on dev.** Rank 16 was fixed in advance. The rank, image-size, beam-search and layer tests on dev came after the test run. Only the prompts, the first translator and the epoch were chosen on dev.
+- **The gain from more data does not shrink with each doubling:** test CIDEr +0.067 (25% to 50%), then +0.083 (50% to 100%), both clear. Both are small next to the first 25%.
+- **People's order is not the opposite of CIDEr's.** Only A and C100 change places; B is last in both.
+- **"Level with A" was too strong** for the Gemma-trained C: the difference is not clear, which is not the same as equal.
+- **People's choice depends on the translator.** With the OPUS-MT captions, R2 alone picked C100 on 62% and A on 13% of the photos (old page, three questions); with TranslateGemma captions, 24% and 52%. One rater and a different page, so this is a hint, not a test. The old answers still do not count as results.
+- **MSA consistency:** 40 of 1,000 B captions have non-Arabic letters (one is entirely Chinese), C100 only 2. C100 learned dialect words from the Rev captions: "النطيطة" (trampoline) is in 88 train captions and 5 C100 test captions.
 
 ## 4. Limits to mention in the report
 

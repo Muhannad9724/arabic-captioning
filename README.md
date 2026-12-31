@@ -40,7 +40,7 @@ captions are bad. People liked them: on 100 other test photos, the same two rate
 | C: LoRA fine-tuning (captions by Gemma 4 31B) | 42% (34-49) |
 | About the same | 7% (4-10) |
 
-The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is level with A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
+The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is not clearly different from A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
 47 of 100 photos, both of them authors of this project, and one of them very fast.
 
 **Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with one author's check of 80 captions. A missing accusative ending ("قميص أحمر" for "قميصًا أحمر") is not counted as an error.
@@ -106,7 +106,8 @@ python semantic_score.py --sanity
 ```
 
 We always use the official split: 6,000 train, 1,000 dev, 1,000 test photos. Every choice
-(prompts, first translator, epochs, rank) was made on dev; each final setting was run once on test.
+(prompts, first translator, epochs) was made on dev; each final setting was run once on test.
+The other training settings, such as LoRA rank 16, were fixed in advance; the ablations on dev came later.
 One exception: A's translator was changed after test (see above).
 
 ## 3. Caption your own photos ("photo in, Arabic caption out")
@@ -131,6 +132,20 @@ python caption_batch.py --prompt P4 --split test --out results/test_B_P4_4B.csv
 python caption_batch.py --prompt E3 --split test --out results/test_A_E3_4B_en.csv
 python translate.py --translator gemma --pred results/test_A_E3_4B_en.csv --out results/test_A_E3_gemma12b.csv
 # previous translator: --translator opus --out results/test_A_E3_opus.csv
+```
+
+How the prompts and the first translator were chosen (dev only), and the second model for B:
+
+```bash
+# Arabic prompts P1-P4 on the first 100 dev photos, then compare them
+for p in P1 P2 P3 P4; do python caption_batch.py --prompt $p --split dev --limit 100 --out results/dev100_${p}_4B.csv; done
+python compare_prompts.py --limit 100 P1=results/dev100_P1_4B.csv P2=results/dev100_P2_4B.csv P3=results/dev100_P3_4B.csv P4=results/dev100_P4_4B.csv
+# translators on the other 900 dev photos (English prompts E1-E3 were compared in the same way on the first 100)
+python caption_batch.py --prompt E3 --split dev --skip 100 --out results/dev900_E3_4B_en.csv
+for t in opus nllb qwen; do python translate.py --translator $t --pred results/dev900_E3_4B_en.csv --out results/dev900_E3_$t.csv; done
+python compare_prompts.py --skip 100 opus=results/dev900_E3_opus.csv nllb=results/dev900_E3_nllb.csv qwen=results/dev900_E3_qwen.csv
+# AIN-7B: chooses its prompt on dev, then runs once on test
+bash scripts/run_ain.sh
 ```
 
 Captioning everywhere: greedy, at most 60 new tokens, batch 8, keep the first line. TranslateGemma: greedy, 128 new tokens, batch 16.

@@ -25,7 +25,7 @@ def read(name):
 
 
 lab = read("labels_final.csv").merge(read("blind_items.csv"), on="item_id").merge(read("key.csv")[["item_id", "method"]], on="item_id")
-notes = [read(f"labels_r{i}.csv").fillna("").set_index("item_id").note for i in (1, 2)]
+reason = read("reasons_ar.csv").set_index("item_id").reason_ar   # the labellers' and the judge's notes, put into Arabic
 lab["err"] = lab[TYPES].max(axis=1)
 rng = np.random.default_rng(42)
 pick, used = [], set()
@@ -48,10 +48,7 @@ for im, f in names.items():
     x.save(OUT / f, "JPEG", quality=80)
 items = []
 for r in s.itertuples():
-    why = [f"Labeller {i}: {n[r.item_id]}" for i, n in enumerate(notes, 1) if n[r.item_id]]
-    if r.decided_by == "judge":
-        why.append("The two labellers disagreed, so a third AI decided" + (f": {r.judge_note}" if isinstance(r.judge_note, str) else "."))
-    items.append({"id": r.item_id, "part": r.part, "cap": r.caption, "ai": [t for t in TYPES if getattr(r, t)], "why": why, "img": names[r.image]})
+    items.append({"id": r.item_id, "part": r.part, "cap": r.caption, "ai": [t for t in TYPES if getattr(r, t)], "why": reason.get(r.item_id, ""), "img": names[r.image]})
 data = "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False).replace("<", "\\u003c") for i in items) + "\n]"
 t = (OUT / "template.html").read_text()
 assert t.count("/*ITEMS*/[]") == 1

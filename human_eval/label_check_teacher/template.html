@@ -6,7 +6,7 @@
 <title>Check caption mistakes</title>
 <meta name="claude:search" content="A checking tool for error labels on Arabic photo captions. It shows one photo and one Arabic caption at a time. The person first says if they see a mistake, then sees what an AI marked and agrees or corrects it. The first 20 captions are the main check; the other marked mistakes are optional. Also called a label audit, spot check or annotation review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@600&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0f1730,#eef1fb);--mute:light-dark(#505a78,#aab4d2);--line:light-dark(#c3cae0,#33406b);--soft:light-dark(#f3f4fa,#101b3d);--hot:light-dark(#c00d51,#ff6fa5);--act:light-dark(#0b1f4b,#dfe6ff);--on:light-dark(#fff,#0b1f4b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,7 +25,7 @@ main{padding:20px max(4vw,16px) 48px}
 h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:20px 0 8px}
 #cap{font:600 27px/1.6 "Noto Naskh Arabic",serif;margin:0;text-align:right}
 #pos,.sm{color:var(--mute);font-size:14px;margin:0 0 6px}
-ul{margin:0;padding-left:20px}#why li{color:var(--mute);font-size:15px}
+ul{margin:0;padding-left:20px}.ai{font:18px/1.7 "Noto Naskh Arabic",serif;text-align:right;background:var(--soft);border-radius:8px;padding:10px 14px}#why{margin:4px 0 0}
 #marks{list-style:none;padding:0;font-weight:600}#marks .e{color:var(--hot)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row button:disabled{cursor:default}.row button,.go{min-height:46px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
@@ -59,8 +59,7 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
     <p class="sm" id="hint" style="margin-top:8px">The AI’s answer appears after you choose.</p></div>
     <div id="reveal">
     <h2>What the AI marked</h2>
-    <ul id="marks"></ul>
-    <div id="whybox"><p class="sm" style="margin-top:8px">The AI’s reasons</p><ul id="why"></ul></div>
+    <div class="ai" lang="ar" dir="rtl"><ul id="marks"></ul><p id="why"></p></div>
     <h2>Is the AI right?</h2>
     <div class="row" id="verdict"><button data-v="agree">Yes, I agree</button><button data-v="disagree">No</button><button data-v="unsure">Not sure</button></div>
     <div id="fix" hidden><h2>Tick the mistakes you see</h2><p class="sm">The ticks start as the AI left them. Change what is wrong. No ticks means the caption is fine.</p><div id="types"></div></div>
@@ -80,6 +79,7 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 {
 const ITEMS = /*ITEMS*/[];
 const T = [["hallucination","Something not in the photo","Names a person, animal or object that is not there"],["wrong_action","Wrong action","For example “running” when the dog is sitting"],["wrong_attribute","Wrong detail","Wrong colour, number, gender, age or clothes"],["grammar","Grammar or wording","Wrong ending or agreement, or wording a native speaker would not use"],["dialect_or_foreign","Dialect or foreign words","Not Modern Standard Arabic, or has letters from another language"]];
+const AR = { hallucination: "شيء غير موجود في الصورة", wrong_action: "فعل خاطئ", wrong_attribute: "تفصيل خاطئ", grammar: "خطأ في النحو أو الصياغة", dialect_or_foreign: "لهجة أو كلمات أجنبية" };
 const KEY = "arcap-label-check-teacher-v1", $ = i => document.getElementById(i);
 const MAIN = ITEMS.filter(i => i.part === 1).length;
 let cur = 0, more = false, ans = {}, db = null; const timers = {}, busy = {};
@@ -116,9 +116,8 @@ function show(i) {
   if (cur >= MAIN) more = true;
   const it = ITEMS[cur];
   $("img").src = it.img; $("cap").textContent = it.cap; $("pos").textContent = it.part === 1 ? `Caption ${cur + 1} of ${MAIN}` : `Caption ${cur + 1}, one of the other marked mistakes`;
-  $("marks").innerHTML = it.ai.length ? T.filter(([k]) => it.ai.includes(k)).map(([, n]) => `<li class="e">${n}</li>`).join("") : "<li>No mistakes</li>";
-  $("whybox").hidden = !it.why.length;
-  $("why").replaceChildren(...it.why.map(w => Object.assign(document.createElement("li"), { textContent: w })));
+  $("marks").innerHTML = it.ai.length ? it.ai.map(k => `<li class="e">${AR[k]}</li>`).join("") : "<li>لا أخطاء</li>";
+  $("why").textContent = it.why; $("why").hidden = !it.why;
   $("note").value = ans[it.id]?.note || "";
   $("prev").disabled = cur === 0; $("next").textContent = cur === MAIN - 1 || cur === ITEMS.length - 1 ? "Finish" : "Next";
   paint(); progress(); keep();

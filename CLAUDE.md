@@ -17,6 +17,9 @@ Test CIDEr 0.411 and 1.094 (C100 1.398). Main measure = people's choice between 
 done by M and R2 on 2026-12-31: Cteacher 42%, A 36%, C100 16%. Cteacher clearly beats C100, no clear difference from A.
 But blind AI labels on the same captions: any mistake Cteacher 43%, A 28%, C100 26% (Cteacher clearly worse than both). Author's check of 20 labels: AI missed a mistake in 4 of 8 captions it marked correct; in 60 more it missed 8. Corrected rates: Cteacher 48%, A 43%, C100 25% (Cteacher clearly worse than C100, not clear against A).
 
+Final human evaluation (FINDINGS.md 3.25, 2026-12-31): A, B, C100, Cteacher on 100 new test photos (results/eval_sample_v4_final/, answers in human_eval/answers_final/). Raters M (author), R3 and R4 (outside), equal weight (author's decision, against the written plan):
+Cteacher 39%, A 21%, C100 17%, B 9%. Cteacher clearly ahead of all; with the outside raters only, not clear against A. Reports must say one rater is an author and give both results. The second author may be added next.
+
 Error rule (since 2026-12-31, author's decision): a missing accusative ending and tanween on a colour word ("أزرقًا") are NOT errors; other wrong endings are. Scripts: --accept-endings. The numbers above use the old rule; reported rates now (any error):
 first sample A 17%, B 43%, C100 7%; second sample corrected A 40%, C100 19%, Cteacher 50%. Say in reports what changes if both are counted (first: A 23%, C100 19%, not clear; second: A 43%, C100 25%, Cteacher 48%). See FINDINGS.md 3.21c.
 

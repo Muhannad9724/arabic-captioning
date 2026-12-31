@@ -25,7 +25,7 @@ Final test results (1,000 official Flickr8k test photos, Flickr8k-Rev references
 
 **Previous translator.** Until 2026-12-30, Approach A used OPUS-MT (`Helsinki-NLP/opus-mt-tc-big-en-ar`): BLEU-4 0.127, CIDEr 0.613,
 BERTScore 0.762. We changed it after its test results were known, because our error analysis showed that translation grammar was
-A's main weakness. The scores are a tie, but captions with a grammar error fell from 41% to 15% (100 test photos, blind AI labels).
+A's main weakness. The scores are a tie, but captions with a grammar error fell from 40% to 9% (100 test photos, blind AI labels; two kinds of case endings not counted, see below).
 With 12B extra parameters, A is now a much larger system than B and C. Details and limits: `FINDINGS.md`, section 3.21.
 
 **Other training captions (new, 2026-12-31).** People preferred A's longer captions, so we trained two more C models on one caption per photo:
@@ -53,6 +53,19 @@ The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 
 
 The Gemma-trained model clearly makes more errors than the first C (+32 points, 15 to 44), but the difference from A is not clear (+10, -9 to 27). If these endings were counted, the corrected rates would be A 43%, the first C 25% and the Gemma-trained C 48%.
 Details: `FINDINGS.md`, section 3.22.
+
+**Final human evaluation: all four methods (2026-12-31).** 100 other test photos, method hidden. Three raters: one author and two people from outside the project.
+
+| Method | All three raters (95% range over photos) | Outside raters only |
+|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 21% (16-26) | 24% (18-30) |
+| B: Zero-shot Arabic (direct) | 9% (5-13) | 10% (6-16) |
+| C: LoRA fine-tuning (100% of data) | 17% (12-21) | 19% (14-24) |
+| C: LoRA fine-tuning (captions by Gemma 4 31B) | 39% (33-44) | 34% (28-40) |
+| About the same | 15% (11-19) | 12% (8-16) |
+
+Every rater picked the Gemma-trained model most often. It is clearly ahead of all other methods with three raters; with the two outside raters alone, its lead over A is not clear (10.5 points, -0.5 to 21).
+The plan was to count only outside raters; the author was added after seeing the results. Agreement is low (Krippendorff's alpha 0.08). Details: `FINDINGS.md`, section 3.25.
 
 **What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
@@ -200,6 +213,10 @@ python scripts/human_eval_pairs.py human_eval/answers/rater_*.csv   # difference
 python scripts/make_eval_sample.py --teacher && python human_eval/build_site.py --teacher
 python human_eval/analyze.py human_eval/answers_teacher/rater_*.csv --key results/eval_sample_v3_teacher/key.csv --out human_eval/answers_teacher/summary.csv
 python scripts/human_eval_pairs.py --teacher human_eval/answers_teacher/rater_*.csv
+# final page: all four methods, 100 other test photos (FINDINGS.md 3.25)
+python scripts/make_eval_sample.py --final && python human_eval/build_site.py --final
+python human_eval/analyze.py human_eval/answers_final/rater_*.csv --key results/eval_sample_v4_final/key.csv --out human_eval/answers_final/summary_3raters.csv
+python scripts/human_eval_pairs.py --final human_eval/answers_final/rater_*.csv
 python scripts/error_analysis.py --teacher   # mistakes in the same 300 captions (blind AI labels)
 python scripts/choice_vs_mistakes.py         # did raters avoid captions with mistakes?
 python human_eval/label_check_teacher/build.py   # page where a person checks these AI labels (built page is not committed)

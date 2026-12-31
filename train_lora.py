@@ -35,6 +35,10 @@ from prompts import PROMPTS
 IMAGE_DIR = Path("data/images/Flicker8k_Dataset")
 MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 SPLIT_DIR = Path("data/raw")
+# Which layers of the language part get LoRA. The part that sees the photo always stays frozen.
+ATTENTION, MLP = "q_proj|k_proj|v_proj|o_proj", "gate_proj|up_proj|down_proj"
+LAYERS = {"attention": rf".*language_model.*\.({ATTENTION})",
+          "attention+mlp": rf".*language_model.*\.({ATTENTION}|{MLP})"}
 
 
 def training_rows(percent, trial, captions=None):
@@ -115,6 +119,7 @@ def main():
     parser.add_argument("--accumulate", type=int, default=2, help="batches per update, so one update sees 4 x 2 = 8 captions")
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--rank", type=int, default=16, help="size of the LoRA adapter")
+    parser.add_argument("--layers", default="attention", choices=list(LAYERS), help="layers that get LoRA")
     parser.add_argument("--max-steps", type=int, default=None,
                         help="stop after this many updates (smoke test only; the learning-rate schedule is unchanged)")
     args = parser.parse_args()
@@ -134,10 +139,9 @@ def main():
     loader = DataLoader(rows, batch_size=args.batch_size, shuffle=True, collate_fn=collate, num_workers=3)
 
     model = AutoModelForImageTextToText.from_pretrained(MODEL, dtype=torch.bfloat16, device_map="cuda")
-    # LoRA only in the attention layers of the language part; the part that sees the photo stays frozen.
     model = get_peft_model(model, LoraConfig(
         r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05, task_type="CAUSAL_LM",
-        target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj)"))
+        target_modules=LAYERS[args.layers]))
     model.print_trainable_parameters()
     trainable, _ = model.get_nb_trainable_parameters()
 

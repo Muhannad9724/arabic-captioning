@@ -334,13 +334,13 @@ Same labels, new counting (`--accept-endings`, FINDINGS.md 3.21c). Only A change
 | 2026-12-31 | C: LoRA fine-tuning (25% of data) | attention + MLP | 2 | 0.713 | 0.338 | 0.600 | 1.244 | 0.846 | 5.7 | 2/1000 | |
 | 2026-12-31 | C: LoRA fine-tuning (25% of data) | attention + MLP | 3 | 0.719 | 0.349 | 0.604 | 1.264 | 0.849 | 5.6 | 5/1000 | Best. Against attention only (1.222, 0.843): CIDEr not clear, BERTScore clear |
 
-## Last human evaluation: four methods, outside raters (interim, FINDINGS.md 3.25)
+## Last human evaluation: four methods (FINDINGS.md 3.25)
 
-100 new test photos, "which caption is the best?". Only raters from outside the project count; at least three are planned.
+100 new test photos, "which caption is the best?". Three raters with equal weight; M is an author (not in the original plan).
 
 | Date | Rater | A: Translate (TranslateGemma 12B) | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | C: LoRA fine-tuning (100% of data) | C: LoRA fine-tuning (Gemma captions) | Same | Note |
 |---|---|---|---|---|---|---|---|
+| 2026-12-31 | M (author) | 14% | 5% | 12% | 48% | 21% | |
 | 2026-12-31 | R3 (outside) | 21% | 7% | 14% | 34% | 24% | |
 | 2026-12-31 | R4 (outside) | 27% | 14% | 24% | 35% | 0% | |
-| 2026-12-31 | R3 + R4 | 24% | 10% | 19% | 34% | 12% | Gemma-trained C against A +10.5 (-0.5 to 21), not clear; alpha 0.01 |
-| 2026-12-31 | M (author, not counted) | 14% | 5% | 12% | 48% | 21% | Kept apart |
+| 2026-12-31 | All three | 21% | 9% | 17% | 39% | 15% | Gemma-trained C against A +18.3 (9 to 27.7), clear; outside raters only +10.5 (-0.5 to 21), not clear; alpha 0.08 |

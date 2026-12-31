@@ -904,8 +904,25 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - **The AI's marks are mostly right:** after seeing the reasons, the person accepted 10 of 12. The two rejected are both grammar: "ثلاث نساء يقفون" (007-1, masculine verb for women) and a missing ending (044-3, `case_only`).
 - **The AI missed mistakes: the person found one in 4 of the 8 captions it marked as correct.** 092-2: two people "walking", but one is sitting. 093-2: a dog "chasing" cows that stand still. 067-3: "some" people hold a sign, the person says one. 008-2: "on a tyre" for a tyre swing; by our guide this may be only a missing detail.
 - **The AI is not consistent:** in photo 092 it marked "two people standing" as wrong because one sits, but accepted "two people walking" from another method.
-- **What this means:** the true mistake rates are probably higher than in the table for every method. If the AI misses as many mistakes in all methods, the gap between the Gemma-trained C and the others is also much smaller than 15 to 17 points (a rough calculation with these small counts gives about 5). So "makes more mistakes" is a result of the AI labels, not confirmed by people.
+- **What this means:** the true mistake rates are probably higher than in the table for every method. If the AI misses as many mistakes in all methods, the gap between the Gemma-trained C and the others is also much smaller than 15 to 17 points (a rough calculation with these small counts gives about 5). So "makes more mistakes" was at this point a result of the AI labels only (see the second check below).
 - **By method** the numbers are too small to compare: missed in 2 of 4 (Gemma-trained C), 1 of 2 (A), 1 of 2 (C100). The labels were not changed. One person, who knows the project.
+
+**A second check: 60 more captions the AI called correct (2026-12-31, same person; `scripts/corrected_mistake_rates.py`).** 20 random captions per method, method hidden, 60 different photos. The person found a mistake in 8: A 5, Gemma-trained C 3, C100 0. This is fewer than the 4 of 8 in the first check. Both checks are random, so together: 12 of 68 (18%).
+
+Mistake rates corrected with both checks (AI marks accepted: 10 of 12; missed mistakes per method; 95% range includes the small size of the checks):
+
+| Method | AI rate | Missed by the AI | Corrected rate | Corrected, without fine points |
+|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 28% | 6 of 22 | 43% (29-58) | 33% (21-48) |
+| C: LoRA fine-tuning (100% of data) | 26% | 1 of 22 | 25% (16-38) | 22% (13-33) |
+| C: LoRA fine-tuning (Gemma captions) | 43% | 5 of 24 | 48% (33-61) | 45% (31-59) |
+
+- **Confirmed: the Gemma-trained C makes more mistakes than C100:** +23 points (7 to 36), clear with and without the fine points.
+- **Not confirmed: more mistakes than A.** +5 points (-13 to 22), not clear; without fine points +12 (-5 to 28), also not clear. The AI labels alone said +15, clear. The AI seems to miss more mistakes in A's captions.
+- **A against C100 depends on strictness:** +18 (1 to 34), clear, with every mistake the person named; +11 (-3 to 25), not clear, without fine points.
+- **"Fine points"** are 5 of the 12 found mistakes where the person's note is about a small difference in wording ("ocean or sea", "a blouse, not a shirt", "not literally a tunnel"). Claude marked these, after seeing the answers. By our guide small vagueness is not a mistake, so both versions are given.
+- **C100 makes the fewest mistakes, but people pick it least.** Its captions are short (5.4 words) and say little that can be wrong ("رجل يقف في الشارع").
+- **Limits:** one person, who knows the project and knew that the AI had called all 60 correct. They took about 8 seconds per caption (25 in the first check), so some mistakes may still be missed, more likely in the long captions. Only 12 AI marks were checked, so one acceptance rate is used for all methods.
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 
@@ -926,10 +943,10 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
 - **Approach A's translator was changed after its test results were known**, and it is a 12B model, so A is much larger than B and C. All limits of this change are listed at the end of 3.21.
-- **The error labels in 3.16, 3.21 and 3.22 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. In a second check of 20 (3.22), answering before seeing the AI's label, they found a mistake in 4 of 8 captions the AI had marked as correct, so the AI rates are probably too low. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
+- **The error labels in 3.16, 3.21 and 3.22 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. In a second check of 20 (3.22), answering before seeing the AI's label, they found a mistake in 4 of 8 captions the AI had marked as correct, so the AI rates are probably too low. In 60 more captions marked as correct they found 8 mistakes; corrected rates are in 3.22. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
 2. Fix the missing case endings in the training captions and check whether raters then prefer C more.
-3. Gemma-trained C (3.22) is liked but, by the AI labels, makes more mistakes: have people label mistakes in more captions to confirm this, try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.
+3. Gemma-trained C (3.22) is liked but makes more mistakes than C100: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.

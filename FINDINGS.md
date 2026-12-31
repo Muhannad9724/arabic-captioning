@@ -863,7 +863,7 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - **Extra detail is sometimes right, sometimes wrong** (an informal look by Claude at 12 dev photos, not a measured rate). Right: "كلب بني يقفز في الهواء فوق عشب أخضر بجانب جدار حجري"
   (C100: "كلب بني يقفز في الهواء"). Wrong: a woman drinking from a cup became "تقرأ ورقة بيضاء"; a boy lying on his stomach became "على ظهره"; a sign was misspelled. A longer caption has more chances to be wrong.
 
-**Still to do:** the main measure. The 100 new test photos are ready in `results/eval_sample_v3_teacher/` (none was rated before): A, C100 and Gemma-trained C, in random order.
+**Still to do:** the main measure. The 100 new test photos are ready in `results/eval_sample_v3_teacher/` (none was rated before): A, C100 and Gemma-trained C, in random order. The rating page is ready since 2026-12-31 (`python human_eval/build_site.py --teacher`); answers go to `human_eval/answers_teacher/`.
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 

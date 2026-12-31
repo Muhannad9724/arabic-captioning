@@ -26,6 +26,7 @@ QS = {"best": "Best caption overall", "accurate": "Matches the photo best", "ara
 NAMES = {"A": "A: Translate (English caption, then TranslateGemma 12B)",
          "B": "B: Zero-shot Arabic (Qwen3-VL-4B, P4)",
          "C100": "C: LoRA fine-tuning (100% of data)",
+         "Cteacher": "C: LoRA fine-tuning (Gemma captions)",
          "same": "About the same"}
 
 
@@ -67,6 +68,7 @@ def main():
     if not qs or ("best" in qs and len(qs) > 1):
         raise SystemExit("Give files from one page version only: 'best', or accurate/arabic/relevant.")
     key = pd.read_csv(a.key, dtype=str).set_index("item_id")["method"].to_dict()
+    names = [m for m in NAMES if m == "same" or m in key.values()]   # only the methods of this page
     key["same"] = "same"
     for q in qs:
         d[q] = d[q].map(lambda v: key.get(v) if isinstance(v, str) and v else np.nan)
@@ -78,7 +80,7 @@ def main():
     pos = {p: i for i, p in enumerate(photos)}
     idx = [np.array([pos[p] for p in b]) for b in boots]
     rows = []
-    for m in NAMES:
+    for m in names:
         row = {"Method": NAMES[m]}
         for q, label in qs.items():
             # per photo: how many answers picked m, and how many answers there were

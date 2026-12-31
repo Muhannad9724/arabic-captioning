@@ -158,6 +158,10 @@ python human_eval/build_site.py      # rating page with the photos inside (built
 python scripts/count_case_endings.py # missing or wrong case endings per method
 python human_eval/analyze.py human_eval/answers/rater_*.csv --out human_eval/answers/summary_2raters.csv   # picks per method, Krippendorff's alpha
 python scripts/human_eval_pairs.py human_eval/answers/rater_*.csv   # differences between methods with 95% ranges
+# second page: A, C100 and C trained on Gemma captions, 100 other test photos (FINDINGS.md 3.22)
+python scripts/make_eval_sample.py --teacher && python human_eval/build_site.py --teacher
+python human_eval/analyze.py human_eval/answers_teacher/rater_*.csv --key results/eval_sample_v3_teacher/key.csv --out human_eval/answers_teacher/summary.csv
+python scripts/human_eval_pairs.py --teacher human_eval/answers_teacher/rater_*.csv
 ```
 
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.

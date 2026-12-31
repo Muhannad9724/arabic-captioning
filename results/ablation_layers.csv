@@ -1,0 +1,7 @@
+Method,epoch,BLEU-1,BLEU-4,ROUGE-L,CIDEr,BERTScore,avg_words,non_arabic,trainable_params,peak_gpu_gb,train_minutes,train_loss
+"C: LoRA fine-tuning (25% of data, attention + MLP, rank 16)",1,0.7128,0.3271,0.5875,1.1637,0.8417,5.32,1,33030144,22.9,85.5,1.171
+"C: LoRA fine-tuning (25% of data, attention + MLP, rank 16)",2,0.713,0.3384,0.6004,1.2444,0.8462,5.71,2,33030144,22.9,85.5,0.816
+"C: LoRA fine-tuning (25% of data, attention + MLP, rank 16)",3,0.7185,0.3489,0.6037,1.2637,0.8491,5.61,5,33030144,22.9,85.5,0.626
+"C: LoRA fine-tuning (25% of data, attention only, rank 16)",3,0.7132,0.3427,0.5954,1.222,0.8433,5.58,4,11796480,19.7,72.3,0.797
+"C: LoRA fine-tuning (25% of data, attention only, rank 32)",2,0.718,0.3381,0.5915,1.2114,0.8422,5.46,0,23592960,19.9,72.2,0.878
+"C: LoRA fine-tuning (25% of data, attention only, rank 64)",2,0.7068,0.3327,0.5952,1.2137,0.8431,5.68,3,47185920,20.3,72.7,0.829

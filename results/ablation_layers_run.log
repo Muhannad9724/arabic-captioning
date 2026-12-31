@@ -1,0 +1,41 @@
+2026-12-31 16:24:27 smoke test
+trainable params: 33,030,144 || all params: 4,470,845,952 || trainable%: 0.7388
+Smoke test: stopped after 20 updates, loss 3.497
+Done. 2.10 s/step, peak GPU memory 22.3 GB. Saved in checkpoints/smoke_attn_mlp
+2026-12-31 16:26:37 training
+trainable params: 33,030,144 || all params: 4,470,845,952 || trainable%: 0.7388
+Epoch 1 done: average loss 1.171
+Epoch 2 done: average loss 0.816
+Epoch 3 done: average loss 0.626
+Done. 1.82 s/step, peak GPU memory 22.9 GB. Saved in checkpoints/lora25_attn_mlp
+2026-12-31 17:52:15 dev captions epoch 1
+
+Scores of results/dev1000_C25_attn_mlp_e1.csv against 'rev' references (dev)
+  BLEU-1   0.713
+  BLEU-2   0.572
+  BLEU-3   0.438
+  BLEU-4   0.327
+  ROUGE-L  0.588
+  CIDEr    1.164
+  n_images 1000
+2026-12-31 17:55:36 dev captions epoch 2
+
+Scores of results/dev1000_C25_attn_mlp_e2.csv against 'rev' references (dev)
+  BLEU-1   0.713
+  BLEU-2   0.575
+  BLEU-3   0.446
+  BLEU-4   0.338
+  ROUGE-L  0.600
+  CIDEr    1.244
+  n_images 1000
+2026-12-31 17:59:00 dev captions epoch 3
+
+Scores of results/dev1000_C25_attn_mlp_e3.csv against 'rev' references (dev)
+  BLEU-1   0.718
+  BLEU-2   0.583
+  BLEU-3   0.457
+  BLEU-4   0.349
+  ROUGE-L  0.604
+  CIDEr    1.264
+  n_images 1000
+2026-12-31 18:02:20 ALL DONE

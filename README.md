@@ -43,10 +43,16 @@ captions are bad. People liked them: on 100 other test photos, the same two rate
 The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is level with A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
 47 of 100 photos, one of them the project author and the other very fast.
 
-**Liked more, but wrong more often.** In a blind check of the same 300 captions (AI labels), 43% of the Gemma-trained model's captions had at least one mistake, against 26% for the first C
-(17 points, 95% range 5 to 28) and 28% for A (15 points, 1 to 29). The raters picked it on 54% of the photos where its caption was right and on 24% of those where it had a mistake
-(case endings not counted). The project author then checked 80 of these captions, because the AI
-can miss mistakes. Corrected with these checks: Gemma-trained C 48%, A 43%, first C 25%. So the Gemma-trained model clearly makes more mistakes than the first C (+23 points, 7 to 36), but the difference from A is not clear (+5, -13 to 22). Details: `FINDINGS.md`, section 3.22.
+**Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with the project author's check of 80 captions. A missing accusative ending ("قميص أحمر" for "قميصًا أحمر") is not counted as an error.
+
+| Method | At least one error, AI labels | Corrected (95% range) |
+|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 28% | 45% (30-60) |
+| C: LoRA fine-tuning (100% of data) | 17% | 19% (11-31) |
+| C: LoRA fine-tuning (captions by Gemma 4 31B) | 43% | 51% (36-63) |
+
+The Gemma-trained model clearly makes more errors than the first C (+32 points, 15 to 45), but the difference from A is not clear (+6, -13 to 23). If missing endings were counted, the first C would be at 25% (corrected).
+Details: `FINDINGS.md`, section 3.22.
 
 **What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
@@ -58,8 +64,7 @@ can miss mistakes. Corrected with these checks: Gemma-trained C 48%, A 43%, firs
 | About the same | 2% (0-6) |
 
 A was picked clearly more often than C (22.5 points, 95% range 8.5 to 36.5) and B, the opposite of the CIDEr ranking. The raters agreed on
-64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 19% of C's;
-without captions whose only grammar problem is a case ending: 17%, 42% and 7%.
+64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 7% of C's, clearly the fewest. If missing accusative endings were counted, C would be at 19%, not clearly better than A (`FINDINGS.md`, section 3.21b).
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
@@ -147,6 +152,7 @@ Other training captions: `python scripts/teacher_captions.py --max-usd 3` (Gemma
 `python scripts/longest_captions.py`, then `./run_teacher_c.sh` (trains both models, about 1 h each, and scores them on DEV). The caption files we used are in `results/`.
 Test: `python caption_batch.py --prompt P4 --adapter checkpoints/lora_teacher/epoch3 --split test --out results/test_Cteacher_e3.csv` (and `lora_longest` in the same way).
 Rank ablation (dev only): `bash scripts/run_rank_ablation.sh`, then `python scripts/ablation_score.py`.
+LoRA-layers ablation, attention + MLP (dev only): `bash scripts/run_layers_ablation.sh`, then `python scripts/ablation_layers_score.py`.
 Image-resolution ablation (dev only, no training): `bash scripts/run_resolution_ablation.sh`
 (`caption_batch.py --max-pixels / --min-pixels`; left out = each photo at its own size).
 Beam-search ablation (dev only, no training): `bash scripts/run_beam_ablation.sh`
@@ -169,6 +175,7 @@ python scripts/compare_test.py "A=results/test_A_E3_gemma12b.csv" "C100=results/
 ```bash
 python scripts/make_eval_sample.py   # 100 random test photos, captions of A, B, C100 shuffled; key kept apart
 python scripts/error_analysis.py     # error rates per method from the blind labels + automatic checks
+python scripts/missing_endings.py    # list captions with only a missing accusative ending; then add --ignore-missing-endings to the error scripts for the reported rates
 python human_eval/build_site.py      # rating page with the photos inside (built page is not committed)
 python scripts/count_case_endings.py # missing or wrong case endings per method
 python human_eval/analyze.py human_eval/answers/rater_*.csv --out human_eval/answers/summary_2raters.csv   # picks per method, Krippendorff's alpha

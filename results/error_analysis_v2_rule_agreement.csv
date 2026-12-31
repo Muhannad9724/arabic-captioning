@@ -1,0 +1,6 @@
+error,agree_pct,kappa
+hallucination,98.3,0.79
+wrong_action,98.7,0.9
+wrong_attribute,99.0,0.87
+grammar,96.7,0.89
+dialect_or_foreign,100.0,1.0

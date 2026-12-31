@@ -301,3 +301,24 @@ Second check, 60 captions the AI called correct (2026-12-31, project author): 8 
 | 2026-12-31 | A: Translate (TranslateGemma 12B) | 28% | 43% (29-58) | 33% without fine points of wording |
 | 2026-12-31 | C: LoRA fine-tuning (100% of data) | 26% | 25% (16-38) | Fewest mistakes |
 | 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 43% | 48% (33-61) | Clearly more than C100 (+23, 7 to 36); against A not clear (+5, -13 to 22) |
+
+## Rule change: a missing accusative ending is not an error (2026-12-31)
+
+Same labels, new counting (`--ignore-missing-endings`, FINDINGS.md 3.21b). Only C100 changes.
+
+| Date | Method | Any error, first sample | Any error, second sample (corrected) | Note |
+|---|---|---|---|---|
+| 2026-12-31 | A: Translate (TranslateGemma 12B) | 23% | 28% (45%) | |
+| 2026-12-31 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 43% | - | |
+| 2026-12-31 | C: LoRA fine-tuning (100% of data) | 7% (was 19%) | 17% (19%) | First sample: now clearly fewer than A |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | - | 43% (51%) | |
+
+## Ablation: LoRA layers (25% of data, 1,000 dev photos)
+
+`scripts/run_layers_ablation.sh`: same settings as the 25% run (rank 16), LoRA also on the MLP layers.
+
+| Date | Method | Layers | Epoch | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | Avg words | Non-Arabic | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-31 | C: LoRA fine-tuning (25% of data) | attention + MLP | 1 | 0.713 | 0.327 | 0.588 | 1.164 | 0.842 | 5.3 | 1/1000 | |
+| 2026-12-31 | C: LoRA fine-tuning (25% of data) | attention + MLP | 2 | 0.713 | 0.338 | 0.600 | 1.244 | 0.846 | 5.7 | 2/1000 | |
+| 2026-12-31 | C: LoRA fine-tuning (25% of data) | attention + MLP | 3 | 0.719 | 0.349 | 0.604 | 1.264 | 0.849 | 5.6 | 5/1000 | Best. Against attention only (1.222, 0.843): CIDEr not clear, BERTScore clear |

@@ -824,6 +824,32 @@ Automatic checks on all 1,000 test captions:
 
 Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `results/eval_sample_v2/`, `results/error_analysis_v2_*.csv`, `results/case_endings.csv`.
 
+### 3.21b Rule change: a missing accusative ending is not an error (2026-12-31)
+
+**The project author decided that a missing ending ("قميص أحمر" for "قميصًا أحمر") is not an error**: the meaning is clear and the Rev references often omit it. A wrong ending ("أزرقًا", subject "كلبين", "فوق طفلاً") stays an error.
+The decision came after seeing the results, and strict MSA requires the ending, so the numbers with the original rule stay in 3.21 and 3.22 and are named in the reports.
+
+This changes only C100: the ending was the only grammar problem in 13 of its captions (first sample) and 12 (second sample). A, B and the Gemma-trained C have none; their ending problems are wrong endings.
+It is not the same as `grammar_lenient`, which ignores wrong endings too.
+
+| Method | Sample | Grammar | Any error | Any error, original rule |
+|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | first | 15% | 23% | 23% |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | first | 24% | 43% | 43% |
+| C: LoRA fine-tuning (100% of data) | first | 2% | 7% (2-13) | 19% |
+| A: Translate (English caption, then TranslateGemma 12B) | second | 19% | 28%, corrected 45% (30-60) | 28%, corrected 43% |
+| C: LoRA fine-tuning (100% of data) | second | 9% | 17%, corrected 19% (11-31) | 26%, corrected 25% |
+| C: LoRA fine-tuning (Gemma captions) | second | 23% | 43%, corrected 51% (36-63) | 43%, corrected 48% |
+
+- **First sample: C100 now makes clearly fewer errors than A** (-16 points, -27 to -6) and B (-36, -46 to -26). With the original rule, C100 against A was not clear (-4, -15 to +7).
+- **Second sample: Gemma-trained C makes clearly more errors than C100** (+26, 15 to 36; corrected +32, 15 to 45). Against A: +15 (1 to 29) by the AI labels, not clear after correction (+6, -13 to 23).
+- **Second sample, A against C100:** not clear by the AI labels (C100 -11, -22 to 0), clear after correction (A +26, 8 to 42; without fine points +20, 5 to 34).
+- **Raters and errors:** Gemma-trained C was picked on 23% of the 43 photos where its caption had an error and 55% of the other 57 (-32 points, -45 to -19).
+- The corrected rates for A and the Gemma-trained C move a little because one rejected AI mark was a missing ending, so the share of accepted marks is now 9 of 10.
+- With OPUS-MT, 1 of A's 41 grammar errors was only a missing ending (now 40%).
+
+Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results/error_analysis_{v2,v3_teacher}_rule_*.csv`; option `--ignore-missing-endings` in `error_analysis.py`, `choice_vs_mistakes.py` and `corrected_mistake_rates.py`. The label files are unchanged.
+
 ### 3.22 New experiment: training captions written by a stronger model (done)
 
 **Question:** do people prefer Approach C if it learns from better training captions?
@@ -926,6 +952,21 @@ Mistake rates corrected with both checks (AI marks accepted: 10 of 12; missed mi
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 
+### 3.23 Ablation: LoRA on the attention and MLP layers (25% of the data, dev only)
+
+**Question:** all adapters so far change only the attention layers (`q/k/v/o_proj`) of the language model. Does adding its MLP layers help? Same settings as the 25% run (rank 16, alpha 32, 3 epochs); `train_lora.py --layers attention+mlp`.
+
+| Method | Layers (rank) | Best epoch | Trained numbers | CIDEr | BLEU-4 | ROUGE-L | BERTScore | Loss, last epoch used | Peak memory | Training time |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C: LoRA fine-tuning (25% of data) | attention (16) | 3 | 11.8 M (0.27%) | 1.222 | 0.343 | 0.595 | 0.843 | 0.797 | 19.7 GB | 72 min |
+| C: LoRA fine-tuning (25% of data) | attention + MLP (16) | 3 | 33.0 M (0.74%) | 1.264 | 0.349 | 0.604 | 0.849 | 0.626 | 22.9 GB | 86 min |
+
+- **Small gain, and the metrics disagree on whether it is clear.** Against attention only at rank 16: CIDEr +0.042 (-0.011 to +0.092), not clear; BERTScore +0.006 (+0.001 to +0.010), clear but small.
+- Against attention only at rank 64, which trains more numbers (47.2 M): CIDEr +0.050 (+0.002 to +0.104) and BERTScore +0.006, both clear, CIDEr only just. So where the adapter sits may matter more than its size.
+- Dev CIDEr still rose at epoch 3 (1.164, 1.244, 1.264).
+- **Limits:** one seed, 25% of the data, dev only; best epoch chosen on the same photos; six comparisons. Not used for any test result. It was not trained on 100% of the data.
+- Files: `results/ablation_layers.csv`, `results/ablation_layers_significance.csv`, `results/ablation_layers_run.log`, `scripts/run_layers_ablation.sh`, `scripts/ablation_layers_score.py`.
+
 ## 4. Limits to mention in the report
 
 - The 2B results and P1 use only 100 photos: a small sample, and the first 100 by name, not a random one.
@@ -948,5 +989,5 @@ Mistake rates corrected with both checks (AI marks accepted: 10 of 12; missed mi
 ## 5. Next steps
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
-2. Fix the missing case endings in the training captions and check whether raters then prefer C more.
+2. Train attention + MLP adapters (3.23) on 100% of the data, if there is time.
 3. Gemma-trained C (3.22) is liked but makes more mistakes than C100: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.

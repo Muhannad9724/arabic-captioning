@@ -1,0 +1,4 @@
+Method,captions,hallucination,wrong_action,wrong_attribute,grammar,dialect_or_foreign,grammar_lenient,any_visual,any_error
+"A: Translate (English caption, then TranslateGemma 12B)",100,1% (0-3),4% (1-8),6% (2-11),15% (9-22),0% (0-0),9% (4-15),11% (6-17),23% (15-32)
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",100,9% (4-15),16% (9-24),6% (2-11),24% (16-32),5% (1-10),22% (14-30),27% (19-36),43% (34-52)
+C: LoRA fine-tuning (100% of data),100,1% (0-3),3% (0-7),0% (0-0),2% (0-5),2% (0-6),2% (0-5),3% (0-7),7% (2-13)

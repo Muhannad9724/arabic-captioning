@@ -6,8 +6,10 @@ The share accepted is one number for all methods (10 of 12); the share missed is
 95% ranges: 20,000 draws; photos are re-picked (paired) and the checked shares are drawn from Beta(k + 0.5, n - k + 0.5).
 "fine points" = found mistakes that are only a small difference in wording by the person's own note (marked by Claude):
 the calculation is repeated without them.
-Usage: python scripts/corrected_mistake_rates.py
+With --ignore-missing-endings a missing accusative ending is not a mistake (missing_endings.py).
+Usage: python scripts/corrected_mistake_rates.py [--ignore-missing-endings]
 """
+import sys
 import numpy as np
 import pandas as pd
 
@@ -22,6 +24,9 @@ def read(p):
 
 
 lab = read(V + "labels_final.csv").join(read(V + "key.csv").method).join(read(V + "blind_items.csv").photo_no)
+if "--ignore-missing-endings" in sys.argv:
+    skip = pd.read_csv("results/missing_ending_only.csv", dtype=str)
+    lab.loc[skip.item_id[skip["sample"] == "eval_sample_v3_teacher"], "grammar"] = 0
 lab["ai"] = lab[T].max(axis=1)
 ai = lab.pivot(index="photo_no", columns="method", values="ai")
 c1 = read("human_eval/label_check_teacher/answers_2026-12-31.csv").join(lab[["ai", "method"]])

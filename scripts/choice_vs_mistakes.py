@@ -5,9 +5,12 @@ Gemma-trained C was picked when its caption had a mistake and when it had none. 
 re-picks of photos, seed 0. This check was thought of after seeing the results.
 "With a mistake" does not count captions whose only problem is a case ending.
 
-Usage: python scripts/choice_vs_mistakes.py
+With --ignore-missing-endings only MISSING endings are not counted; wrong endings are mistakes (missing_endings.py).
+
+Usage: python scripts/choice_vs_mistakes.py [--ignore-missing-endings]
 """
 import glob
+import sys
 import numpy as np
 import pandas as pd
 
@@ -24,6 +27,9 @@ lab["method"] = read("key.csv").method
 lab["photo_no"] = read("blind_items.csv").photo_no
 lab["visual mistake"] = lab[VISUAL].max(axis=1)
 lab["grammar_real"] = lab.grammar * (1 - lab.case_only)
+if "--ignore-missing-endings" in sys.argv:
+    skip = pd.read_csv("results/missing_ending_only.csv", dtype=str)
+    lab["grammar_real"] = lab.grammar.where(~lab.index.isin(skip.item_id[skip["sample"] == "eval_sample_v3_teacher"]), 0)
 lab["any mistake except endings"] = lab[["visual mistake", "grammar_real", "dialect_or_foreign"]].max(axis=1)
 kinds = ["visual mistake", "any mistake except endings"]
 by = {m: g.set_index("photo_no").sort_index() for m, g in lab.groupby("method")}

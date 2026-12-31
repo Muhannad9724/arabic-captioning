@@ -15,7 +15,14 @@ Method names in the files: **A** = translation, **B** = direct inference, **C25/
 
 ## 1. Setup
 
-Install as shown in the [README](README.md#quick-start). Model weights download from Hugging Face on first use: Qwen3-VL-4B about 9 GB,
+```bash
+git clone https://github.com/Muhannad9724/arabic-captioning.git && cd arabic-captioning
+python -m venv .venv && source .venv/bin/activate      # Python 3.13
+pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements.txt
+```
+
+Model weights download from Hugging Face on first use: Qwen3-VL-4B about 9 GB,
 TranslateGemma 12B about 24 GB, OPUS-MT about 0.5 GB, AraBERT (for BERTScore) about 0.5 GB.
 
 TranslateGemma needs three more things:
@@ -178,3 +185,18 @@ in the script). All except `run_ain.sh` also need `checkpoints/lora25` from step
 | LoRA on attention and MLP layers (after the rank test) | `scripts/run_layers_ablation.sh` | `python scripts/ablation_layers_score.py` |
 | Image size | `scripts/run_resolution_ablation.sh` | |
 | Beam search | `scripts/run_beam_ablation.sh` | |
+
+## 9. Files in this repository
+
+| Path | Content |
+|---|---|
+| `prepare_data.py` | builds the caption table with the official split |
+| `prompts.py` | the Arabic (P1-P4) and English (E1-E3) prompts |
+| `caption.py`, `caption_batch.py` | caption your own photos / a whole data split |
+| `translate.py` | translation with TranslateGemma, OPUS-MT, NLLB or Qwen |
+| `train_lora.py`, `run_approach_c.sh`, `run_teacher_c.sh` | LoRA fine-tuning |
+| `evaluate.py`, `semantic_score.py`, `arabic_norm.py` | BLEU, ROUGE-L, CIDEr / BERTScore / Arabic normalization (scoring only) |
+| `compare_prompts.py` | compares prompts and translation models on dev |
+| `scripts/` | ablations, significance tests, error analysis, Gemma captions |
+| `human_eval/` | rating pages, answers and their analysis |
+| `results/` | every generated caption and score table |

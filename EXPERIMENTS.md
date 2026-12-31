@@ -249,3 +249,29 @@ OPUS-MT rows below are re-scored from the saved files; they match the earlier re
 | Date | Checked by | Same view on error or no error | Error missed by the AI | AI error judged acceptable | Note |
 |---|---|---|---|---|---|
 | 2026-12-30 | Project author | 14 of 20 | 2 | 4 | All 4 were case-ending-only errors. Without those, any error is A 17%, B 42%, C100 7%; C100 clearly better than A (-10, -19 to -1). |
+
+## Approach C with other training captions: Gemma 4 31B as teacher, and the longest existing caption (2026-12-31)
+
+Each new model is trained on **one** caption for each of the 6,000 train photos. Everything else is as in the 100% run (Qwen3-VL-4B, P4, rank 16,
+3 epochs, batch 4 x 2), so 2,250 updates and about 60 min on an A10G. Plan and meaning: FINDINGS.md 3.22. Files: `results/teacher_*.csv`, `run_teacher_c.sh`.
+
+Dev (1,000 photos, Rev references):
+
+| Date | Method | Version | BLEU-4 | CIDEr | BERTScore | Avg words | Note |
+|---|---|---|---|---|---|---|---|
+| 2026-12-31 | C: LoRA fine-tuning (longest existing captions) | 1 | 0.238 | 0.962 | 0.805 | 7.8 | |
+| 2026-12-31 | C: LoRA fine-tuning (longest existing captions) | 2 | 0.256 | 1.038 | 0.812 | 7.8 | |
+| 2026-12-31 | C: LoRA fine-tuning (longest existing captions) | 3 | 0.267 | 1.079 | 0.815 | 7.8 | Best dev CIDEr: kept. |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 1 | 0.093 | 0.401 | 0.734 | 10.6 | |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 2 | 0.101 | 0.421 | 0.734 | 10.7 | |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 3 | 0.100 | 0.423 | 0.736 | 10.6 | Best dev CIDEr: kept. |
+
+Test (1,000 photos, run once):
+
+| Date | Method | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr | BERTScore | CIDEr (MT refs) | BERTScore (MT refs) | Avg words | Non-Arabic |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 0.389 | 0.096 | 0.392 | 0.411 | 0.736 | 0.353 | 0.704 | 10.6 | 10/1000 |
+| 2026-12-31 | C: LoRA fine-tuning (longest existing captions) | 0.635 | 0.273 | 0.572 | 1.094 | 0.820 | 0.790 | 0.767 | 7.8 | 1/1000 |
+| 2026-12-18 | C: LoRA fine-tuning (100% of data), for comparison | 0.754 | 0.390 | 0.630 | 1.398 | 0.859 | 0.836 | 0.780 | 5.5 | 2/1000 |
+
+Note: Gemma-trained C is clearly the lowest of A, B (Qwen) and all C models on CIDEr and BERTScore, with both reference sets. The human evaluation (the main measure) is not done yet.

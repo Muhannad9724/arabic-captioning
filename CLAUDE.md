@@ -12,6 +12,9 @@ results were known; OPUS-MT files and scores are kept as "A (previous translator
 Human evaluation: rating page asks one question per photo (best of A, B, C100; 100 test photos). Only answers in human_eval/answers/ count;
 human_eval/answers_old_version/ (OPUS-MT captions) is kept as a record and not used. Two raters done (M = project author, R2): A 50%, C 27%, B 21%. See FINDINGS.md 3.17.
 
+Teacher experiment (FINDINGS.md 3.22, 2026-12-31): two extra C models trained on 1 caption per train photo, by Gemma 4 31B ("Cteacher") or the longest Rev caption ("Clongest", the control).
+Test CIDEr 0.411 and 1.094 (C100 1.398). Main measure = people's choice between A, C100 and Cteacher on 100 new test photos (results/eval_sample_v3_teacher/): not done yet.
+
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),
   official Flickr8k split files (6000 train / 1000 dev / 1000 test).

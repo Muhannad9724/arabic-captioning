@@ -19,12 +19,19 @@ Final test results (1,000 official Flickr8k test photos, Flickr8k-Rev references
 | C: LoRA fine-tuning (25% of data) | 0.339 | 1.248 | 0.847 |
 | C: LoRA fine-tuning (50% of data) | 0.358 | 1.315 | 0.853 |
 | C: LoRA fine-tuning (100% of data) | 0.390 | 1.398 | 0.859 |
+| C: LoRA fine-tuning (longest existing caption per photo) | 0.273 | 1.094 | 0.820 |
+| C: LoRA fine-tuning (captions by Gemma 4 31B) | 0.096 | 0.411 | 0.736 |
 | Human captions (caption 0 scored against the other four) | 0.249 | 1.133 | 0.819 |
 
 **Previous translator.** Until 2026-12-30, Approach A used OPUS-MT (`Helsinki-NLP/opus-mt-tc-big-en-ar`): BLEU-4 0.127, CIDEr 0.613,
 BERTScore 0.762. We changed it after its test results were known, because our error analysis showed that translation grammar was
 A's main weakness. The scores are a tie, but captions with a grammar error fell from 41% to 15% (100 test photos, blind AI labels).
 With 12B extra parameters, A is now a much larger system than B and C. Details and limits: `FINDINGS.md`, section 3.21.
+
+**Other training captions (new, 2026-12-31).** People preferred A's longer captions, so we trained two more C models on one caption per photo:
+one written by a much larger model, Gemma 4 31B, and, as a control, the longest of the five existing captions. The Gemma-trained model gets the lowest
+scores of all Qwen setups. Its captions are much longer (10.6 words) than the references (about 6), which these scores punish, so the scores alone do not tell us whether the
+captions are bad. The human evaluation that decides this is not done yet. Details: `FINDINGS.md`, section 3.22.
 
 **What people preferred.** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
@@ -121,6 +128,9 @@ done
 
 Training settings (`train_lora.py`): LoRA rank 16, alpha 32, dropout 0.05 on q/k/v/o of the
 language model, learning rate 1e-4, batch 4 x 2 accumulation, 3 epochs. The 100% run takes about 4.8 h on an A10G (97 min per epoch, peak 20 GB GPU memory).
+Other training captions: `python scripts/teacher_captions.py --max-usd 3` (Gemma 4 31B on Amazon Bedrock, needs an AWS login, cost us $0.47), `python scripts/fix_teacher_captions.py`,
+`python scripts/longest_captions.py`, then `./run_teacher_c.sh` (trains both models, about 1 h each, and scores them on DEV). The caption files we used are in `results/`.
+Test: `python caption_batch.py --prompt P4 --adapter checkpoints/lora_teacher/epoch3 --split test --out results/test_Cteacher_e3.csv` (and `lora_longest` in the same way).
 Rank ablation (dev only): `bash scripts/run_rank_ablation.sh`, then `python scripts/ablation_score.py`.
 Image-resolution ablation (dev only, no training): `bash scripts/run_resolution_ablation.sh`
 (`caption_batch.py --max-pixels / --min-pixels`; left out = each photo at its own size).
@@ -164,7 +174,7 @@ People's answers are in `human_eval/answers/` (one question per photo: which cap
 | `prompts.py` | prompts P1-P4 (Arabic) and E1-E3 (English) |
 | `caption_batch.py` / `caption.py` | captioning on a split / on your own photos |
 | `translate.py` | TranslateGemma, OPUS-MT, NLLB or Qwen translation (Approach A) |
-| `train_lora.py`, `run_approach_c.sh` | Approach C |
+| `train_lora.py`, `run_approach_c.sh`, `run_teacher_c.sh` | Approach C |
 | `evaluate.py`, `semantic_score.py`, `arabic_norm.py` | scoring |
 | `scripts/` | AIN-7B run, test significance tests, rank ablation, MT-reference scoring, error analysis |
 | `human_eval/` | rating page and its analysis |

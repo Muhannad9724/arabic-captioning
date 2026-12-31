@@ -6,6 +6,7 @@ and raters never see which method wrote a caption.
 
 Usage: python scripts/make_eval_sample.py            (current sample, new translator)
        python scripts/make_eval_sample.py --a-file results/test_A_E3_opus.csv --out results/eval_sample   (old sample)
+       python scripts/make_eval_sample.py --teacher   (100 NEW test photos; A, C100 and C trained on Gemma captions; FINDINGS.md 3.22)
 The seed fixes the photos and the order, so only the A captions differ between the two samples.
 An existing sample is never overwritten.
 Outputs (results/eval_sample_v2/):
@@ -22,12 +23,17 @@ SEED = 0
 ap = argparse.ArgumentParser()
 ap.add_argument("--a-file", default="results/test_A_E3_gemma12b.csv", help="Approach A test captions")
 ap.add_argument("--out", default="results/eval_sample_v2")
+ap.add_argument("--teacher", action="store_true", help="new sample for the teacher experiment, without the photos rated before")
 args = ap.parse_args()
 METHODS = {  # code -> saved test predictions (final settings)
     "A": args.a_file,
     "B": "results/test_B_P4_4B.csv",
     "C100": "results/test_C100_e3.csv",
 }
+if args.teacher:
+    del METHODS["B"]
+    METHODS["Cteacher"] = "results/test_Cteacher_e3.csv"
+    args.out = "results/eval_sample_v3_teacher"
 
 out = Path(args.out)
 if (out / "key.csv").exists():
@@ -38,6 +44,10 @@ caps = pd.read_csv("data/processed/captions.csv")
 test_images = sorted(caps[caps.split == "test"].image.unique())
 assert len(test_images) == 1000 and all(len(p) == 1000 for p in preds.values())
 
+if args.teacher:
+    rated = set(pd.read_csv("results/eval_sample_v2/blind_items.csv").image)
+    test_images = [i for i in test_images if i not in rated]
+    assert len(test_images) == 900
 rng = np.random.default_rng(SEED)
 photos = sorted(rng.choice(test_images, N_PHOTOS, replace=False))
 items, key = [], []

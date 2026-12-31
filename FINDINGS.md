@@ -824,7 +824,7 @@ Automatic checks on all 1,000 test captions:
 
 Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `results/eval_sample_v2/`, `results/error_analysis_v2_*.csv`, `results/case_endings.csv`.
 
-### 3.22 New experiment: training captions written by a stronger model (in progress)
+### 3.22 New experiment: training captions written by a stronger model (scores done, human evaluation still to do)
 
 **Question:** do people prefer Approach C if it learns from better training captions?
 
@@ -835,6 +835,35 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - **Main measure:** people's choice between the new C and the current C100, on 100 new test photos. The page also shows A.
 - **Also reported, even if worse:** CIDEr, BERTScore and mistakes. CIDEr may fall, because the references are short and in the style of the old training captions.
 - **Limits:** C100 saw 5 captions per photo (30,000) and the new models see 1 (6,000). So new C against C100 compares two complete recipes. New C against the control is the fair test of the captions, but the teacher's are still longer, so length and quality are not fully separated. Approach A's translator is also a Gemma model, so the writing styles may be similar.
+
+**Why we tried this (checks on existing captions):**
+- The Rev training captions are short (6.1 words on average), and C100 writes 5.5 words. A's captions have 7.9.
+- A's advantage in people's votes grows with how much longer its caption is (correlation 0.26 over the 100 rated photos, 95% range 0.06 to 0.43). On the 18 photos where A is not longer than C, the votes were C 16, A 13. This is a pattern, not proof.
+- A was not held to the word limit: the English prompt asks for fewer than 8 words (406 of 1,000 test captions have 8 or more) and the translator has no limit. B and C100 stay under their limit of 12 words (0 and 3 of 1,000 over it).
+
+**Teacher captions:** 6,000 captions, 10.7 words on average, $0.47 in total. 7 had broken words (for example Russian letters inside an Arabic word) and were asked again (`scripts/fix_teacher_captions.py`). All were checked by rules; only a sample was read for meaning.
+
+**Test scores (1,000 photos, run once, Rev references):**
+
+| Method | CIDEr | BERTScore | Avg words |
+|---|---|---|---|
+| C: LoRA fine-tuning (Gemma captions) | 0.411 | 0.736 | 10.6 |
+| C: LoRA fine-tuning (longest existing captions) | 1.094 | 0.820 | 7.8 |
+| C: LoRA fine-tuning (100% of data) | 1.398 | 0.859 | 5.5 |
+| A: Translate (English caption, then TranslateGemma 12B) | 0.591 | 0.765 | 7.9 |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 0.571 | 0.777 | 6.8 |
+
+- **On the automatic scores, Gemma's captions made C clearly worse.** Gemma-trained C minus the control: CIDEr -0.683 (95% range -0.736 to -0.631), BERTScore -0.083 (-0.089 to -0.078). Minus C100: CIDEr -0.987 (-1.051 to -0.925).
+- **It is also clearly below A and B**, the untrained model: CIDEr -0.180 (-0.219 to -0.142) and -0.161 (-0.196 to -0.126). The MT references give the same picture (0.353, against 0.553 for A and 0.458 for B).
+- **What the low score can and cannot tell us.** The model learned Gemma's style: 10.6 words, against about 6 in the references. CIDEr punishes extra words and other wording, even when they are correct. BERTScore is lower too, but it also compares with the short references. So the scores show that the captions are far from the references. They do not show whether the captions are wrong, or whether people like them.
+- **The control is clearly below C100 on Rev** (CIDEr -0.304, -0.361 to -0.246) and only slightly below it on the MT references, which are longer (-0.046, -0.094 to -0.001). It had 1 caption per photo instead of 5, and longer ones; we cannot separate the two.
+- **Style:** Gemma-trained C uses 2,093 different words on test, C100 809 and the control 922. It mentions wearing something in 99 of 1,000 captions (control 433, C100 177).
+- **Non-Arabic letters:** 10 of 1,000 captions of Gemma-trained C (C100 2). The teacher itself quotes English signs.
+
+- **Extra detail is sometimes right, sometimes wrong** (an informal look by Claude at 12 dev photos, not a measured rate). Right: "كلب بني يقفز في الهواء فوق عشب أخضر بجانب جدار حجري"
+  (C100: "كلب بني يقفز في الهواء"). Wrong: a woman drinking from a cup became "تقرأ ورقة بيضاء"; a boy lying on his stomach became "على ظهره"; a sign was misspelled. A longer caption has more chances to be wrong.
+
+**Still to do:** the main measure. The 100 new test photos are ready in `results/eval_sample_v3_teacher/` (none was rated before): A, C100 and Gemma-trained C, in random order.
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 
@@ -861,3 +890,4 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
 2. Fix the missing case endings in the training captions and check whether raters then prefer C more.
+3. Human evaluation of the Gemma-trained C against C100 and A, on the 100 new test photos (3.22).

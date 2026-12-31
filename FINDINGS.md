@@ -2,7 +2,7 @@
 
 What we learned and the evidence for it. The log of every run is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (15% against 41%). Sections about A before 3.21 describe the previous translator. Human evaluation: two raters clearly prefer A (50%) to C (27%), the opposite of the metrics, see 3.17; more raters would help.
+**Status (2026-12-30):** Approach A now uses TranslateGemma 12B instead of OPUS-MT (see 3.21): test CIDEr 0.591, BERTScore 0.765, a tie with OPUS-MT (0.613, 0.762), but far fewer grammar errors (9% against 40%, rule of 3.21c). Sections about A before 3.21 describe the previous translator. Human evaluation: two raters clearly prefer A (50%) to C (27%), although C has much higher scores, see 3.17. The final evaluation of all four methods is in 3.25.
 
 **Status (2026-12-17, older):** All approaches are finished and scored on the test set (see section 2, Final test results). Best result: LoRA fine-tuning on 100% of the data, CIDEr 1.398 on test. Ablation of LoRA rank finished (see 3.14): rank makes no clear difference. Still to do: manual rating.
 
@@ -1027,7 +1027,7 @@ Three AI reviewers read the short report and every point was checked against the
 2. Train attention + MLP adapters (3.23) on 100% of the data, if there is time.
 3. Gemma-trained C (3.22) is liked but makes more mistakes than C100: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.
 
-### 3.25 Last human evaluation: all four methods, raters from outside the project (planned, no answers yet)
+### 3.25 Last human evaluation: all four methods, outside raters and one author (done 2026-12-31)
 
 **Plan, written on 2026-12-31 before any answer:**
 - **Why:** the first two evaluations used different photos and different methods, so their numbers cannot be compared, and both raters are authors of the project.

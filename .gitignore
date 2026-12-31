@@ -40,3 +40,7 @@ human_eval/label_check_teacher/img/
 human_eval/label_check_missed/index.html
 human_eval/label_check_missed/img/
 human_eval/site_final/index.html
+human_eval/site*/img/
+
+# --- Your own runs (REPRODUCE.md) ---
+my_results/

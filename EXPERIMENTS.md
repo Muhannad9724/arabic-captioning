@@ -274,4 +274,12 @@ Test (1,000 photos, run once):
 | 2026-12-31 | C: LoRA fine-tuning (longest existing captions) | 0.635 | 0.273 | 0.572 | 1.094 | 0.820 | 0.790 | 0.767 | 7.8 | 1/1000 |
 | 2026-12-18 | C: LoRA fine-tuning (100% of data), for comparison | 0.754 | 0.390 | 0.630 | 1.398 | 0.859 | 0.836 | 0.780 | 5.5 | 2/1000 |
 
-Note: Gemma-trained C is clearly the lowest of A, B (Qwen) and all C models on CIDEr and BERTScore, with both reference sets. The human evaluation (the main measure) is not done yet.
+Note: Gemma-trained C is clearly the lowest of A, B (Qwen) and all C models on CIDEr and BERTScore, with both reference sets. The people's choice below says the opposite.
+
+Human evaluation (the main measure; one question per photo, 100 new test photos, blind):
+
+| Date | Rater | A: Translate (TranslateGemma 12B) | C: LoRA fine-tuning (100% of data) | C: LoRA fine-tuning (Gemma captions) | About the same | Note |
+|---|---|---|---|---|---|---|
+| 2026-12-31 | M (project author) | 31% | 17% | 38% | 14% | Gemma-trained C clearly above C100 (+21, 7 to 35). |
+| 2026-12-31 | R2 | 41% | 14% | 45% | 0% | Same (+31, 17 to 45). Very fast: median 1.8 s between answers. |
+| 2026-12-31 | Both | 36% (28-44) | 16% (11-20) | 42% (34-49) | 7% (4-10) | Gemma-trained C minus C100: +26 (15.5 to 36.5), clear. Minus A: +5.5 (-9 to 19.5), not clear. Same answer on 47 of 100, alpha 0.21. |

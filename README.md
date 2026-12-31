@@ -31,9 +31,19 @@ With 12B extra parameters, A is now a much larger system than B and C. Details a
 **Other training captions (new, 2026-12-31).** People preferred A's longer captions, so we trained two more C models on one caption per photo:
 one written by a much larger model, Gemma 4 31B, and, as a control, the longest of the five existing captions. The Gemma-trained model gets the lowest
 scores of all Qwen setups. Its captions are much longer (10.6 words) than the references (about 6), which these scores punish, so the scores alone do not tell us whether the
-captions are bad. The human evaluation that decides this is not done yet. Details: `FINDINGS.md`, section 3.22.
+captions are bad. People liked them: on 100 other test photos, the same two raters picked the best of three captions without seeing the method:
 
-**What people preferred.** On 100 test photos, two raters picked the best of three captions without seeing the method:
+| Method | Picked as best (95% range over photos) |
+|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 36% (28-44) |
+| C: LoRA fine-tuning (100% of data) | 16% (11-20) |
+| C: LoRA fine-tuning (captions by Gemma 4 31B) | 42% (34-49) |
+| About the same | 7% (4-10) |
+
+The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is level with A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
+47 of 100 photos, one of them the project author and the other very fast; its error rate has not been measured. Details: `FINDINGS.md`, section 3.22.
+
+**What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
 | Method | Picked as best (95% range over photos) |
 |---|---|

@@ -1,0 +1,5 @@
+Method,Best caption overall
+"A: Translate (English caption, then TranslateGemma 12B)",41% (31-51)
+C: LoRA fine-tuning (100% of data),14% (7-21)
+C: LoRA fine-tuning (Gemma captions),45% (35-55)
+About the same,0% (0-0)

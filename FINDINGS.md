@@ -1040,3 +1040,19 @@ Three AI reviewers read the short report and every point was checked against the
 - **Limits known now:** a difference of about 5 points (as in 3.22) is too small to be clear with 100 photos. With four captions, similar ones can share the votes: A and the Gemma-trained C both write longer captions.
 
 Commands: `python human_eval/build_site.py --final`; then `python human_eval/analyze.py human_eval/answers_final/rater_*.csv --key results/eval_sample_v4_final/key.csv --out human_eval/answers_final/summary.csv` and `python scripts/human_eval_pairs.py --final human_eval/answers_final/rater_*.csv`.
+
+**Interim result (2026-12-31): two of the three outside raters are done (R3, R4); a third is still needed.**
+
+| Method | R3 | R4 | Both outside raters (95% range over photos) |
+|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 21% | 27% | 24% (18-30) |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 7% | 14% | 10% (6-16) |
+| C: LoRA fine-tuning (100% of data) | 14% | 24% | 19% (14-24) |
+| C: LoRA fine-tuning (Gemma captions) | 34% | 35% | 34% (28-40) |
+| About the same | 24% | 0% | 12% (8-16) |
+
+- **Main comparison, Gemma-trained C against A: +10.5 points (-0.5 to 21), not clear.** Gemma-trained C is clearly ahead of C100 (+15.5, 5.5 to 25.5) and B (+24, 15.5 to 32.5).
+- A is clearly ahead of B (+13.5, 5.5 to 22), not of C100 (+5, -4.5 to 14.5). C100 is clearly ahead of B (+8.5, 1 to 16).
+- **The two raters hardly agree photo by photo:** 24 of 100 the same, 22 expected by chance; Krippendorff's alpha 0.01. The totals are similar, but which caption is best for one photo is mostly personal taste.
+- **An author (M) also rated, against the plan.** Kept apart in `human_eval/answers_final/author/` and not counted: Gemma-trained C 48%, A 14%, C100 12%, B 5%, same 21%. With M the main comparison would become clear (+18.3, 9 to 27.7), only because of the author's answers. M agrees with each outside rater on 35 of 100.
+- The plan stays: a third outside rater, then the final numbers.

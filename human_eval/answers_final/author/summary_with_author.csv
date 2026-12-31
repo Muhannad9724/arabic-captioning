@@ -1,0 +1,6 @@
+Method,Best caption overall
+"A: Translate (English caption, then TranslateGemma 12B)",21% (16-26)
+"B: Zero-shot Arabic (Qwen3-VL-4B, P4)",9% (5-13)
+C: LoRA fine-tuning (100% of data),17% (12-21)
+C: LoRA fine-tuning (Gemma captions),39% (33-44)
+About the same,15% (11-19)

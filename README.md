@@ -178,6 +178,7 @@ python human_eval/analyze.py human_eval/answers_teacher/rater_*.csv --key result
 python scripts/human_eval_pairs.py --teacher human_eval/answers_teacher/rater_*.csv
 python scripts/error_analysis.py --teacher   # mistakes in the same 300 captions (blind AI labels)
 python scripts/choice_vs_mistakes.py         # did raters avoid captions with mistakes?
+python human_eval/label_check_teacher/build.py   # page where a person checks these AI labels (built page is not committed)
 ```
 
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.

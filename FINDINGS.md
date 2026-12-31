@@ -850,6 +850,30 @@ It is not the same as `grammar_lenient`, which ignores wrong endings too.
 
 Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results/error_analysis_{v2,v3_teacher}_rule_*.csv`; option `--ignore-missing-endings` in `error_analysis.py`, `choice_vs_mistakes.py` and `corrected_mistake_rates.py`. The label files are unchanged.
 
+### 3.21c Second rule change: tanween on a colour word is not an error (2026-12-31)
+
+**The project author decided that "قميصًا أزرقًا" (for "قميصًا أزرق") is not an error either**: the meaning is clear. Formal grammar does not allow it (these colour words take no tanween), and the decision came after seeing the results, so the reports say what changes if it is counted.
+Other wrong endings ("كلبين يلعبان", "فوق طفلاً") stay errors. **These are the reported rates now**; 3.21b is kept as a record.
+
+This changes only A: it was the only grammar problem in 6 of its captions (first sample) and 7 (second). B, C100, the Gemma-trained C and A with OPUS-MT have none.
+
+| Method | Sample | Grammar | Any error | Any error if both kinds of endings are counted |
+|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | first | 9% | 17% (10-24) | 23% |
+| B: Zero-shot Arabic (Qwen3-VL-4B, P4) | first | 24% | 43% (34-52) | 43% |
+| C: LoRA fine-tuning (100% of data) | first | 2% | 7% (2-13) | 19% |
+| A: Translate (English caption, then TranslateGemma 12B) | second | 12% | 22%, corrected 40% (26-56) | 28%, corrected 43% |
+| C: LoRA fine-tuning (100% of data) | second | 9% | 17%, corrected 19% (10-31) | 26%, corrected 25% |
+| C: LoRA fine-tuning (Gemma captions) | second | 23% | 43%, corrected 50% (35-63) | 43%, corrected 48% |
+
+- **First sample:** C100 still makes clearly fewer errors than A (-10 points, -19 to -1; grammar -7, -13 to -1). A makes clearly fewer than B (-26, -37 to -16), now also in grammar (-15, -24 to -6).
+- **Second sample, corrected:** Gemma-trained C against C100 +32 (15 to 44), clear; against A +10 (-9 to 27), not clear; A against C100 +21 (3 to 38), clear (without fine points +15, 0.2 to 29, only just).
+- **Second sample, AI labels only:** Gemma-trained C against A +21 (8 to 33), clear; C100 against A not clear (any error -5, -16 to 5; grammar -3, -11 to 5).
+- **The person's check:** 8 of 9 AI marks accepted (one accepted mark was tanween on a colour word and is no longer a mark); 12 errors found in 71 unmarked captions.
+- **Translator, first sample photos:** grammar errors 40% with OPUS-MT, 9% with TranslateGemma (-31, -42 to -20); any error 48% and 17%.
+
+Files: `scripts/colour_tanween.py`, `results/colour_tanween_only.csv`, `results/error_analysis_{v2,v3_teacher}_rule2_*.csv`; option `--accept-endings` in the same three scripts. The label files and the older results are unchanged.
+
 ### 3.22 New experiment: training captions written by a stronger model (done)
 
 **Question:** do people prefer Approach C if it learns from better training captions?

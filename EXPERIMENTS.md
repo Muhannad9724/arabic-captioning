@@ -313,6 +313,17 @@ Same labels, new counting (`--ignore-missing-endings`, FINDINGS.md 3.21b). Only 
 | 2026-12-31 | C: LoRA fine-tuning (100% of data) | 7% (was 19%) | 17% (19%) | First sample: now clearly fewer than A |
 | 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | - | 43% (51%) | |
 
+## Second rule change: tanween on a colour word is not an error (2026-12-31)
+
+Same labels, new counting (`--accept-endings`, FINDINGS.md 3.21c). Only A changes. These are the reported rates.
+
+| Date | Method | Any error, first sample | Any error, second sample (corrected) | Note |
+|---|---|---|---|---|
+| 2026-12-31 | A: Translate (TranslateGemma 12B) | 17% (was 23%) | 22% (40%) | First sample: C100 still clearly fewer (-10, -19 to -1) |
+| 2026-12-31 | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | 43% | - | |
+| 2026-12-31 | C: LoRA fine-tuning (100% of data) | 7% | 17% (19%) | |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | - | 43% (50%) | Against A: clear by AI labels, not clear after correction |
+
 ## Ablation: LoRA layers (25% of data, 1,000 dev photos)
 
 `scripts/run_layers_ablation.sh`: same settings as the 25% run (rank 16), LoRA also on the MLP layers.

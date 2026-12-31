@@ -6,8 +6,9 @@ re-picks of photos, seed 0. This check was thought of after seeing the results.
 "With a mistake" does not count captions whose only problem is a case ending.
 
 With --ignore-missing-endings only MISSING endings are not counted; wrong endings are mistakes (missing_endings.py).
+With --accept-endings (the reported rule) tanween on a colour word is not counted either (colour_tanween.py).
 
-Usage: python scripts/choice_vs_mistakes.py [--ignore-missing-endings]
+Usage: python scripts/choice_vs_mistakes.py [--ignore-missing-endings | --accept-endings]
 """
 import glob
 import sys
@@ -27,8 +28,9 @@ lab["method"] = read("key.csv").method
 lab["photo_no"] = read("blind_items.csv").photo_no
 lab["visual mistake"] = lab[VISUAL].max(axis=1)
 lab["grammar_real"] = lab.grammar * (1 - lab.case_only)
-if "--ignore-missing-endings" in sys.argv:
-    skip = pd.read_csv("results/missing_ending_only.csv", dtype=str)
+lists = ["results/missing_ending_only.csv", "results/colour_tanween_only.csv"]
+if "--ignore-missing-endings" in sys.argv or "--accept-endings" in sys.argv:
+    skip = pd.concat([pd.read_csv(f, dtype=str) for f in (lists if "--accept-endings" in sys.argv else lists[:1])])
     lab["grammar_real"] = lab.grammar.where(~lab.index.isin(skip.item_id[skip["sample"] == "eval_sample_v3_teacher"]), 0)
 lab["any mistake except endings"] = lab[["visual mistake", "grammar_real", "dialect_or_foreign"]].max(axis=1)
 kinds = ["visual mistake", "any mistake except endings"]

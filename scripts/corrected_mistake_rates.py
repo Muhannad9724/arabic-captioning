@@ -7,7 +7,8 @@ The share accepted is one number for all methods (10 of 12); the share missed is
 "fine points" = found mistakes that are only a small difference in wording by the person's own note (marked by Claude):
 the calculation is repeated without them.
 With --ignore-missing-endings a missing accusative ending is not a mistake (missing_endings.py).
-Usage: python scripts/corrected_mistake_rates.py [--ignore-missing-endings]
+With --accept-endings (the reported rule) tanween on a colour word is not a mistake either (colour_tanween.py).
+Usage: python scripts/corrected_mistake_rates.py [--ignore-missing-endings | --accept-endings]
 """
 import sys
 import numpy as np
@@ -24,8 +25,9 @@ def read(p):
 
 
 lab = read(V + "labels_final.csv").join(read(V + "key.csv").method).join(read(V + "blind_items.csv").photo_no)
-if "--ignore-missing-endings" in sys.argv:
-    skip = pd.read_csv("results/missing_ending_only.csv", dtype=str)
+lists = ["results/missing_ending_only.csv", "results/colour_tanween_only.csv"]
+if "--ignore-missing-endings" in sys.argv or "--accept-endings" in sys.argv:
+    skip = pd.concat([pd.read_csv(f, dtype=str) for f in (lists if "--accept-endings" in sys.argv else lists[:1])])
     lab.loc[skip.item_id[skip["sample"] == "eval_sample_v3_teacher"], "grammar"] = 0
 lab["ai"] = lab[T].max(axis=1)
 ai = lab.pivot(index="photo_no", columns="method", values="ai")

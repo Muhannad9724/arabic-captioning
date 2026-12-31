@@ -13,6 +13,8 @@ Usage: python scripts/error_analysis.py         (new translator: results/eval_sa
                                                      results/eval_sample_v3_teacher/)
        add --ignore-missing-endings to not count a missing accusative ending as an error
        (see missing_endings.py; saved as results/error_analysis_{v2,v3_teacher}_rule_*.csv)
+       add --accept-endings for the reported rule: also tanween on a colour word is not an error
+       (see colour_tanween.py; saved as results/error_analysis_{v2,v3_teacher}_rule2_*.csv)
 Outputs: results/error_analysis_v2_{labels,paired,agreement,auto}.csv, with --teacher
 results/error_analysis_v3_teacher_*.csv. With --old nothing is saved
 (the old tables are results/error_analysis_labels.csv and results/error_analysis_auto.csv).
@@ -39,15 +41,18 @@ def main():
     ap.add_argument("--old", action="store_true", help="the sample with the previous translator (OPUS-MT)")
     ap.add_argument("--teacher", action="store_true", help="the second evaluation: A, C100 and C trained on Gemma captions")
     ap.add_argument("--ignore-missing-endings", action="store_true", help="a missing accusative ending is not an error")
+    ap.add_argument("--accept-endings", action="store_true", help="missing accusative endings and tanween on colour words are not errors")
     args = ap.parse_args()
     old, teacher = args.old, args.teacher
     if old and teacher:
         ap.error("use --old or --teacher, not both")
-    if old and args.ignore_missing_endings:
+    if old and (args.ignore_missing_endings or args.accept_endings):
         ap.error("missing endings are listed only for the two newer samples")
     D = "results/eval_sample/" if old else "results/eval_sample_v3_teacher/" if teacher else "results/eval_sample_v2/"
     out = "results/error_analysis_v3_teacher" if teacher else "results/error_analysis_v2"
-    if args.ignore_missing_endings:
+    if args.accept_endings:
+        out += "_rule2"
+    elif args.ignore_missing_endings:
         out += "_rule"
     pairs = [("C100", "A"), ("C100", "B"), ("A", "B")]
     if teacher:
@@ -68,8 +73,9 @@ def main():
     lab = pd.read_csv(D + "labels_final.csv", dtype={"item_id": str}).set_index("item_id")
     r1 = pd.read_csv(D + "labels_r1.csv", dtype={"item_id": str}).set_index("item_id").loc[lab.index]
     r2 = pd.read_csv(D + "labels_r2.csv", dtype={"item_id": str}).set_index("item_id").loc[lab.index]
-    if args.ignore_missing_endings:
-        skip = pd.read_csv("results/missing_ending_only.csv", dtype=str)
+    lists = ["results/missing_ending_only.csv", "results/colour_tanween_only.csv"]
+    if args.ignore_missing_endings or args.accept_endings:
+        skip = pd.concat([pd.read_csv(f, dtype=str) for f in (lists if args.accept_endings else lists[:1])])
         lab.loc[skip.item_id[skip["sample"] == D.split("/")[1]], ["grammar", "case_only"]] = 0
     lab["method"] = key.loc[lab.index]; lab["photo_no"] = items.photo_no.loc[lab.index]
     lab["grammar_lenient"] = lab.grammar * (1 - lab.case_only)   # not counting missing case endings only

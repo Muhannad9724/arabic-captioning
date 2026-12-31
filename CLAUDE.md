@@ -17,8 +17,8 @@ Test CIDEr 0.411 and 1.094 (C100 1.398). Main measure = people's choice between 
 done by M and R2 on 2026-12-31: Cteacher 42%, A 36%, C100 16%. Cteacher clearly beats C100, no clear difference from A.
 But blind AI labels on the same captions: any mistake Cteacher 43%, A 28%, C100 26% (Cteacher clearly worse than both). Author's check of 20 labels: AI missed a mistake in 4 of 8 captions it marked correct; in 60 more it missed 8. Corrected rates: Cteacher 48%, A 43%, C100 25% (Cteacher clearly worse than C100, not clear against A).
 
-Error rule (since 2026-12-31, author's decision): a missing accusative ending is NOT an error, a wrong ending is. The numbers above use the old rule; reported rates now (any error):
-first sample A 23%, B 43%, C100 7%; second sample corrected A 45%, C100 19%, Cteacher 51%. Say in reports that C100 is 19% / 25% if missing endings are counted. See FINDINGS.md 3.21b.
+Error rule (since 2026-12-31, author's decision): a missing accusative ending and tanween on a colour word ("أزرقًا") are NOT errors; other wrong endings are. Scripts: --accept-endings. The numbers above use the old rule; reported rates now (any error):
+first sample A 17%, B 43%, C100 7%; second sample corrected A 40%, C100 19%, Cteacher 50%. Say in reports what changes if both are counted (first: A 23%, C100 19%, not clear; second: A 43%, C100 25%, Cteacher 48%). See FINDINGS.md 3.21c.
 
 LoRA layers ablation (FINDINGS.md 3.23): attention + MLP on 25% data, dev CIDEr 1.264 against 1.222 (not clear), BERTScore 0.849 against 0.843 (clear). Main models use attention only.
 

@@ -43,15 +43,15 @@ captions are bad. People liked them: on 100 other test photos, the same two rate
 The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is not clearly different from A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
 47 of 100 photos, both of them authors of this project, and one of them very fast.
 
-**Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with one author's check of 80 captions. A missing accusative ending ("قميص أحمر" for "قميصًا أحمر") is not counted as an error.
+**Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with one author's check of 80 captions. Two kinds of case endings are not counted as errors: a missing accusative ending ("قميص أحمر" for "قميصًا أحمر") and tanween on a colour word ("أزرقًا" for "أزرق").
 
 | Method | At least one error, AI labels | Corrected (95% range) |
 |---|---|---|
-| A: Translate (English caption, then TranslateGemma 12B) | 28% | 45% (30-60) |
-| C: LoRA fine-tuning (100% of data) | 17% | 19% (11-31) |
-| C: LoRA fine-tuning (captions by Gemma 4 31B) | 43% | 51% (36-63) |
+| A: Translate (English caption, then TranslateGemma 12B) | 22% | 40% (26-56) |
+| C: LoRA fine-tuning (100% of data) | 17% | 19% (10-31) |
+| C: LoRA fine-tuning (captions by Gemma 4 31B) | 43% | 50% (35-63) |
 
-The Gemma-trained model clearly makes more errors than the first C (+32 points, 15 to 45), but the difference from A is not clear (+6, -13 to 23). If missing endings were counted, the first C would be at 25% (corrected).
+The Gemma-trained model clearly makes more errors than the first C (+32 points, 15 to 44), but the difference from A is not clear (+10, -9 to 27). If these endings were counted, the corrected rates would be A 43%, the first C 25% and the Gemma-trained C 48%.
 Details: `FINDINGS.md`, section 3.22.
 
 **What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
@@ -64,7 +64,7 @@ Details: `FINDINGS.md`, section 3.22.
 | About the same | 2% (0-6) |
 
 A was picked clearly more often than C (22.5 points, 95% range 8.5 to 36.5) and B, the opposite of the CIDEr ranking. The raters agreed on
-64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, both of them authors of this project. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 7% of C's, clearly the fewest. If missing accusative endings were counted, C would be at 19%, not clearly better than A (`FINDINGS.md`, section 3.21b).
+64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, both of them authors of this project. In the blind error check (AI labels), 17% of A's captions had an error, 43% of B's and 7% of C's, clearly the fewest. If the two kinds of case endings above were counted, A would be at 23% and C at 19%, not a clear difference (`FINDINGS.md`, sections 3.21b and 3.21c).
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).
@@ -190,7 +190,8 @@ python scripts/compare_test.py "A=results/test_A_E3_gemma12b.csv" "C100=results/
 ```bash
 python scripts/make_eval_sample.py   # 100 random test photos, captions of A, B, C100 shuffled; key kept apart
 python scripts/error_analysis.py     # error rates per method from the blind labels + automatic checks
-python scripts/missing_endings.py    # list captions with only a missing accusative ending; then add --ignore-missing-endings to the error scripts for the reported rates
+python scripts/missing_endings.py    # list captions with only a missing accusative ending
+python scripts/colour_tanween.py     # list captions with only tanween on a colour word; then add --accept-endings to the error scripts for the reported rates
 python human_eval/build_site.py      # rating page with the photos inside (built page is not committed)
 python scripts/count_case_endings.py # missing or wrong case endings per method
 python human_eval/analyze.py human_eval/answers/rater_*.csv --out human_eval/answers/summary_2raters.csv   # picks per method, Krippendorff's alpha

@@ -1,7 +1,7 @@
 """List the captions whose ONLY grammar problem is a missing accusative ending ("قميص أحمر" for "قميصًا أحمر").
 
 The project author decided (2026-12-31, after seeing the results) that a missing ending is not an error: the text is
-still clear and many writers leave it out. A WRONG ending ("أزرقًا" for "أزرق", "كلبين" for "كلبان") stays an error.
+still clear and many writers leave it out. A WRONG ending ("كلبين" for "كلبان") stays an error; for "أزرقًا" see colour_tanween.py.
 The label files are not changed. This list is read by error_analysis.py, choice_vs_mistakes.py and
 corrected_mistake_rates.py when they get --ignore-missing-endings.
 

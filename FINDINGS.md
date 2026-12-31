@@ -597,7 +597,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
 - **Answers on the old page exist and are kept apart** (`human_eval/answers_old_version/`): one rater, all 100 photos, 2026-12-30. The project owner's account also has 36 photos in the page's database. They compare the OPUS-MT captions, so they do not count for the new version. That rater gave the same answer to all three questions on 99 of 100 photos: the questions may need a short instruction to answer each one separately.
 - **Old-page answers are not used (decided 2026-12-30).** Only answers from the current page count: they are the only ones about the current A captions. The first rater was asked to rate again. The old files stay in `human_eval/answers_old_version/` as a record; the reports mention that they exist but not their numbers.
 - **One question per photo (changed 2026-12-30, before the new page went live):** "What is the best caption for this photo?" (`best`). A short hint asks raters to think about the match with the photo, correct and natural Arabic, and the most important things. Why: it is quicker, and the first rater gave the same answer to all three questions on 99 of 100 photos. The cost: the new answers give one overall preference and cannot show accuracy, fluency and relevance separately. The first rater's three-question answers stay as they are; `human_eval/analyze.py` reads both kinds of file, but not mixed together.
-- **First result with the new A captions (rater M, the project author, 100 photos, 2026-12-30, blind):**
+- **First result with the new A captions (rater M, one of the two project authors, 100 photos, 2026-12-30, blind):**
 
   | Method | Picked as best (95% range) |
   |---|---|
@@ -609,7 +609,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
   - A minus B: +26 points (11 to 41), clear. A minus C: +17 (0 to 34), touches zero, so **not clear**. C minus B: +9 (-5 to 22), not clear.
   - This goes against the metrics, where C is far ahead of A (CIDEr 1.398 against 0.591), but fits the error labels, where A and C are close.
   - One rater, who knows the project and may recognise a style.
-- **Two raters (R2 added 2026-12-30; R2 is the person who had also rated the old page):**
+- **Two raters (R2 added 2026-12-30; R2 is the other project author and had also rated the old page):**
 
   | Method | Rater M | Rater R2 | Both (95% range) |
   |---|---|---|---|
@@ -621,7 +621,7 @@ Files: `results/eval_sample/` (blind items, key, guide, labels_r1, labels_r2, la
   - Both together (`scripts/human_eval_pairs.py`): A minus C +22.5 points (8.5 to 36.5), **clear**; A minus B +28.5 (15.5 to 41), clear; C minus B +6 (-5.5 to 17.5), not clear. R2 alone: A minus C +28 (12 to 44), clear.
   - Agreement: same answer on 64 of 100 photos, Krippendorff's alpha 0.44 (moderate).
   - **People and metrics disagree:** CIDEr and BERTScore put C far ahead of A. Possible reason (not tested): A says more. Mean words on these photos: A 8.2, B 6.8, C 5.6. On the 62 photos where the AI labels found no error in A or C, M picked A 31 and C 16, R2 picked A 36 and C 9.
-  - **Limits:** two raters only; M is the project author. R2 answered fast: median 3 seconds between answers (M: 11), 51 of 100 under 3 seconds, mostly in groups of ten with pauses of 1.5 to 3 minutes. R2 may have looked at the photos first and entered the answers after; we have not confirmed this. The agreement with M is far above chance, so the answers are not random.
+  - **Limits:** two raters only, and both are authors of this project, so neither is an independent rater. R2 answered fast: median 3 seconds between answers (M: 11), 51 of 100 under 3 seconds, mostly in groups of ten with pauses of 1.5 to 3 minutes. R2 may have looked at the photos first and entered the answers after; we have not confirmed this. The agreement with M is far above chance, so the answers are not random.
 
 ### 3.18 A second model for Approach B: AIN-7B (Arabic-focused, 7B) is not better than Qwen3-VL-4B
 
@@ -803,7 +803,7 @@ Automatic checks on all 1,000 test captions:
 - **What is left in A's grammar:** 6 of the 15 are a wrong ending on a colour word ("قميصًا أزرقًا" for "أزرق"). Others are literal phrases ("يستقل موجة", boards a wave) and agreement slips ("يجلس امرأتان"). On all 1,000 test captions, 60 have such a colour ending (OPUS-MT: 1).
 - **Some of A's visual errors start in the English caption or are added in translation.** Added: "red-collared jacket" became a red jacket; "float on a river" became swimming; "bends down with pug" became carrying it.
 
-**A person checked 20 of the 300 labels (2026-12-30, the project author; `scripts/label_check_summary.py`).** 18 random captions (6 per method, half with an AI-marked error) plus one of each rare type; method hidden, the AI's answer visible.
+**A person checked 20 of the 300 labels (2026-12-30, project author M; `scripts/label_check_summary.py`).** 18 random captions (6 per method, half with an AI-marked error) plus one of each rare type; method hidden, the AI's answer visible.
 - On whether the caption has an error, the person agreed with the AI on 14 of 20 (12 "agree"; in 067-2 and 076-1 they said "disagree" but kept the AI's ticks and described a further problem).
 - **Missed by the AI: 2 of 9** captions marked as correct had a visual error (070-2: the ball is in the dog's mouth, not beside it; 055-2: the child is being sprayed, not playing in the water).
 - **Rejected: 4 of 11** captions marked as wrong (003-3, 021-1, 040-3, 043-2). They left the AI's ticks but wrote that the wording is also acceptable. These are exactly the four captions in the sample with `case_only` = 1. 040-3 also had a "table instead of deck" error; the note calls the whole description acceptable.
@@ -889,7 +889,7 @@ Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results
 - **Extra detail is sometimes right, sometimes wrong** (an informal look by Claude at 12 dev photos, not a measured rate). Right: "كلب بني يقفز في الهواء فوق عشب أخضر بجانب جدار حجري"
   (C100: "كلب بني يقفز في الهواء"). Wrong: a woman drinking from a cup became "تقرأ ورقة بيضاء"; a boy lying on his stomach became "على ظهره"; a sign was misspelled. A longer caption has more chances to be wrong.
 
-**Main measure: people's choice (2026-12-31).** 100 test photos that were not in the first evaluation, blind, captions in random order, the same two raters (M = project author, R2):
+**Main measure: people's choice (2026-12-31).** 100 test photos that were not in the first evaluation, blind, captions in random order, the same two raters (M and R2, the two project authors):
 
 | Method | M | R2 | Both (95% range over photos) |
 |---|---|---|---|
@@ -902,7 +902,7 @@ Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results
 - **It is level with A, not clearly better:** +5.5 points (-9 to 19.5). C100 is again clearly below A (-20.5, -30.5 to -10.5). So the new captions closed the gap to translation, without a separate 12B translator when captioning.
 - **People and metrics disagree completely here.** The model people picked most often has the lowest CIDEr and BERTScore (0.411 and 0.736); the one they picked least has the highest (1.398 and 0.859). On this task, these scores with short references should not decide which model is best.
 - **Why? Probably detail, but not proven.** Average words on these photos: Gemma-trained C 10.6, A 7.9, C100 5.4. Raters did not judge the control, so we cannot say how much comes from longer captions and how much from better writing.
-- **Weak points.** Only two raters. They agree less than before (47 of 100 photos, alpha 0.21; first evaluation 64 and 0.44). R2 took 1.8 seconds between answers (median; M 13), too short to compare three captions with a photo carefully, and may miss wrong details. M knows the project and may recognise the long captions.
+- **Weak points.** Only two raters. They agree less than before (47 of 100 photos, alpha 0.21; first evaluation 64 and 0.44). R2 took 1.8 seconds between answers (median; M 13), too short to compare three captions with a photo carefully, and may miss wrong details. Both raters are project authors and may recognise the long captions.
   The main result does not depend on R2: it is clear for M alone.
 - Files: `human_eval/answers_teacher/`.
 
@@ -925,7 +925,7 @@ Files: `scripts/missing_endings.py`, `results/missing_ending_only.csv`, `results
 - **Limits:** AI labels; a person checked 20 of them (next paragraph). The labellers did not see which method wrote a caption, but this project's instruction file with the general results was loaded for them automatically, and the long captions are easy to recognise. Compare rates only inside this table, not with 3.21: other photos and another labelling run.
 - Files: `results/eval_sample_v3_teacher/labels_*.csv`, `results/error_analysis_v3_teacher_*.csv`.
 
-**A person checked 20 of these labels (2026-12-31, the project author; `scripts/label_check_teacher_summary.py`).** Random captions, method hidden: 12 where the AI marked a mistake and 8 where it marked none. This time the person answered before seeing the AI's answer.
+**A person checked 20 of these labels (2026-12-31, project author M; `scripts/label_check_teacher_summary.py`).** Random captions, method hidden: 12 where the AI marked a mistake and 8 where it marked none. This time the person answered before seeing the AI's answer.
 - **Before seeing the AI's answer,** the person agreed with it on whether there is a mistake in 13 of 20.
 - **The AI's marks are mostly right:** after seeing the reasons, the person accepted 10 of 12. The two rejected are both grammar: "ثلاث نساء يقفون" (007-1, masculine verb for women) and a missing ending (044-3, `case_only`).
 - **The AI missed mistakes: the person found one in 4 of the 8 captions it marked as correct.** 092-2: two people "walking", but one is sitting. 093-2: a dog "chasing" cows that stand still. 067-3: "some" people hold a sign, the person says one. 008-2: "on a tyre" for a tyre swing; by our guide this may be only a missing detail.
@@ -988,6 +988,6 @@ Mistake rates corrected with both checks (AI marks accepted: 10 of 12; missed mi
 
 ## 5. Next steps
 
-1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
+1. Add at least one more rater who does not know the project (3.17): the two done so far are both project authors.
 2. Train attention + MLP adapters (3.23) on 100% of the data, if there is time.
 3. Gemma-trained C (3.22) is liked but makes more mistakes than C100: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.

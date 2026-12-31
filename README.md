@@ -41,9 +41,9 @@ captions are bad. People liked them: on 100 other test photos, the same two rate
 | About the same | 7% (4-10) |
 
 The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is level with A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
-47 of 100 photos, one of them the project author and the other very fast.
+47 of 100 photos, both of them authors of this project, and one of them very fast.
 
-**Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with the project author's check of 80 captions. A missing accusative ending ("قميص أحمر" for "قميصًا أحمر") is not counted as an error.
+**Liked more, but wrong more often.** We checked the same 300 captions for errors, blind: AI labels, corrected with one author's check of 80 captions. A missing accusative ending ("قميص أحمر" for "قميصًا أحمر") is not counted as an error.
 
 | Method | At least one error, AI labels | Corrected (95% range) |
 |---|---|---|
@@ -64,7 +64,7 @@ Details: `FINDINGS.md`, section 3.22.
 | About the same | 2% (0-6) |
 
 A was picked clearly more often than C (22.5 points, 95% range 8.5 to 36.5) and B, the opposite of the CIDEr ranking. The raters agreed on
-64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, one of them the project author. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 7% of C's, clearly the fewest. If missing accusative endings were counted, C would be at 19%, not clearly better than A (`FINDINGS.md`, section 3.21b).
+64 of 100 photos (Krippendorff's alpha 0.44). Limits: only two raters, both of them authors of this project. In the blind error check (AI labels), 23% of A's captions had an error, 43% of B's and 7% of C's, clearly the fewest. If missing accusative endings were counted, C would be at 19%, not clearly better than A (`FINDINGS.md`, section 3.21b).
 
 Where to read more: `EXPERIMENTS.md` (every run with its settings and scores), `FINDINGS.md`
 (what we learned, significance tests, limits), `DATA.md` (data sources, licences, quality).

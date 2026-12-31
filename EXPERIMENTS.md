@@ -241,7 +241,7 @@ OPUS-MT rows below are re-scored from the saved files; they match the earlier re
 | Date | Rater | A: Translate (TranslateGemma 12B) | B: Zero-shot Arabic (Qwen3-VL-4B, P4) | C: LoRA fine-tuning (100% of data) | About the same | Note |
 |---|---|---|---|---|---|---|
 | 2026-12-30 | M (project author) | 47% (38-57) | 21% (14-29) | 30% (22-39) | 2% (0-5) | A clearly above B; A against C not clear (+17 points, 0 to 34). One rater only. |
-| 2026-12-30 | R2 | 52% | 21% | 24% | 3% | A clearly above C (+28 points, 12 to 44) and B. Fast answers (median 3 s). |
+| 2026-12-30 | R2 (project author) | 52% | 21% | 24% | 3% | A clearly above C (+28 points, 12 to 44) and B. Fast answers (median 3 s). |
 | 2026-12-30 | M and R2 together | 50% (42-57) | 21% (15-28) | 27% (20-35) | 2% (0-6) | A clearly above C (+22.5, 8.5 to 36.5) and B. Same pick on 64 of 100 photos, alpha 0.44. |
 
 ### Check of the AI error labels by a person (20 of 300 captions)
@@ -281,7 +281,7 @@ Human evaluation (the main measure; one question per photo, 100 new test photos,
 | Date | Rater | A: Translate (TranslateGemma 12B) | C: LoRA fine-tuning (100% of data) | C: LoRA fine-tuning (Gemma captions) | About the same | Note |
 |---|---|---|---|---|---|---|
 | 2026-12-31 | M (project author) | 31% | 17% | 38% | 14% | Gemma-trained C clearly above C100 (+21, 7 to 35). |
-| 2026-12-31 | R2 | 41% | 14% | 45% | 0% | Same (+31, 17 to 45). Very fast: median 1.8 s between answers. |
+| 2026-12-31 | R2 (project author) | 41% | 14% | 45% | 0% | Same (+31, 17 to 45). Very fast: median 1.8 s between answers. |
 | 2026-12-31 | Both | 36% (28-44) | 16% (11-20) | 42% (34-49) | 7% (4-10) | Gemma-trained C minus C100: +26 (15.5 to 36.5), clear. Minus A: +5.5 (-9 to 19.5), not clear. Same answer on 47 of 100, alpha 0.21. |
 
 Mistakes in the same 300 captions (blind AI labels, two labellers and a judge; share of captions, 95% range):

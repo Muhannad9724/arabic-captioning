@@ -1,0 +1,13 @@
+comparison,error,points,low,high
+Cteacher minus C100,any_visual,15,5,24
+Cteacher minus C100,grammar,2,-8,12
+Cteacher minus C100,grammar_lenient,13,5,22
+Cteacher minus C100,any_error,17,5,28
+Cteacher minus A,any_visual,11,1,21
+Cteacher minus A,grammar,4,-8,16
+Cteacher minus A,grammar_lenient,10,-1,21
+Cteacher minus A,any_error,15,1,29
+C100 minus A,any_visual,-4,-11,4
+C100 minus A,grammar,2,-9,12
+C100 minus A,grammar_lenient,-3,-11,5
+C100 minus A,any_error,-2,-13,9

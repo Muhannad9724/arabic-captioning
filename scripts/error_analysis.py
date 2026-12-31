@@ -9,7 +9,10 @@
 
 Usage: python scripts/error_analysis.py         (new translator: results/eval_sample_v2/)
        python scripts/error_analysis.py --old   (previous translator, OPUS-MT: results/eval_sample/)
-Outputs: results/error_analysis_v2_{labels,paired,agreement,auto}.csv. With --old nothing is saved
+       python scripts/error_analysis.py --teacher   (A, C100 and C trained on Gemma captions:
+                                                     results/eval_sample_v3_teacher/)
+Outputs: results/error_analysis_v2_{labels,paired,agreement,auto}.csv, with --teacher
+results/error_analysis_v3_teacher_*.csv. With --old nothing is saved
 (the old tables are results/error_analysis_labels.csv and results/error_analysis_auto.csv).
 """
 import argparse
@@ -32,15 +35,26 @@ def kappa(x, y):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--old", action="store_true", help="the sample with the previous translator (OPUS-MT)")
-    old = ap.parse_args().old
-    D = "results/eval_sample/" if old else "results/eval_sample_v2/"
+    ap.add_argument("--teacher", action="store_true", help="the second evaluation: A, C100 and C trained on Gemma captions")
+    args = ap.parse_args()
+    old, teacher = args.old, args.teacher
+    if old and teacher:
+        ap.error("use --old or --teacher, not both")
+    D = "results/eval_sample/" if old else "results/eval_sample_v3_teacher/" if teacher else "results/eval_sample_v2/"
+    out = "results/error_analysis_v3_teacher" if teacher else "results/error_analysis_v2"
+    pairs = [("C100", "A"), ("C100", "B"), ("A", "B")]
+    if teacher:
+        del NAMES["B"], FILES["B"]
+        NAMES["Cteacher"] = "C: LoRA fine-tuning (Gemma captions)"
+        FILES["Cteacher"] = "results/test_Cteacher_e3.csv"
+        pairs = [("Cteacher", "C100"), ("Cteacher", "A"), ("C100", "A")]
     if old:
         NAMES["A"] = "A (previous translator): Translate (English caption, then OPUS-MT)"
         FILES["A"] = "results/test_A_E3_opus.csv"
 
     def save(table, name):
         if not old:
-            table.to_csv(f"results/error_analysis_v2_{name}.csv", index=False)
+            table.to_csv(f"{out}_{name}.csv", index=False)
 
     key = pd.read_csv(D + "key.csv", dtype=str).set_index("item_id").method
     items = pd.read_csv(D + "blind_items.csv", dtype={"item_id": str}).set_index("item_id")
@@ -76,10 +90,10 @@ def main():
     print(res.to_string(index=False))
     save(res, "labels")
 
-    # paired differences on the same photos (C100 vs A, C100 vs B, A vs B) for the main columns
+    # paired differences on the same photos for the main columns
     print("\nPaired differences (percentage points, 95% interval; same photos):")
     paired = []
-    for x, y in [("C100", "A"), ("C100", "B"), ("A", "B")]:
+    for x, y in pairs:
         for c in ["any_visual", "grammar", "grammar_lenient", "any_error"]:
             sx = lab[lab.method == x].set_index("photo_no")[c]; sy = lab[lab.method == y].set_index("photo_no")[c]
             d = (sx - sy.loc[sx.index]); bs = [d.loc[b].mean() for b in boots]

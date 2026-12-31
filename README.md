@@ -41,7 +41,11 @@ captions are bad. People liked them: on 100 other test photos, the same two rate
 | About the same | 7% (4-10) |
 
 The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 36.5) and is level with A (5.5 points, -9 to 19.5). Limits: two raters who agreed on only
-47 of 100 photos, one of them the project author and the other very fast; its error rate has not been measured. Details: `FINDINGS.md`, section 3.22.
+47 of 100 photos, one of them the project author and the other very fast.
+
+**Liked more, but wrong more often.** In a blind check of the same 300 captions (AI labels), 43% of the Gemma-trained model's captions had at least one mistake, against 26% for the first C
+(17 points, 95% range 5 to 28) and 28% for A (15 points, 1 to 29). The raters picked it on 54% of the photos where its caption was right and on 24% of those where it had a mistake
+(case endings not counted). Details: `FINDINGS.md`, section 3.22.
 
 **What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
@@ -172,6 +176,8 @@ python scripts/human_eval_pairs.py human_eval/answers/rater_*.csv   # difference
 python scripts/make_eval_sample.py --teacher && python human_eval/build_site.py --teacher
 python human_eval/analyze.py human_eval/answers_teacher/rater_*.csv --key results/eval_sample_v3_teacher/key.csv --out human_eval/answers_teacher/summary.csv
 python scripts/human_eval_pairs.py --teacher human_eval/answers_teacher/rater_*.csv
+python scripts/error_analysis.py --teacher   # mistakes in the same 300 captions (blind AI labels)
+python scripts/choice_vs_mistakes.py         # did raters avoid captions with mistakes?
 ```
 
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.

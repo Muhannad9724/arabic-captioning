@@ -283,3 +283,11 @@ Human evaluation (the main measure; one question per photo, 100 new test photos,
 | 2026-12-31 | M (project author) | 31% | 17% | 38% | 14% | Gemma-trained C clearly above C100 (+21, 7 to 35). |
 | 2026-12-31 | R2 | 41% | 14% | 45% | 0% | Same (+31, 17 to 45). Very fast: median 1.8 s between answers. |
 | 2026-12-31 | Both | 36% (28-44) | 16% (11-20) | 42% (34-49) | 7% (4-10) | Gemma-trained C minus C100: +26 (15.5 to 36.5), clear. Minus A: +5.5 (-9 to 19.5), not clear. Same answer on 47 of 100, alpha 0.21. |
+
+Mistakes in the same 300 captions (blind AI labels, two labellers and a judge; share of captions, 95% range):
+
+| Date | Method | Any visual mistake | Grammar | Any mistake | Any mistake, without endings only | Note |
+|---|---|---|---|---|---|---|
+| 2026-12-31 | A: Translate (TranslateGemma 12B) | 12% (6-18) | 19% (11-27) | 28% (20-37) | 22% | |
+| 2026-12-31 | C: LoRA fine-tuning (100% of data) | 8% (3-14) | 21% (13-29) | 26% (18-35) | 17% | No clear difference from A. |
+| 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 23% (15-31) | 23% (15-31) | 43% (33-52) | 42% | Picked most by people, but clearly more mistakes than C100 (+17, 5 to 28) and A (+15, 1 to 29). |

@@ -1,0 +1,4 @@
+Method,captions,with Latin letters,with other non-Arabic letters,empty,repeated word,mean words
+"A: Translate (English caption, then TranslateGemma 12B)",1000,1,0,0,1,7.9
+C: LoRA fine-tuning (100% of data),1000,0,2,0,0,5.5
+C: LoRA fine-tuning (Gemma captions),1000,7,3,0,0,10.6

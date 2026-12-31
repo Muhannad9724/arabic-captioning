@@ -878,8 +878,26 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - **Why? Probably detail, but not proven.** Average words on these photos: Gemma-trained C 10.6, A 7.9, C100 5.4. Raters did not judge the control, so we cannot say how much comes from longer captions and how much from better writing.
 - **Weak points.** Only two raters. They agree less than before (47 of 100 photos, alpha 0.21; first evaluation 64 and 0.44). R2 took 1.8 seconds between answers (median; M 13), too short to compare three captions with a photo carefully, and may miss wrong details. M knows the project and may recognise the long captions.
   The main result does not depend on R2: it is clear for M alone.
-- **Not measured:** the error rate of the new captions. Section 3.22 shows examples of wrong details, so "preferred" does not mean "more correct".
 - Files: `human_eval/answers_teacher/`.
+
+**Mistakes in the same 300 captions (2026-12-31).** Same method as 3.21: two AI labellers (Claude) working separately, a third AI settled the 28 captions where they disagreed. Share of captions with each mistake (95% range):
+
+| Method | Not in the photo | Wrong action | Wrong detail | Any visual mistake | Grammar | Grammar, without endings only | Any mistake | Any mistake, without endings only |
+|---|---|---|---|---|---|---|---|---|
+| A: Translate (English caption, then TranslateGemma 12B) | 3% | 4% | 6% | 12% (6-18) | 19% (11-27) | 12% (6-19) | 28% (20-37) | 22% |
+| C: LoRA fine-tuning (100% of data) | 3% | 4% | 1% | 8% (3-14) | 21% (13-29) | 9% (4-15) | 26% (18-35) | 17% |
+| C: LoRA fine-tuning (Gemma captions) | 10% | 8% | 5% | 23% (15-31) | 23% (15-31) | 22% (14-30) | 43% (33-52) | 42% |
+
+- **The version people picked most often also makes the most mistakes.** Any mistake: +17 points against C100 (95% range 5 to 28) and +15 against A (1 to 29). Visual mistakes: +15 (5 to 24) and +11 (1 to 21). All clear, but the ranges against A almost reach 0.
+- **Without captions whose only problem is an ending, the gap is larger:** +25 against C100 (14 to 35) and +20 against A (7 to 33).
+- **It stopped making the ending mistakes** of the Rev captions (1 caption with only an ending problem; C100 12, A 7), but it makes heavier wording mistakes: wrong agreement, and words that make no sense ("مدينة ملاكمة", "طائر قرش", "بينما يمر بهموم").
+- **C100 against A: no clear difference** on any of these measures.
+- **Part of the reason may be length:** a longer caption has more chances to be wrong. It has 2.2 visual mistakes per 100 words, A 1.7 and C100 1.5 (small counts, not tested).
+- **Raters did not simply ignore mistakes** (`scripts/choice_vs_mistakes.py`; we thought of this check after seeing the results). They picked the Gemma-trained C on 24% of the 42 photos where its caption had a mistake (endings not counted) and on 54% of the other 58: -30.5 points (-44 to -16). Both raters show this, R2 too.
+- **How to read it:** the captions are liked more when they are right, and they are wrong too often. For a user who needs correct captions (for example a blind person), this version is not better than C100 or A.
+- **Agreement of the two labellers:** kappa 0.86 (not in the photo), 0.76 (action), 0.69 (detail), 0.89 (grammar).
+- **Limits:** AI labels, no person has checked these 300. The labellers did not see which method wrote a caption, but this project's instruction file with the general results was loaded for them automatically, and the long captions are easy to recognise. Compare rates only inside this table, not with 3.21: other photos and another labelling run.
+- Files: `results/eval_sample_v3_teacher/labels_*.csv`, `results/error_analysis_v3_teacher_*.csv`.
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 
@@ -900,10 +918,10 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
 - **Approach A's translator was changed after its test results were known**, and it is a 12B model, so A is much larger than B and C. All limits of this change are listed at the end of 3.21.
-- **The error labels in 3.16 and 3.21 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
+- **The error labels in 3.16, 3.21 and 3.22 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
 2. Fix the missing case endings in the training captions and check whether raters then prefer C more.
-3. Gemma-trained C (3.22): count its errors with the same blind labels as A, B and C100, and add raters. Have people rate the longest-caption control, to separate length from writing.
+3. Gemma-trained C (3.22) is liked but makes more mistakes: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.

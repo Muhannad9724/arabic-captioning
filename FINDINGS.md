@@ -1026,3 +1026,17 @@ Three AI reviewers read the short report and every point was checked against the
 1. Add at least one more rater who does not know the project (3.17): the two done so far are both project authors.
 2. Train attention + MLP adapters (3.23) on 100% of the data, if there is time.
 3. Gemma-trained C (3.22) is liked but makes more mistakes than C100: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.
+
+### 3.25 Last human evaluation: all four methods, raters from outside the project (planned, no answers yet)
+
+**Plan, written on 2026-12-31 before any answer:**
+- **Why:** the first two evaluations used different photos and different methods, so their numbers cannot be compared, and both raters are authors of the project.
+- **Photos:** 100 new test photos, none rated before (`python scripts/make_eval_sample.py --final`, seed 0, `results/eval_sample_v4_final/`).
+- **Captions:** the final test captions of A (TranslateGemma), B (Qwen3-VL-4B), C100 and C trained on Gemma captions, in random order, method hidden. Nothing was generated or trained again. No photo has two identical captions.
+- **Question:** the same as before: which caption is the best for this photo, or "about the same".
+- **Raters:** at least three Arabic speakers who are not authors. They are not told which methods are compared or what we expect. The two authors do not rate. Only raters who finish all 100 photos count, and every finished rater counts, whatever the answers. Target date: 2027-01-08.
+- **Main comparison:** C trained on Gemma captions against A. The other five pairs are secondary. "Clear" = the 95% bootstrap range over photos excludes 0 (10,000 resamples, seed 0).
+- **We report the result whatever it is,** with agreement (Krippendorff's alpha) and each rater's own numbers. The first two evaluations stay in the report and are not pooled with this one.
+- **Limits known now:** a difference of about 5 points (as in 3.22) is too small to be clear with 100 photos. With four captions, similar ones can share the votes: A and the Gemma-trained C both write longer captions.
+
+Commands: `python human_eval/build_site.py --final`; then `python human_eval/analyze.py human_eval/answers_final/rater_*.csv --key results/eval_sample_v4_final/key.csv --out human_eval/answers_final/summary.csv` and `python scripts/human_eval_pairs.py --final human_eval/answers_final/rater_*.csv`.

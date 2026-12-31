@@ -7,6 +7,7 @@ and raters never see which method wrote a caption.
 Usage: python scripts/make_eval_sample.py            (current sample, new translator)
        python scripts/make_eval_sample.py --a-file results/test_A_E3_opus.csv --out results/eval_sample   (old sample)
        python scripts/make_eval_sample.py --teacher   (100 NEW test photos; A, C100 and C trained on Gemma captions; FINDINGS.md 3.22)
+       python scripts/make_eval_sample.py --final     (100 NEW test photos; all four methods A, B, C100, Cteacher; FINDINGS.md 3.25)
 The seed fixes the photos and the order, so only the A captions differ between the two samples.
 An existing sample is never overwritten.
 Outputs (results/eval_sample_v2/):
@@ -24,7 +25,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--a-file", default="results/test_A_E3_gemma12b.csv", help="Approach A test captions")
 ap.add_argument("--out", default="results/eval_sample_v2")
 ap.add_argument("--teacher", action="store_true", help="new sample for the teacher experiment, without the photos rated before")
+ap.add_argument("--final", action="store_true", help="last evaluation: all four methods, without the photos rated before")
 args = ap.parse_args()
+if args.teacher and args.final:
+    ap.error("use --teacher or --final, not both")
 METHODS = {  # code -> saved test predictions (final settings)
     "A": args.a_file,
     "B": "results/test_B_P4_4B.csv",
@@ -34,6 +38,9 @@ if args.teacher:
     del METHODS["B"]
     METHODS["Cteacher"] = "results/test_Cteacher_e3.csv"
     args.out = "results/eval_sample_v3_teacher"
+if args.final:
+    METHODS["Cteacher"] = "results/test_Cteacher_e3.csv"
+    args.out = "results/eval_sample_v4_final"
 
 out = Path(args.out)
 if (out / "key.csv").exists():
@@ -48,6 +55,10 @@ if args.teacher:
     rated = set(pd.read_csv("results/eval_sample_v2/blind_items.csv").image)
     test_images = [i for i in test_images if i not in rated]
     assert len(test_images) == 900
+if args.final:
+    rated = {i for s in ("v2", "v3_teacher") for i in pd.read_csv(f"results/eval_sample_{s}/blind_items.csv").image}
+    test_images = [i for i in test_images if i not in rated]
+    assert len(test_images) == 800
 rng = np.random.default_rng(SEED)
 photos = sorted(rng.choice(test_images, N_PHOTOS, replace=False))
 items, key = [], []

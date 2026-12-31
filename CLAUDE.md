@@ -15,7 +15,7 @@ human_eval/answers_old_version/ (OPUS-MT captions) is kept as a record and not u
 Teacher experiment (FINDINGS.md 3.22, 2026-12-31): two extra C models trained on 1 caption per train photo, by Gemma 4 31B ("Cteacher") or the longest Rev caption ("Clongest", the control).
 Test CIDEr 0.411 and 1.094 (C100 1.398). Main measure = people's choice between A, C100 and Cteacher on 100 new test photos (results/eval_sample_v3_teacher/, answers in human_eval/answers_teacher/):
 done by M and R2 on 2026-12-31: Cteacher 42%, A 36%, C100 16%. Cteacher clearly beats C100, level with A.
-But blind AI labels on the same captions: any mistake Cteacher 43%, A 28%, C100 26% (Cteacher clearly worse than both).
+But blind AI labels on the same captions: any mistake Cteacher 43%, A 28%, C100 26% (Cteacher clearly worse than both). Author's check of 20 labels: AI missed a mistake in 4 of 8 captions it marked correct, so rates are too low and the gap is not confirmed by people.
 
 ## Data (already prepared)
 - data/raw/: flickr8k-rev.txt (main, 5 captions/image), Flickr8k.arabic.full.txt (machine-translated, 3/image),

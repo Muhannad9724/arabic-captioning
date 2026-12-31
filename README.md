@@ -45,7 +45,8 @@ The Gemma-trained model clearly beats the first C (26 points, 95% range 15.5 to 
 
 **Liked more, but wrong more often.** In a blind check of the same 300 captions (AI labels), 43% of the Gemma-trained model's captions had at least one mistake, against 26% for the first C
 (17 points, 95% range 5 to 28) and 28% for A (15 points, 1 to 29). The raters picked it on 54% of the photos where its caption was right and on 24% of those where it had a mistake
-(case endings not counted). Details: `FINDINGS.md`, section 3.22.
+(case endings not counted). Limit: the project author checked 20 of these labels and found a mistake in 4 of the 8 captions the AI had marked as correct, so the real rates are
+probably higher and the gap may be smaller. Details: `FINDINGS.md`, section 3.22.
 
 **What people preferred (first evaluation, before the Gemma-trained model).** On 100 test photos, two raters picked the best of three captions without seeing the method:
 
@@ -179,6 +180,7 @@ python scripts/human_eval_pairs.py --teacher human_eval/answers_teacher/rater_*.
 python scripts/error_analysis.py --teacher   # mistakes in the same 300 captions (blind AI labels)
 python scripts/choice_vs_mistakes.py         # did raters avoid captions with mistakes?
 python human_eval/label_check_teacher/build.py   # page where a person checks these AI labels (built page is not committed)
+python scripts/label_check_teacher_summary.py   # the person's check against the AI labels
 ```
 
 The sample with the new A captions is `results/eval_sample_v2/`; the old one (OPUS-MT) is `results/eval_sample/`.

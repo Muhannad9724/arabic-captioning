@@ -1,0 +1,21 @@
+item_id,first_answer,verdict,person_hallucination,person_wrong_action,person_wrong_attribute,person_grammar,person_dialect_or_foreign,note
+007-1,no,disagree,0,0,0,1,0,الجملة صحيحة ويمكن فهمها
+008-2,yes,disagree,0,0,1,0,0,يلعب على ارجوحة اطار وليس اطار فقط
+017-2,no,agree,0,0,0,0,0,
+031-1,yes,disagree,0,1,1,1,0,يقف على رجل واحدة ويرفع الاخرى
+041-3,yes,agree,0,0,0,1,0,
+042-2,yes,agree,0,0,0,1,0,الكلب ليس ابيض فقد قدماه مختلفتان اللون
+044-3,no,disagree,0,0,0,1,0,الوصف صحيح
+048-1,yes,agree,0,0,0,1,0,
+057-3,yes,agree,0,0,0,1,0,
+067-3,yes,disagree,0,1,1,0,0,شخص واحد يحمل لافتة
+068-3,yes,agree,0,0,0,1,0,
+073-3,yes,agree,1,0,0,0,0,
+074-1,no,agree,0,0,0,0,0,
+076-3,no,agree,0,0,0,1,0,
+077-2,no,agree,0,0,0,0,0,
+083-2,yes,agree,1,0,0,0,0,يقع وليس يقفز وهو ليس بغل
+085-1,yes,agree,0,0,0,1,0,انه ليس حزام ووصف تضع رأسها خاطئ
+092-2,yes,disagree,0,1,0,0,0,شخص واحد يمشي والاخر جالس على مقعد
+093-2,yes,disagree,0,1,0,0,0,انه لا يطارد الابقار فقط يجري في الحقل امامهم
+100-3,no,agree,0,0,0,0,0,

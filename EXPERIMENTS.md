@@ -291,3 +291,5 @@ Mistakes in the same 300 captions (blind AI labels, two labellers and a judge; s
 | 2026-12-31 | A: Translate (TranslateGemma 12B) | 12% (6-18) | 19% (11-27) | 28% (20-37) | 22% | |
 | 2026-12-31 | C: LoRA fine-tuning (100% of data) | 8% (3-14) | 21% (13-29) | 26% (18-35) | 17% | No clear difference from A. |
 | 2026-12-31 | C: LoRA fine-tuning (Gemma captions) | 23% (15-31) | 23% (15-31) | 43% (33-52) | 42% | Picked most by people, but clearly more mistakes than C100 (+17, 5 to 28) and A (+15, 1 to 29). |
+
+Person's check of 20 of these AI labels (2026-12-31, project author, answered before seeing the AI): accepted 10 of 12 marked mistakes, found a mistake in 4 of 8 captions marked as correct. The rates above are probably too low, and the gap between the methods is not confirmed by people.

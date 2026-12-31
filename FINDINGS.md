@@ -894,10 +894,18 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - **C100 against A: no clear difference** on any of these measures.
 - **Part of the reason may be length:** a longer caption has more chances to be wrong. It has 2.2 visual mistakes per 100 words, A 1.7 and C100 1.5 (small counts, not tested).
 - **Raters did not simply ignore mistakes** (`scripts/choice_vs_mistakes.py`; we thought of this check after seeing the results). They picked the Gemma-trained C on 24% of the 42 photos where its caption had a mistake (endings not counted) and on 54% of the other 58: -30.5 points (-44 to -16). Both raters show this, R2 too.
-- **How to read it:** the captions are liked more when they are right, and they are wrong too often. For a user who needs correct captions (for example a blind person), this version is not better than C100 or A.
+- **How to read it:** the captions are liked more when they are right, and by the AI labels they are wrong too often. For a user who needs correct captions (for example a blind person), we have no evidence that this version is better than C100 or A.
 - **Agreement of the two labellers:** kappa 0.86 (not in the photo), 0.76 (action), 0.69 (detail), 0.89 (grammar).
-- **Limits:** AI labels, no person has checked these 300. The labellers did not see which method wrote a caption, but this project's instruction file with the general results was loaded for them automatically, and the long captions are easy to recognise. Compare rates only inside this table, not with 3.21: other photos and another labelling run.
+- **Limits:** AI labels; a person checked 20 of them (next paragraph). The labellers did not see which method wrote a caption, but this project's instruction file with the general results was loaded for them automatically, and the long captions are easy to recognise. Compare rates only inside this table, not with 3.21: other photos and another labelling run.
 - Files: `results/eval_sample_v3_teacher/labels_*.csv`, `results/error_analysis_v3_teacher_*.csv`.
+
+**A person checked 20 of these labels (2026-12-31, the project author; `scripts/label_check_teacher_summary.py`).** Random captions, method hidden: 12 where the AI marked a mistake and 8 where it marked none. This time the person answered before seeing the AI's answer.
+- **Before seeing the AI's answer,** the person agreed with it on whether there is a mistake in 13 of 20.
+- **The AI's marks are mostly right:** after seeing the reasons, the person accepted 10 of 12. The two rejected are both grammar: "ثلاث نساء يقفون" (007-1, masculine verb for women) and a missing ending (044-3, `case_only`).
+- **The AI missed mistakes: the person found one in 4 of the 8 captions it marked as correct.** 092-2: two people "walking", but one is sitting. 093-2: a dog "chasing" cows that stand still. 067-3: "some" people hold a sign, the person says one. 008-2: "on a tyre" for a tyre swing; by our guide this may be only a missing detail.
+- **The AI is not consistent:** in photo 092 it marked "two people standing" as wrong because one sits, but accepted "two people walking" from another method.
+- **What this means:** the true mistake rates are probably higher than in the table for every method. If the AI misses as many mistakes in all methods, the gap between the Gemma-trained C and the others is also much smaller than 15 to 17 points (a rough calculation with these small counts gives about 5). So "makes more mistakes" is a result of the AI labels, not confirmed by people.
+- **By method** the numbers are too small to compare: missed in 2 of 4 (Gemma-trained C), 1 of 2 (A), 1 of 2 (C100). The labels were not changed. One person, who knows the project.
 
 **Trial on 30 train photos:** the first prompt had the grammar example "يرتدي قميصًا أحمر", and 23 of 30 captions described clothes. Without the example, and with a request for neutral wording, it was 1 of 30. An example in a prompt can steer the content, not only the grammar. "High" thinking was about 10 times dearer and many answers were cut off, so "low" is used.
 
@@ -918,10 +926,10 @@ Files: `results/*_gemma12b.csv`, `results/gemma_*.csv` (scores and bootstrap), `
 - BLEU and CIDEr reward similar wording, and BERTScore can miss wrong details such as colours. A manual check is still needed.
 - Early 2B trial runs used a few test photos with P1, only to check that the code worked. They were not used for any decision.
 - **Approach A's translator was changed after its test results were known**, and it is a 12B model, so A is much larger than B and C. All limits of this change are listed at the end of 3.21.
-- **The error labels in 3.16, 3.21 and 3.22 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
+- **The error labels in 3.16, 3.21 and 3.22 come from AI labellers (Claude), not people.** They agree well with each other, but they could share the same blind spots. The project author checked 20 of them (3.21): 4 case-ending errors were judged acceptable and 2 visual errors had been missed. In a second check of 20 (3.22), answering before seeing the AI's label, they found a mistake in 4 of 8 captions the AI had marked as correct, so the AI rates are probably too low. Also, the human evaluation (3.17) is the independent check. The sample is 100 photos, so the intervals are wide (about ±8 points).
 
 ## 5. Next steps
 
 1. Add at least one more rater who does not know the project (3.17): two are done, about three are planned.
 2. Fix the missing case endings in the training captions and check whether raters then prefer C more.
-3. Gemma-trained C (3.22) is liked but makes more mistakes: try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.
+3. Gemma-trained C (3.22) is liked but, by the AI labels, makes more mistakes: have people label mistakes in more captions to confirm this, try cleaner teacher captions (for example a second model that checks each caption against the photo), and add raters. Have people rate the longest-caption control, to separate length from writing.
